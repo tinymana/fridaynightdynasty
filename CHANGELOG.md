@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.41.1 — 2026-11-28
+
+### Added
+- The remaining 36 announcer clips (12 lines): 198 clips in `site/play/pa/`. These three batches came with no usable pauses,
+  so they were cut by aligning the audio to the script text (`tools/announcer/align.py`, `cut2.py`).
+
 ## 0.41.0 — 2026-11-28
 
 Recorded announcer. Client and site only: no function redeploy.
