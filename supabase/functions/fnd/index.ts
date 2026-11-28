@@ -168,6 +168,10 @@ const store: Store = {
     return rows.length ? career(rows[0] as Row) : null;
   },
 
+  async count(event: string) {
+    await sql`insert into fnd.counts (day, event, n) values (current_date, ${event}, 1) on conflict (day, event) do update set n = fnd.counts.n + 1`;
+  },
+
   async hallOfFame(limit: number) {
     const rows: Row[] = await sql`
       select name, games, wins, losses, ties, points_for, points_against, championships, streak, best_streak

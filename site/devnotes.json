@@ -2,6 +2,41 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.40.0",
+      "date": "2026-11-28",
+      "title": "Storylines, practice week, menu music, play counts and an accessibility pass",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Storylines. The News tab now opens with up to four stories about your own season: your best senior's last year and what he has done in it, a walk-on or transfer trying to win a place, a freshman or sophomore playing varsity, and the rivalry. They change as the weeks go by."
+        },
+        {
+          "tag": "new",
+          "text": "Practice week. Before each dynasty game you choose what the team works on: Stop the run, Stop the pass, Sharpen the offense or Rest the legs. It lasts that one game. Every other school practises too, and if you choose nothing your assistant picks."
+        },
+        {
+          "tag": "new",
+          "text": "Menu music. An original march plays on the menus and stops for a game. It is made by the game itself, not a recording, and has its own switch in Settings."
+        },
+        {
+          "tag": "new",
+          "text": "Reduce motion, in Settings: no falling flags, crowd pictures or pop-in animations. It starts from what your phone or computer already asks for."
+        },
+        {
+          "tag": "improved",
+          "text": "Accessibility: a visible outline on anything reached by keyboard, the prompt above the play calls is read out by screen readers, and the field itself is labelled."
+        },
+        {
+          "tag": "new",
+          "text": "Anonymous play counts. The game tells our server when it is opened and when a game starts or ends, so we can see what gets played. It sends no name, address or device detail, and Settings has a switch to turn it off."
+        },
+        {
+          "tag": "improved",
+          "text": "The website has fresh screenshots of every screen and two new ones for scouting and recruiting."
+        }
+      ]
+    },
+    {
       "version": "0.39.0",
       "date": "2026-11-28",
       "title": "Season goals, career milestones, one settings page, how to play, and weather that changes the game",

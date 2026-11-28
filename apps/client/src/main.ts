@@ -28,7 +28,7 @@ import { SharedLeagueScreen } from './shared-league';
 import { openDefenseDesigner, openOffenseDesigner, practiceTeams, type DesignerHost } from './designer';
 import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
-import { announce, band, crowd, refreshAtmosphere, setMuted, setPa, sfx, unlockAudio } from './audio';
+import { announce, band, crowd, music, refreshAtmosphere, setMuted, setPa, sfx, unlockAudio } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -171,6 +171,24 @@ let bookDraft: string[] = [];
 let dynastyGame: DynastyGame | null = null;
 /** Cut-in artwork after big plays. Off in tests that only want the football. */
 let showCutins = store.get<boolean>('fnd.cutins.v1', true);
+/**
+ * Anonymous play counts: when the game is opened and when a game starts or ends, the server adds one to a tally.
+ * Nothing about the player goes with it. Off in Settings, and never from an automated browser or a local file.
+ */
+let tallyOn = store.get<boolean>('fnd.tally.v1', true);
+/** What kind of game is being played, for the tally, and whether its first call has been counted. */
+let tallyMode: 'exhibition' | 'dynasty' | 'online' | 'league' = 'exhibition';
+let tallyCalled = false;
+function tally(event: string): void {
+  if (!tallyOn || navigator.webdriver || !location.protocol.startsWith('http')) return;
+  online.count(event).catch(() => undefined);
+}
+/** Menu music. */
+let musicWanted = store.get<boolean>('fnd.music.v1', true);
+music.setOn(musicWanted);
+/** Less movement on screen: no falling flag, no crowd pictures, no pop-in animations. Starts from what the device asks for. */
+let calm = store.get<boolean | null>('fnd.calm.v1', null) ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+document.documentElement.classList.toggle('calm', calm);
 /** Whether a phone that can vibrate should. */
 let buzzOn = store.get<boolean>('fnd.buzz.v1', true);
 /** Quarter length and weather for the next game this coach starts or hosts. */
@@ -1003,6 +1021,7 @@ const FLAG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 14" sh
  * Where they land comes from the play's own number, so it is the same on both coaches' screens.
  */
 function flagDrop(e: PlayEvent): void {
+  if (calm) return;
   const stage = $('stage');
   const w = stage.clientWidth;
   const h = stage.clientHeight;
@@ -1032,6 +1051,7 @@ const CROWD_DOWN = ['😩', '😱', '🤦', '😬', '😤'];
  * the play helped the home team, unhappy when it hurt. Where and which come from the play's own number.
  */
 function crowdFeels(e: PlayEvent): void {
+  if (calm) return;
   const f = e.flags;
   const def = other(e.offense);
   let helped: 0 | 1 | null = null;
@@ -1370,6 +1390,7 @@ function showDefensePanel(): void {
 
 /** A call made by the person at this screen. Offline it runs at once; online it goes to the server, hidden until the snap. */
 function submitOff(off: OffDecision): void {
+  if (!tallyCalled) { tallyCalled = true; tally('first_call'); }
   if (net) return void sendCall(off.kind === 'play' ? ({ ...off, look: true } as OffDecision) : off);
   const def = coach.defense(game)!;
   if (off.kind !== 'play') return commit(off, def);
@@ -1382,6 +1403,7 @@ function submitOff(off: OffDecision): void {
   });
 }
 function submitDef(def: DefDecision): void {
+  if (!tallyCalled) { tallyCalled = true; tally('first_call'); }
   if (net) void sendCall(def);
   // The AI quarterback gets the same look at your front that you get at his.
   else commit(coach.audible(game, pendingOff, def)!, def);
@@ -1722,6 +1744,8 @@ function bookSummary(): void {
 
 function show(id: 'title' | 'setup' | 'game' | 'final' | 'bookScreen' | 'lobby' | 'designer' | 'hall' | 'dynasty' | 'shared'): void {
   for (const s of ['title', 'setup', 'game', 'final', 'bookScreen', 'lobby', 'designer', 'hall', 'dynasty', 'shared']) $(s).classList.toggle('hidden', s !== id);
+  // The theme plays on the menus and makes way for the crowd during a game.
+  if (id === 'game' || id === 'title') music.stop(); else music.start();
 }
 
 let dynastyDone = false;
@@ -1804,7 +1828,12 @@ async function openLeagueBook(code: string): Promise<void> {
 }
 const dynasty = new DynastyScreen($('dyBody'), $('dyTitle'), {
   load: () => store.get<unknown>('fnd.dynasty.v1', null),
-  save: (d) => store.set('fnd.dynasty.v1', d),
+  save: (d) => {
+    const was = store.get<{ history?: unknown[] } | null>('fnd.dynasty.v1', null);
+    if (d && !was) tally('dynasty_new');
+    else if (d && was && d.history.length > (was.history?.length ?? 0)) tally('season_end');
+    store.set('fnd.dynasty.v1', d);
+  },
   quarterMinutes: () => setup.quarterMinutes,
   quarterOptions,
   levelOptions,
@@ -1876,6 +1905,9 @@ function showSetup(fresh = true, page: SetupPage = setupPage): void {
 }
 
 function startGame(team: 0 | 1, conditions: GameSetup = setup): void {
+  tallyMode = dynastyGame ? 'dynasty' : 'exhibition';
+  tallyCalled = false;
+  tally(`start_${tallyMode}`);
   unlockAudio();
   sfx.select();
   user = team;
@@ -1992,6 +2024,7 @@ function showWeather(): void {
 }
 
 function showFinal(): void {
+  if (mode !== 'final') tally(`end_${tallyMode}`);
   mode = 'final';
   closeSideline();
   const s = game.state;
@@ -2513,6 +2546,9 @@ function enterOnlineGame(): void {
   user = v.you;
   coach = new AutoCoach(seed, [v.plan, v.plan]);
   const catchUp = net.queue.length > 1 ? net.queue.splice(0, net.queue.length) : [];
+  tallyMode = v.league ? 'league' : 'online';
+  tallyCalled = catchUp.length > 0;
+  if (!catchUp.length) tally(`start_${tallyMode}`);
   game = replayGame(seed, teams, catchUp, { books: v.books, plays: v.designs.plays, defenses: v.designs.defenses, setup: cleanSetup(v.setup), receiver: v.receiver ?? undefined });
   showWeather();
   startAtmosphere();
@@ -2705,7 +2741,7 @@ for (const [family, url, weight] of [['Press Start 2P', pressStartUrl, '400'], [
   try { void new FontFace(family, `url(${url}) format('woff2')`, { weight }).load().then((f) => document.fonts.add(f)); } catch { /* the fallback face is fine */ }
 }
 $('version').textContent = `v${devnotes.notes[0].version} · ${devnotes.notes[0].title}`;
-$('title').addEventListener('click', () => { showSetup(true, 'menu'); followInvite(); });
+$('title').addEventListener('click', () => { tally('open'); showSetup(true, 'menu'); followInvite(); });
 $('goExhibition').addEventListener('click', () => { sfx.select(); setupGo('exhibition'); });
 $('goOnline').addEventListener('click', () => { sfx.select(); setupGo('online'); });
 $('setup').querySelectorAll<HTMLElement>('[data-menu]').forEach((el) => el.addEventListener('click', () => setupGo('menu')));
@@ -2862,6 +2898,7 @@ function setSound(on: boolean): void {
   store.set('fnd.mute.v1', muted);
   setMuted(muted);
   refreshAtmosphere();
+  if (muted) music.stop(); else if (mode === 'menu') music.start();
   $('mute').textContent = muted ? 'Sound off' : 'Sound on';
 }
 setMuted(muted);
@@ -2902,18 +2939,24 @@ $('pa').addEventListener('click', () => setAnnouncer(!paOn));
 function renderSettings(): void {
   const sw = (id: string, on: boolean): string => `<div class="opts" role="group"><button class="seg${on ? ' on' : ''}" data-set="${id}:1" aria-pressed="${on}">On</button><button class="seg${on ? '' : ' on'}" data-set="${id}:0" aria-pressed="${!on}">Off</button></div>`;
   const row = (name: string, control: string, note: string): string => `<div class="set-row"><b>${name}</b>${control}<small>${note}</small></div>`;
-  $('settingsBody').innerHTML = row('Sound', sw('sound', !muted), 'Crowd, whistles and hits.')
+  $('settingsBody').innerHTML = row('Sound', sw('sound', !muted), 'Everything you hear. Off silences the music and the announcer too.')
+    + row('Music', sw('music', musicWanted), 'The theme on the menus. It stops for a game.')
     + row('Announcer', sw('pa', paOn), 'The stadium voice that calls the big plays.')
     + row('Vibration', sw('buzz', buzzOn), 'A buzz on touchdowns, turnovers and sacks. Android phones only.')
     + row('Cut-in scenes', sw('cutins', showCutins), 'The full-screen pictures on big plays and at the breaks.')
+    + row('Reduce motion', sw('calm', calm), 'No falling flags, crowd pictures or pop-in animations. Starts from your device setting.')
     + row('Close view', sw('close', closeView), 'Shows the field nearer and follows the ball. Best on a phone.')
     + row('Play clock', sw('clock', useClock), 'Twenty seconds to call each play. When it runs out your assistant calls it.')
     + row('Coaching tips', sw('tips', tipsOn), 'A short note the first time each kind of decision comes up. Turning them on starts them over.')
+    + row('Play counts', sw('tally', tallyOn), 'Sends an anonymous count when you open the game and when a game starts or ends, so we can see what gets played. Nothing about you or your device is sent.')
     + row('Their coach', `<select id="setLevel" aria-label="How well the other coach calls the game">${levelOptions()}</select>`, 'How well the AI coach on the other sideline calls a game. It never changes what his players can do.');
   const apply: Record<string, (on: boolean) => void> = {
     sound: setSound, pa: setAnnouncer, close: setCloseView, clock: setClock, tips: setTips,
     buzz: (on) => { buzzOn = on; store.set('fnd.buzz.v1', on); if (on) { try { navigator.vibrate?.(60); } catch { /* not allowed here */ } } },
     cutins: (on) => { showCutins = on; store.set('fnd.cutins.v1', on); },
+    tally: (on) => { tallyOn = on; store.set('fnd.tally.v1', on); },
+    music: (on) => { musicWanted = on; store.set('fnd.music.v1', on); music.setOn(on); if (on) music.start(); },
+    calm: (on) => { calm = on; store.set('fnd.calm.v1', on); document.documentElement.classList.toggle('calm', on); },
   };
   $('settingsBody').querySelectorAll<HTMLElement>('[data-set]').forEach((el) => el.addEventListener('click', () => {
     const [id, v] = el.dataset.set!.split(':');
@@ -3019,7 +3062,7 @@ if (location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
   /** Where every drawn player is right now, in field yards. For the automated checks. */
   view: () => (game && mode !== 'menu' ? buildView().players.map((p) => ({ team: p.team, x: p.x, y: p.y, pose: p.pose ?? null, back: !!p.back, ball: p.hasBall })) : null),
   selftest: (s: number): string => gameHash(simulateGame(s, exhibitionTeams(s))),
-  state: () => ({ mode, league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
+  state: () => ({ mode, music: music.playing, calm, league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
     online: net ? { pin: net.pin, state: net.view.state, turn: net.view.turn, you: net.view.you, sync: net.sync, serverHash: net.view.hash, localHash: game ? gameHash(game) : '', queued: net.queue.length, serverScore: net.view.score, mine: !!net.view.mine, voice: voice.state, peer: voice.peerState(String(net.view.you === 0 ? 1 : 0)), voiceSeen: net.view.voice } : null }),
   setSpeed: (n: number) => { speed = n; },
   setTurbo: (on: boolean) => { turbo = on; },

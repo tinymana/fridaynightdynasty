@@ -15,7 +15,7 @@ await page.goto(url + '?lowres');
 await sleep(400); await page.click('#title'); await sleep(200);
 await page.screenshot({ path: '/tmp/fnd-shots/v39-menu.png', fullPage: true });
 await page.click('#goSettings'); await sleep(150);
-check('the settings page lists eight settings', (await page.$$('#settingsBody .set-row')).length === 8 && (await sideways()) <= 0);
+check('the settings page lists eleven settings', (await page.$$('#settingsBody .set-row')).length === 11 && (await sideways()) <= 0);
 await page.click('#settingsBody [data-set="tips:0"]'); await sleep(100);
 await page.click('#settingsBody [data-set="clock:0"]'); await sleep(100);
 await page.click('#settingsBody [data-set="sound:0"]'); await sleep(100);

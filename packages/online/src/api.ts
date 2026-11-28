@@ -14,6 +14,9 @@ import { checkSave, type SaveMeta, type StoredSave } from './save';
  * so the same code runs in the Supabase Edge Function, in tests and in the local mock server.
  */
 
+/** The only things that are counted. Anything else is refused. */
+export const COUNTED: readonly string[] = ['open', 'start_exhibition', 'start_dynasty', 'start_online', 'start_league', 'first_call', 'end_exhibition', 'end_dynasty', 'end_online', 'end_league', 'dynasty_new', 'season_end'];
+
 export interface Store {
   /** Signs in with a name and PIN, creating the coach if the name is new. */
   signIn(name: string, pin: string): Promise<{ coach: Coach; created: boolean } | { error: 'wrong_pin' | 'locked' }>;
@@ -28,6 +31,8 @@ export interface Store {
   /** Adds a finished game to both coaches' career records. */
   recordResult(result: GameResult): Promise<void>;
   careerOf(coachId: string): Promise<Career | null>;
+  /** Adds one to today's tally for an event. Kept apart from every coach and game. */
+  count(event: string): Promise<void>;
   /** The best records among all coaches: most wins first, then win rate, then point difference. */
   hallOfFame(limit: number): Promise<Career[]>;
   /** Returns false if the league code is already in use. */
@@ -387,6 +392,17 @@ export function createApi(store: Store, now: () => number = Date.now): (body: un
 
     async hall() {
       return { hall: await store.hallOfFame(10) };
+    },
+
+    /**
+     * Anonymous play counts. A browser says that something happened (the game was opened, a game began or ended);
+     * the server adds one to today's tally for it. It is never told, and never keeps, who it was.
+     */
+    async count(body) {
+      const event = body['event'];
+      if (typeof event !== 'string' || !COUNTED.includes(event)) throw new RoomError('bad_request', 'Unknown event.');
+      await store.count(event);
+      return { counted: true };
     },
 
     /** Voice chat mailbox, polled by a coach who has voice on. No audio passes here. */

@@ -270,3 +270,91 @@ export function announce(text: string): void {
 export function refreshAtmosphere(): void {
   if (muted) try { window.speechSynthesis?.cancel(); } catch { /* no speech here */ }
 }
+
+// ------------------------------------------------------------------ music
+
+/**
+ * The menu theme: an original eight-bar march in C, written here as notes and played by three synthesized voices
+ * (a bass, a chord pattern and a lead). There is no audio file. It plays on the menus and stops for a game.
+ */
+const BPM = 116;
+const STEP = 60 / BPM / 2; // an eighth note
+/** One entry per bar: the bass note and the three chord notes, as MIDI numbers. C G Am F / C G F G. */
+const BARS: readonly { bass: number; chord: readonly number[] }[] = [
+  { bass: 36, chord: [60, 64, 67] }, { bass: 43, chord: [59, 62, 67] }, { bass: 45, chord: [60, 64, 69] }, { bass: 41, chord: [60, 65, 69] },
+  { bass: 36, chord: [60, 64, 67] }, { bass: 43, chord: [59, 62, 67] }, { bass: 41, chord: [60, 65, 69] }, { bass: 43, chord: [62, 67, 71] },
+];
+/** The lead: eight eighth-notes a bar, 0 for a rest. */
+const LEAD: readonly (readonly number[])[] = [
+  [72, 0, 76, 79, 0, 76, 72, 0], [74, 0, 79, 83, 0, 79, 74, 0], [76, 0, 81, 84, 0, 81, 76, 0], [77, 0, 81, 84, 81, 77, 76, 74],
+  [72, 0, 76, 79, 0, 84, 79, 0], [74, 0, 79, 83, 0, 86, 83, 0], [84, 0, 81, 77, 0, 81, 84, 0], [83, 0, 79, 74, 79, 83, 86, 0],
+];
+const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
+
+let musicOn = true;
+let musicGain: GainNode | null = null;
+let musicTimer = 0;
+let nextStep = 0;
+let nextTime = 0;
+
+function note(freq: number, at: number, dur: number, type: OscillatorType, gain: number): void {
+  if (!ctx || !musicGain) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, at);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(gain, at + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(musicGain);
+  o.start(at);
+  o.stop(at + dur + 0.03);
+}
+
+function schedule(): void {
+  if (!ctx || !musicGain) return;
+  // Stay a quarter of a second ahead of the clock, so a busy page does not make the tune stumble.
+  while (nextTime < ctx.currentTime + 0.25) {
+    const bar = Math.floor(nextStep / 8) % BARS.length;
+    const beat = nextStep % 8;
+    const b = BARS[bar]!;
+    if (beat === 0 || beat === 4) note(hz(b.bass), nextTime, STEP * 1.8, 'triangle', 0.5);
+    if (beat === 3 || beat === 6) note(hz(b.bass + 12), nextTime, STEP * 0.9, 'triangle', 0.28);
+    if (beat % 2 === 1) for (const n of b.chord) note(hz(n), nextTime, STEP * 0.8, 'square', 0.05);
+    const lead = LEAD[bar]![beat]!;
+    if (lead) note(hz(lead), nextTime, STEP * 0.95, 'square', 0.14);
+    nextStep++;
+    nextTime += STEP;
+  }
+}
+
+export const music = {
+  /** Starts the menu theme if music is on, the sound is on and it is not already playing. */
+  start(): void {
+    if (!ctx || muted || !musicOn || musicTimer) return;
+    musicGain = ctx.createGain();
+    musicGain.gain.value = 0.16;
+    musicGain.connect(ctx.destination);
+    nextStep = 0;
+    nextTime = ctx.currentTime + 0.08;
+    schedule();
+    musicTimer = window.setInterval(schedule, 90);
+  },
+  /** Stops it, with a short fade so it does not click. */
+  stop(): void {
+    if (!musicTimer) return;
+    window.clearInterval(musicTimer);
+    musicTimer = 0;
+    const g = musicGain;
+    musicGain = null;
+    if (ctx && g) {
+      g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06);
+      window.setTimeout(() => g.disconnect(), 500);
+    }
+  },
+  setOn(on: boolean): void {
+    musicOn = on;
+    if (!on) music.stop();
+  },
+  get playing(): boolean { return musicTimer !== 0; },
+};

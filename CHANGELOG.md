@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.40.0 — 2026-11-28
+
+Storylines, practice week, music, play counts, accessibility, website screenshots. League and online change, and a new table: apply migration 0005 and redeploy the `fnd` function with the merge.
+
+### Added
+- league `practice.ts` (`PRACTICES`, `seededPractice`, `practised`), `practiceOf`, `setPractice`, `Dynasty.practice`; `matchTeams` applies each side's week of practice.
+- league `stories.ts` (`storylines`).
+- online: `count` action, `COUNTED`, `Store.count`; `supabase/migrations/0005_fnd_counts.sql` (`fnd.counts`).
+- client: `music` (audio.ts), settings rows Music, Reduce motion, Play counts (`fnd.music.v1`, `fnd.calm.v1`, `fnd.tally.v1`), `html.calm`, `tally`.
+- `tests/practice.test.ts` (4 tests), `tests/counts.test.ts`. `tools/v40-shot.mjs`, `tools/site-shots2.mjs`.
+
 ## 0.39.0 — 2026-11-28
 
 Goals, milestones, settings, help, weather, invite links. Simulation change (weather): redeploy the `fnd` function with the merge.

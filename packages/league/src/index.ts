@@ -3,6 +3,7 @@ import { simulateGame } from '@fnd/match-sim';
 import { STARTERS, overall, teamPlan, type Group } from '@fnd/core';
 import { RECRUIT_GROUPS, cleanRecruitPicks, seededRecruits, type RecruitId, LEAGUE_TUNING, MAX_CALL_UPS, incidentsOf, isFocus, seededFocus, cleanCallUps, enrolledIn, incomingClass, jvTeam, programFor, programNames, programNews, varsityTeam, type FocusId, type ProgramNews, type ProgramPlayer, type ProgramTune } from './program';
 import { goalsMet } from './goals';
+import { isPractice, practised, seededPractice, type PracticeId } from './practice';
 import { cleanStatBook, closeSeason, historicBook, recordGame, type RecordNews, type StatBook } from './records';
 import { boxScore, type BoxScore } from './stats';
 import { cleanAwards, voteAwards, type Candidate, type SeasonAwards } from './awards';
@@ -283,6 +284,8 @@ export interface Dynasty {
   dev?: Record<string, number>;
   /** The position groups the coach recruited, by the season that class enrolled. */
   recruits?: Record<number, RecruitId[]>;
+  /** What the coach's team practised before each game this season, by week. A week missing here was left to his assistant. */
+  practice?: Record<number, PracticeId>;
   /** Rivalry games played in this dynasty, one entry per rivalry: wins for each side, ties, and who won last. */
   rivals?: RivalryLog[];
 }
@@ -395,7 +398,7 @@ export interface SchoolPlan {
   dev?: Record<string, number>;
   recruits?: Record<number, RecruitId[]>;
 }
-type Rosters = Pick<Dynasty, 'league' | 'year'> & { user?: number; callUps?: string[]; week?: number; focus?: FocusId; dev?: Record<string, number>; recruits?: Record<number, RecruitId[]>; shared?: boolean; plans?: (SchoolPlan | null | undefined)[] };
+type Rosters = Pick<Dynasty, 'league' | 'year'> & { practice?: Record<number, PracticeId>; user?: number; callUps?: string[]; week?: number; focus?: FocusId; dev?: Record<string, number>; recruits?: Record<number, RecruitId[]>; shared?: boolean; plans?: (SchoolPlan | null | undefined)[] };
 /** The coach's school does what he chose in the spring and carries his players' gains and losses; every other school's spring comes from the seed. */
 const tuneOf = (d: Rosters, school: number): ProgramTune => {
   if (d.user === school && !d.shared) return { focus: d.focus, dev: d.dev, recruits: d.recruits };
@@ -431,8 +434,23 @@ export function matchTeams(d: Rosters, home: number, away: number, week: number 
       .map((i) => ({ id: i.id, play: 30 + (hashString(`${d.league.seed}:${i.id}:${d.year}:${week}`) % 80) }));
     return hurt.length ? { ...t, hurt } : t;
   };
-  return [withHurt(atHome(teamFor(d, home, week)), home), withHurt(teamFor(d, away, week), away)];
+  // Each side plays as its week of practice left it. Without a week to speak of (a room that is not a league week) nobody practised.
+  const ready = (school: number): Team => (week === undefined ? teamFor(d, school, week) : practised(teamFor(d, school, week), practiceOf(d, school, week)));
+  return [withHurt(atHome(ready(home)), home), withHurt(ready(away), away)];
 }
+/** What a school worked on before a week's game: the coach's choice for his own school in a solo dynasty, else what the seed gives it. */
+export function practiceOf(d: Rosters & { practice?: Record<number, PracticeId> }, school: number, week: number): PracticeId {
+  const mine = d.user === school && !d.shared ? d.practice?.[week] : undefined;
+  return mine ?? seededPractice(d.league.seed, d.league.schools[school].id, d.year, week);
+}
+
+/** The coach chooses this week's practice. It counts for the game about to be played. */
+export function setPractice(d: Dynasty, id: unknown): Dynasty {
+  if (!isPractice(id)) throw new Error('choose what to practise');
+  if (seasonOver(d)) throw new Error('the season is over');
+  return { ...d, practice: { ...(d.practice ?? {}), [d.week]: id } };
+}
+
 /** This year's junior varsity: everyone in the program who is not on the varsity. */
 export function jvTeamFor(d: Rosters, school: number, week: number | undefined = d.week): Team {
   return jvTeam(d.league.seed, d.league.schools[school], d.year, callUpsOf(d, school), week, tuneOf(d, school));
@@ -825,6 +843,7 @@ export function nextSeason(d: Dynasty, focus?: FocusId, focuses?: Readonly<Recor
   const out: Dynasty = { ...moved };
   delete out.focus;
   delete out.dev;
+  delete out.practice;
   if (isFocus(focus)) out.focus = focus;
   if (Object.keys(dev).length) out.dev = dev;
   // Recruiting choices are kept while the class they brought in is still in school.
@@ -878,6 +897,15 @@ function cleanDev(raw: unknown): Record<string, number> | undefined {
   const out: Record<string, number> = {};
   for (const [id, v] of Object.entries(raw as Record<string, unknown>).slice(0, 200)) {
     if (enrolledIn(id) !== null && Number.isInteger(v) && (v as number) >= -CALL_UP_COST_MAX && (v as number) <= CALL_UP_COST_MAX && v !== 0) out[id] = v as number;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+function cleanPractice(raw: unknown): Record<number, PracticeId> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<number, PracticeId> = {};
+  for (const [week, id] of Object.entries(raw as Record<string, unknown>).slice(0, 12)) {
+    if (Number.isInteger(Number(week)) && Number(week) >= 0 && Number(week) < 12 && isPractice(id)) out[Number(week)] = id;
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -957,7 +985,7 @@ export function loadDynasty(raw: unknown): Dynasty | null {
       v: 1, league: { seed: base.seed, state: base.state, schools }, user: d.user, year: d.year, week: d.week, results, setup: cleanSetup(d.setup), history: d.history.filter((h) => h && Number.isInteger(h.year) && Array.isArray(h.record)),
       ...(typeof d.bracket === 'boolean' ? { bracket: d.bracket } : {}), ...(d.shared === true ? { shared: true } : {}),
       ...(d.shared === true && Array.isArray(d.plans) ? { plans: cleanPlans(d.plans, base.seed, schools, d.year) } : {}),
-      ...(isFocus(d.focus) ? { focus: d.focus } : {}), ...(cleanDev(d.dev) ? { dev: cleanDev(d.dev) } : {}), ...(cleanRecruits(d.recruits) ? { recruits: cleanRecruits(d.recruits) } : {}),
+      ...(isFocus(d.focus) ? { focus: d.focus } : {}), ...(cleanDev(d.dev) ? { dev: cleanDev(d.dev) } : {}), ...(cleanRecruits(d.recruits) ? { recruits: cleanRecruits(d.recruits) } : {}), ...(cleanPractice(d.practice) ? { practice: cleanPractice(d.practice) } : {}),
       callUps: cleanCallUps(base.seed, schools[d.user], d.year, d.callUps, { focus: isFocus(d.focus) ? d.focus : undefined, dev: cleanDev(d.dev), recruits: cleanRecruits(d.recruits) }), jv,
       ...(d.awards ? { awards: cleanAwards(d.awards, LEAGUE_SIZE) } : {}),
       ...(Array.isArray(d.rivals) ? { rivals: cleanRivals(d.rivals) } : {}),
@@ -978,3 +1006,5 @@ export * from './paper';
 export * from './offseason';
 
 export { seasonGoals, goalsMet, milestones, newMilestones, careerGoals, preseasonRank, type Goal, type Milestone } from './goals';
+export { PRACTICES, isPractice, seededPractice, practised, type PracticeId } from './practice';
+export { storylines, type Story } from './stories';

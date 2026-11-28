@@ -18,6 +18,9 @@ export class MemoryStore implements Store {
   readonly careers = new Map<string, Career>();
   readonly leagues = new Map<string, SharedLeague>();
   readonly saves = new Map<string, StoredSave>();
+  /** Today's tallies, by event. */
+  readonly counts = new Map<string, number>();
+  async count(event: string): Promise<void> { this.counts.set(event, (this.counts.get(event) ?? 0) + 1); }
   private nextId = 1;
 
   async signIn(name: string, pin: string) {
