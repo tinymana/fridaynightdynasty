@@ -1,7 +1,7 @@
 import { gradeChip, gradeKey, gradeLine } from './grades';
 import { GROUPS, WEATHER, overall, type GameSetup, type PlayEvent, type Team } from '@fnd/core';
 import {
-  CLASS_NAMES, CLASS_SHORT, MAX_CALL_UPS, RECORD_DEFS, FINAL_WEEK, FOCUSES, OUT_FOR_SEASON, seasonOver, lastWeek as finalWeekOf, REGULAR_WEEKS, RIVALRY_WEEK, STATES, campNews, jobOffers, signings, takeJob, teamHonors, isRivalryGame, rivalries, weeklyPaper, replayResult, setQuarterMinutes, setRecruits, seededRecruits, teamNeeds, RECRUIT_PICKS, RECRUIT_BONUS, type RecruitId, leagueNews, career, emptyLine, incomingOf, newsText, occasionFor, openings, programOf, schoolOfPlayer, seasonYear, statsOf, recordOf, setCallUp, createDynasty, createLeague, editSchool, gameSeed, gameSetup, loadDynasty, nextSeason, playWeek, standings, stateByCode, matchTeams, userGame, weekGames, winnerOf,
+  CLASS_NAMES, CLASS_SHORT, MAX_CALL_UPS, RECORD_DEFS, FINAL_WEEK, FOCUSES, OUT_FOR_SEASON, seasonOver, lastWeek as finalWeekOf, REGULAR_WEEKS, RIVALRY_WEEK, STATES, campNews, jobOffers, signings, takeJob, teamHonors, isRivalryGame, rivalries, weeklyPaper, replayResult, seasonGoals, milestones, newMilestones, careerGoals, type Goal, setQuarterMinutes, setRecruits, seededRecruits, teamNeeds, RECRUIT_PICKS, RECRUIT_BONUS, type RecruitId, leagueNews, career, emptyLine, incomingOf, newsText, occasionFor, openings, programOf, schoolOfPlayer, seasonYear, statsOf, recordOf, setCallUp, createDynasty, createLeague, editSchool, gameSeed, gameSetup, loadDynasty, nextSeason, playWeek, standings, stateByCode, matchTeams, userGame, weekGames, winnerOf,
   type BoxScore, type FocusId, type Paper, type Incident, type LeagueNews, type Dynasty, type GameResult, type Honoree, type ProgramPlayer, type RecordNews, type SeasonAwards, type StatLine,
 } from '@fnd/league';
 import { bindSchoolForm, schoolFormHtml } from './school-form';
@@ -14,6 +14,12 @@ import { replayGame, type GameOptions, type LoggedDecision } from '@fnd/match-si
  * The solo dynasty screen: pick a state and a school, then play a season a week at a time.
  * The save is small (seed, results, prestige): rosters and AI games are rebuilt from it.
  */
+
+/** The season's goals as a short list: a tick for one met, a cross for one that has gone, a dot for one still open. */
+function goalsHtml(goals: readonly Goal[], title: string): string {
+  const met = goals.filter((g) => g.done).length;
+  return `<div class="dy-goals"><h3>${title} <small>${met} of ${goals.length} met</small></h3>${goals.map((g) => `<div class="goal${g.done ? ' done' : g.failed ? ' failed' : ''}"><span class="mk" aria-hidden="true">${g.done ? '\u2713' : g.failed ? '\u2717' : '\u2022'}</span><span>${esc(g.text)}<span class="sr"> ${g.done ? '(met)' : g.failed ? '(missed)' : '(open)'}</span></span><span class="pr">${esc(g.progress)}</span></div>`).join('')}</div>`;
+}
 
 /** Where a kept game book is filed: one league, one season, one game. */
 const bookKey = (d: Dynasty, g: { week: number; home: number; away: number }): string => `${d.league.state}:${d.league.seed}:${d.year}:${g.week}:${g.home}-${g.away}`;
@@ -279,7 +285,12 @@ export class DynastyScreen {
   private renderAwards(d: Dynasty): void {
     this.title.textContent = `${stateByCode(d.league.state).name} awards`;
     const all = [...(d.awards ?? [])].reverse();
+    const ms = milestones(d);
+    const [met, of] = careerGoals(d);
+    const miles = d.shared ? '' : `<h3>Coach milestones <small>${ms.filter((m) => m.year !== null).length} of ${ms.length}${of ? ` \u00b7 season goals met ${met} of ${of}` : ''}</small></h3>
+      <div class="miles">${ms.map((m) => `<div class="mile${m.year !== null ? ' got' : ''}"><b>${m.name}</b><small>${m.desc}${m.year !== null ? ` <span class="yr">${seasonYear(m.year)}</span>` : ''}</small></div>`).join('')}</div>`;
     this.root.innerHTML = `<div class="orow center"><button class="seg" id="awRecords">Record book</button></div>
+      ${miles}
       ${all.length ? all.map((a) => `<h3>${seasonYear(a.year)} season</h3>${this.awardsHtml(d, a, true)}`).join('') : '<p>The awards are voted when the title game has been played. Finish a season and they will be here.</p>'}`;
     (this.root.querySelector('#awRecords') as HTMLElement).addEventListener('click', () => { this.view = 'records'; this.bookOf = d.user; this.render(); });
   }
@@ -303,6 +314,8 @@ export class DynastyScreen {
       const a = d.awards?.find((x) => x.year === d.year);
       body = `<p>The season is over. ${esc(me.name)} finished ${h.record[0]}-${h.record[1]}${h.record[2] ? `-${h.record[2]}` : ''}, in place ${h.place}${h.champion === d.user ? ', and won the state championship' : ''}. Tonight the team hands out its own awards and says goodbye to ${t.seniors} seniors.</p>
         <h3>${esc(me.name)} team awards</h3>${row('Most valuable on offense', who(t.offense))}${row('Most valuable on defense', who(t.defense))}${row('Best young player', who(t.newcomer))}
+        ${league ? '' : goalsHtml(seasonGoals(d, true), 'What the boosters asked for')}
+        ${league || !newMilestones(d).length ? '' : `<h3>Milestones this year</h3><div class="miles">${newMilestones(d).map((m) => `<div class="mile got"><b>${m.name}</b><small>${m.desc}</small></div>`).join('')}</div>`}
         ${a ? `<h3>League awards</h3>${this.awardsHtml(d, a, false)}` : ''}`;
     } else if (step === 1) {
       const list = signings(d);
@@ -626,6 +639,7 @@ export class DynastyScreen {
       const nightText = night === 'homecoming' ? `Homecoming at ${esc(schools[hm].name)}. ` : night === 'seniorNight' ? `Senior night at ${esc(schools[hm].name)}. ` : night === 'opener' ? `Home opener for ${esc(schools[hm].name)}. ` : '';
       next = `<div class="dy-next"><div class="big">${weekName(d.week)}: ${hm === d.user ? 'home to' : 'away at'} ${esc(schools[opp].name)} ${esc(schools[opp].mascot)}</div>
         <div>${nightText}They are ${oppRow.wins}-${oppRow.losses}${oppRow.ties ? `-${oppRow.ties}` : ''}. Forecast: ${wx.name.toLowerCase()}. ${d.setup.quarterMinutes}-minute quarters.</div>
+        ${wx.name === 'Clear' ? '' : `<div class="dy-wx"><b>${wx.name}:</b> ${wx.desc} ${wx.advice}</div>`}
         ${isRivalryGame(d.week, hm, aw) ? `<div class="dy-rival">Rivalry week. You play for ${esc(myRivalry.trophy)}; ${esc(schools[myRivalry.holder].name)} holds it and ${seriesText}.</div>` : ''}
         ${sidelined.length ? `<div class="dy-out">Not dressing: ${sidelined.map((p) => `${p.pos} ${esc(p.name)} (${esc(outText(p.out!))})`).join(', ')}.</div>` : ''}
         ${scoutHtml(matchTeams(d, hm, aw)[hm === d.user ? 1 : 0])}
@@ -643,6 +657,7 @@ export class DynastyScreen {
 
     this.root.innerHTML = `<p>${dot(d.user)}Coach of the ${esc(me.name)} ${esc(me.mascot)}${c.seasons && !d.shared ? ` · career ${c.wins}-${c.losses}${c.ties ? `-${c.ties}` : ''} · ${c.championships} ${c.championships === 1 ? 'championship' : 'championships'}` : ''}</p>
       ${next}
+      ${d.shared ? '' : goalsHtml(seasonGoals(d, over), `${seasonYear(d.year)} goals`)}
       ${headline}
       ${over && d.awards?.length && d.awards[d.awards.length - 1].year === d.year ? `<h3>${seasonYear(d.year)} awards</h3>${this.awardsHtml(d, d.awards[d.awards.length - 1], false)}` : ''}
       <div class="dy-cols"><div><h3>Standings</h3><table><tr><th>#</th><th>School</th><th>Record</th><th>PF</th><th>PA</th></tr>${rows}</table></div>

@@ -978,7 +978,9 @@ export class AutoCoach {
     const s = game.state;
     if (s.phase === 'kickoff') return { kind: 'kickoff', style: aiKickoff(s.quarter, s.clock, s.score[s.kicking] - s.score[other(s.kicking)]) };
     const t = s.possession;
-    const call = aiOffense(game.situation(t), game.bookPlays(t), this.rng[t], this.plans[t]);
+    // A coach calls the weather as well as his roster: in rain, wind and snow he runs it more.
+    const plan = { ...this.plans[t], passBias: this.plans[t].passBias + WEATHER[game.setup.weather].lean };
+    const call = aiOffense(game.situation(t), game.bookPlays(t), this.rng[t], plan);
     // An easy coach calls a play off the sheet without thinking about the down, four times in ten.
     if (this.skill[t] === 'easy' && call.kind === 'play' && s.phase === 'scrimmage') {
       const r = this.skillRng[t];

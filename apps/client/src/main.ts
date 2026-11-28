@@ -170,7 +170,9 @@ let bookDraft: string[] = [];
 /** The dynasty game being played, if this game is one. */
 let dynastyGame: DynastyGame | null = null;
 /** Cut-in artwork after big plays. Off in tests that only want the football. */
-let showCutins = true;
+let showCutins = store.get<boolean>('fnd.cutins.v1', true);
+/** Whether a phone that can vibrate should. */
+let buzzOn = store.get<boolean>('fnd.buzz.v1', true);
 /** Quarter length and weather for the next game this coach starts or hosts. */
 let setup: GameSetup = cleanSetup(store.get<unknown>('fnd.setup.v1', null));
 /** How well the AI coach on the other sideline calls a game. It changes his calls, never what the players can do. */
@@ -1152,7 +1154,7 @@ function showResult(e: PlayEvent | null): void {
 
 /** Buzzes the phone, where the browser can (Android; not iPhones). Skipped when plays are being run through. */
 function buzz(pattern: number | number[]): void {
-  if (turbo || speed === 0) return;
+  if (turbo || speed === 0 || !buzzOn) return;
   try { navigator.vibrate?.(pattern); } catch { /* not allowed here */ }
 }
 
@@ -1742,6 +1744,12 @@ const shared = new SharedLeagueScreen($('shBody'), $('shTitle'), {
   setup: () => setup,
   openRoom: (room) => openLobby(room),
   openBook: (code) => void openLeagueBook(code),
+  invite: async (code) => {
+    const url = inviteUrl('league', code);
+    if (typeof navigator.share === 'function') { await navigator.share({ title: 'Friday Night Dynasty', text: `Join my league. League code ${code}.`, url }).catch(() => undefined); return ''; }
+    if (navigator.clipboard) return navigator.clipboard.writeText(url).then(() => 'Link copied.', () => url);
+    return url;
+  },
   back: () => showSetup(false),
   errorText: (e) => (e instanceof OnlineError ? e.message : 'Something went wrong.'),
   pollMs: () => (turbo ? 150 : 2000),
@@ -1818,7 +1826,7 @@ const dynasty = new DynastyScreen($('dyBody'), $('dyTitle'), {
   keptBook: (key) => store.get<{ key: string; book: KeptBook }[]>('fnd.mybooks.v1', []).find((b) => b && b.key === key)?.book ?? null,
 }, () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
 
-type SetupPage = 'menu' | 'exhibition' | 'online' | 'saves';
+type SetupPage = 'menu' | 'exhibition' | 'online' | 'saves' | 'settings' | 'help';
 let setupPage: SetupPage = 'menu';
 /** Shows one page of the front end: the main menu, the exhibition setup, or the online desk. */
 function setupGo(page: SetupPage): void {
@@ -1828,6 +1836,7 @@ function setupGo(page: SetupPage): void {
   const slot = $('setup').querySelector(`.page[data-page="${page}"] .opts-slot`);
   if (slot) slot.appendChild($('gameOpts'));
   if (page === 'saves') renderSaves();
+  if (page === 'settings') renderSettings();
   if (page === 'menu') $('savesLine').textContent = savesLine();
   if (page === 'menu') $('onlineLine').textContent = session ? `Signed in as ${session.name}. Host or join a game, or open your league.` : 'Coach against a friend with a game PIN, or run a league together.';
 }
@@ -2696,7 +2705,7 @@ for (const [family, url, weight] of [['Press Start 2P', pressStartUrl, '400'], [
   try { void new FontFace(family, `url(${url}) format('woff2')`, { weight }).load().then((f) => document.fonts.add(f)); } catch { /* the fallback face is fine */ }
 }
 $('version').textContent = `v${devnotes.notes[0].version} · ${devnotes.notes[0].title}`;
-$('title').addEventListener('click', () => showSetup(true, 'menu'));
+$('title').addEventListener('click', () => { showSetup(true, 'menu'); followInvite(); });
 $('goExhibition').addEventListener('click', () => { sfx.select(); setupGo('exhibition'); });
 $('goOnline').addEventListener('click', () => { sfx.select(); setupGo('online'); });
 $('setup').querySelectorAll<HTMLElement>('[data-menu]').forEach((el) => el.addEventListener('click', () => setupGo('menu')));
@@ -2760,10 +2769,12 @@ $('bookSave').addEventListener('click', () => {
   store.set('fnd.book.v2', book);
   showSetup(false);
 });
-$('clockToggle').addEventListener('change', (ev) => {
-  useClock = (ev.target as HTMLInputElement).checked;
+function setClock(on: boolean): void {
+  useClock = on;
   store.set('fnd.clock.v1', useClock);
-});
+  ($('clockToggle') as HTMLInputElement).checked = on;
+}
+$('clockToggle').addEventListener('change', (ev) => setClock((ev.target as HTMLInputElement).checked));
 $('oEnter').addEventListener('click', () => void signIn());
 $('goSaves').addEventListener('click', () => { sfx.select(); $('svMsg').textContent = ''; setupGo('saves'); });
 $('svEnter').addEventListener('click', () => void signIn('sv'));
@@ -2799,7 +2810,7 @@ weatherPick.innerHTML = WEATHERS.map((w) => `<option value="${w}">${WEATHER[w].n
 const showSetupPicks = (): void => {
   quarterPick.value = String(setup.quarterMinutes);
   weatherPick.value = setup.weather;
-  $('weatherNote').textContent = WEATHER[setup.weather].desc;
+  $('weatherNote').textContent = `${WEATHER[setup.weather].desc}${setup.weather === 'clear' ? '' : ` ${WEATHER[setup.weather].advice}`}`;
 };
 const readSetupPicks = (): void => {
   setup = cleanSetup({ quarterMinutes: Number(quarterPick.value), weather: weatherPick.value });
@@ -2845,13 +2856,17 @@ document.querySelectorAll<HTMLElement>('[data-speed]').forEach((el) => el.addEve
   speed = Number(el.dataset.speed);
   document.querySelectorAll('[data-speed]').forEach((x) => x.classList.toggle('on', x === el));
 }));
-let muted = false;
-$('mute').addEventListener('click', () => {
-  muted = !muted;
+let muted = store.get<boolean>('fnd.mute.v1', false);
+function setSound(on: boolean): void {
+  muted = !on;
+  store.set('fnd.mute.v1', muted);
   setMuted(muted);
   refreshAtmosphere();
   $('mute').textContent = muted ? 'Sound off' : 'Sound on';
-});
+}
+setMuted(muted);
+$('mute').textContent = muted ? 'Sound off' : 'Sound on';
+$('mute').addEventListener('click', () => setSound(muted));
 /** The close view of the field. On by default on a phone, where the whole view is too small to follow. */
 let closeView = store.get<boolean | null>('fnd.close.v1', null) ?? (typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches);
 function showCloseView(): void {
@@ -2859,11 +2874,12 @@ function showCloseView(): void {
   $('zoomBtn').innerHTML = closeView ? 'Close<span class="lg"> view</span>' : 'Wide<span class="lg"> view</span>';
   $('zoomBtn').setAttribute('aria-pressed', String(closeView));
 }
-$('zoomBtn').addEventListener('click', () => {
-  closeView = !closeView;
+function setCloseView(on: boolean): void {
+  closeView = on;
   store.set('fnd.close.v1', closeView);
   showCloseView();
-});
+}
+$('zoomBtn').addEventListener('click', () => setCloseView(!closeView));
 showCloseView();
 $('tipsToggle').addEventListener('change', (ev) => setTips((ev.target as HTMLInputElement).checked));
 $('levelPick').addEventListener('change', (ev) => setLevel((ev.target as HTMLSelectElement).value));
@@ -2875,11 +2891,78 @@ const showPa = (): void => {
   $('pa').classList.toggle('on', paOn);
 };
 showPa();
-$('pa').addEventListener('click', () => {
-  paOn = !paOn;
+function setAnnouncer(on: boolean): void {
+  paOn = on;
   try { localStorage.setItem('fnd.pa', paOn ? 'on' : 'off'); } catch { /* private mode */ }
   showPa();
-});
+}
+$('pa').addEventListener('click', () => setAnnouncer(!paOn));
+
+/** Every setting in one place. Each row is the same switch that lives elsewhere in the game, so changing it here changes it there. */
+function renderSettings(): void {
+  const sw = (id: string, on: boolean): string => `<div class="opts" role="group"><button class="seg${on ? ' on' : ''}" data-set="${id}:1" aria-pressed="${on}">On</button><button class="seg${on ? '' : ' on'}" data-set="${id}:0" aria-pressed="${!on}">Off</button></div>`;
+  const row = (name: string, control: string, note: string): string => `<div class="set-row"><b>${name}</b>${control}<small>${note}</small></div>`;
+  $('settingsBody').innerHTML = row('Sound', sw('sound', !muted), 'Crowd, whistles and hits.')
+    + row('Announcer', sw('pa', paOn), 'The stadium voice that calls the big plays.')
+    + row('Vibration', sw('buzz', buzzOn), 'A buzz on touchdowns, turnovers and sacks. Android phones only.')
+    + row('Cut-in scenes', sw('cutins', showCutins), 'The full-screen pictures on big plays and at the breaks.')
+    + row('Close view', sw('close', closeView), 'Shows the field nearer and follows the ball. Best on a phone.')
+    + row('Play clock', sw('clock', useClock), 'Twenty seconds to call each play. When it runs out your assistant calls it.')
+    + row('Coaching tips', sw('tips', tipsOn), 'A short note the first time each kind of decision comes up. Turning them on starts them over.')
+    + row('Their coach', `<select id="setLevel" aria-label="How well the other coach calls the game">${levelOptions()}</select>`, 'How well the AI coach on the other sideline calls a game. It never changes what his players can do.');
+  const apply: Record<string, (on: boolean) => void> = {
+    sound: setSound, pa: setAnnouncer, close: setCloseView, clock: setClock, tips: setTips,
+    buzz: (on) => { buzzOn = on; store.set('fnd.buzz.v1', on); if (on) { try { navigator.vibrate?.(60); } catch { /* not allowed here */ } } },
+    cutins: (on) => { showCutins = on; store.set('fnd.cutins.v1', on); },
+  };
+  $('settingsBody').querySelectorAll<HTMLElement>('[data-set]').forEach((el) => el.addEventListener('click', () => {
+    const [id, v] = el.dataset.set!.split(':');
+    apply[id]?.(v === '1');
+    sfx.select();
+    renderSettings();
+  }));
+  $('setLevel').addEventListener('change', (ev) => setLevel((ev.target as HTMLSelectElement).value));
+}
+$('goSettings').addEventListener('click', () => { sfx.select(); setupGo('settings'); });
+$('goHelp').addEventListener('click', () => { sfx.select(); setupGo('help'); });
+
+/** The address that opens the game straight at a friend's game or league. */
+function inviteUrl(kind: 'join' | 'league', code: string): string {
+  const base = location.protocol.startsWith('http') ? `${location.origin}${location.pathname}` : 'https://tinymana.github.io/fridaynightdynasty/play/index.html';
+  return `${base}?${kind}=${encodeURIComponent(code)}`;
+}
+/** Shares a link through the phone's share sheet, or copies it. Says what happened in `where`. */
+function shareLink(text: string, url: string, where: HTMLElement): void {
+  if (typeof navigator.share === 'function') navigator.share({ title: 'Friday Night Dynasty', text, url }).catch(() => undefined);
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { where.textContent = 'Link copied. Send it to your friend.'; }, () => { where.textContent = url; });
+  else where.textContent = url;
+}
+$('lobbyInvite').addEventListener('click', () => { if (net) shareLink(`Play me at Friday Night Dynasty. Game PIN ${net.pin}.`, inviteUrl('join', net.pin), $('lobbyMsg')); });
+
+/** An invite link was followed: the game PIN or league code it carried, until it has been shown on the online page. */
+let invite: { kind: 'join' | 'league'; code: string } | null = ((): { kind: 'join' | 'league'; code: string } | null => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const join = q.get('join');
+    const league = q.get('league');
+    if (join && /^[0-9]{5}$/.test(join)) return { kind: 'join', code: join };
+    if (league && /^[A-Za-z0-9]{5}$/.test(league)) return { kind: 'league', code: league.toUpperCase() };
+  } catch { /* no address to read */ }
+  return null;
+})();
+/** Takes a coach who followed an invite link to the online page with the PIN or code filled in. */
+function followInvite(): boolean {
+  if (!invite) return false;
+  const inv = invite;
+  invite = null;
+  setupGo('online');
+  renderOnlineBox();
+  if (inv.kind === 'join') ($('oJoinPin') as HTMLInputElement).value = inv.code;
+  else ($('lgCode') as HTMLInputElement).value = inv.code;
+  const what = inv.kind === 'join' ? `game ${inv.code}` : `league ${inv.code}`;
+  $('oMsg').textContent = session ? `You were invited to ${what}. Press ${inv.kind === 'join' ? 'Join a game' : 'Open league'}.` : `You were invited to ${what}. Sign in first, then press ${inv.kind === 'join' ? 'Join a game' : 'Open league'}.`;
+  return true;
+}
 window.addEventListener('keydown', (ev) => {
   if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
   const k = ev.key.toLowerCase();

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.39.0 — 2026-11-28
+
+Goals, milestones, settings, help, weather, invite links. Simulation change (weather): redeploy the `fnd` function with the merge.
+
+### Added
+- league `goals.ts`: `seasonGoals`, `goalsMet`, `preseasonRank`, `milestones`, `newMilestones`, `careerGoals`. `SeasonRecord.rival`, `SeasonRecord.goals`.
+- `WeatherEffect.advice`, `WeatherEffect.lean`; `AutoCoach` adds the weather lean to its plan.
+- Client: setup pages `settings` and `help`, `renderSettings`, `setSound`, `setClock`, `setCloseView`, `setAnnouncer`; `fnd.mute.v1`, `fnd.cutins.v1`, `fnd.buzz.v1`.
+  `inviteUrl`, `followInvite` (`?join=` five digits, `?league=` five letters or digits), `#lobbyInvite`, `SharedHost.invite`.
+- `tests/goals.test.ts` (4 tests). `tools/weather.ts`, `tools/v39-shot.mjs`.
+
+### Changed
+- Weather numbers in `WEATHER` (rain, wind, snow, heat) are stronger.
+
 ## 0.38.0 — 2026-11-28
 
 Recruiting and team needs. League and online change: redeploy the `fnd` function with the merge.

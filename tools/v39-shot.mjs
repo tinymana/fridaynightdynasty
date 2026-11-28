@@ -1,0 +1,56 @@
+// Phone check of the settings page, the help page, the season goals, the milestones and an invite link. Run: node tools/v39-shot.mjs
+import puppeteer from 'puppeteer-core';
+import { pathToFileURL } from 'node:url';
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const st = () => page.evaluate(() => window.__fnd.state());
+const check = (name, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) errors.push(`check failed: ${name}`); };
+const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const url = pathToFileURL('site/play/index.html').href;
+await page.goto(url + '?lowres');
+await sleep(400); await page.click('#title'); await sleep(200);
+await page.screenshot({ path: '/tmp/fnd-shots/v39-menu.png', fullPage: true });
+await page.click('#goSettings'); await sleep(150);
+check('the settings page lists eight settings', (await page.$$('#settingsBody .set-row')).length === 8 && (await sideways()) <= 0);
+await page.click('#settingsBody [data-set="tips:0"]'); await sleep(100);
+await page.click('#settingsBody [data-set="clock:0"]'); await sleep(100);
+await page.click('#settingsBody [data-set="sound:0"]'); await sleep(100);
+await page.select('#setLevel', 'easy'); await sleep(100);
+await page.screenshot({ path: '/tmp/fnd-shots/v39-settings.png', fullPage: true });
+check('every setting is big enough to tap', (await page.$$eval('#settingsBody button, #settingsBody select', (els) => els.filter((e) => e.getBoundingClientRect().height < 44).length)) === 0);
+await page.click('.page[data-page="settings"] [data-menu]'); await sleep(100);
+await page.click('#goExhibition'); await sleep(150);
+check('a setting changed on the settings page shows where it lives in the game', !(await page.$eval('#tipsToggle', (e) => e.checked)) && !(await page.$eval('#clockToggle', (e) => e.checked)) && (await page.$eval('#levelPick', (e) => e.value)) === 'easy');
+await page.reload(); await sleep(400); await page.click('#title'); await sleep(150);
+await page.click('#goSettings'); await sleep(100);
+check('settings are remembered after a reload', (await page.$eval('#settingsBody [data-set="sound:0"]', (e) => e.classList.contains('on'))) && (await page.$eval('#setLevel', (e) => e.value)) === 'easy');
+await page.click('.page[data-page="settings"] [data-menu]'); await sleep(100);
+await page.click('#goHelp'); await sleep(150);
+check('the help page has ten sections and fits a phone', (await page.$$('.help details')).length === 10 && (await sideways()) <= 0);
+await page.evaluate(() => document.querySelectorAll('.help details')[3].querySelector('summary').click()); await sleep(100);
+await page.screenshot({ path: '/tmp/fnd-shots/v39-help.png', fullPage: true });
+await page.click('.page[data-page="help"] [data-menu]'); await sleep(100);
+// Goals and milestones.
+await page.click('#dynastyBtn'); await page.select('#dyState', 'OH'); await sleep(100); await page.select('#dyQuarter', '4');
+const job = await page.$eval('#dyBody .job [data-school]', (e) => e.dataset.school);
+await page.click(`#dyBody [data-school="${job}"]`); await sleep(200);
+check('the season page shows four goals, all open', (await page.$$('#dyBody .dy-goals .goal')).length === 4 && (await page.$$('#dyBody .dy-goals .goal.done, #dyBody .dy-goals .goal.failed')).length === 0);
+for (let w = 1; w <= 3; w++) { await page.click('#dySim'); for (let t = 0; t < 600 && (await st()).dynasty.week !== w; t++) await sleep(100); await sleep(80); }
+await page.screenshot({ path: '/tmp/fnd-shots/v39-goals.png', fullPage: true });
+check('the goals show progress after three weeks', /\d of \d/.test(await page.$eval('#dyBody .dy-goals .goal .pr', (e) => e.textContent)));
+await page.click('#dyAwards'); await sleep(150);
+check('the awards tab lists sixteen milestones', (await page.$$('#dyBody .mile')).length === 16 && (await sideways()) <= 0);
+await page.screenshot({ path: '/tmp/fnd-shots/v39-miles.png', fullPage: true });
+// An invite link.
+await page.goto(url + '?lowres&join=48213'); await sleep(400); await page.click('#title'); await sleep(300);
+check('an invite link opens the online page with the game PIN filled in', (await page.$eval('#setup', (e) => e.dataset.page)) === 'online' && (await page.$eval('#oJoinPin', (e) => e.value)) === '48213' && (await page.$eval('#oMsg', (e) => e.textContent)).includes('invited to game 48213'));
+await page.goto(url + '?lowres&league=abcde'); await sleep(400); await page.click('#title'); await sleep(300);
+check('a league invite fills in the league code', (await page.$eval('#lgCode', (e) => e.value)) === 'ABCDE');
+await page.goto(url + '?lowres&join=%3Cscript%3E'); await sleep(400); await page.click('#title'); await sleep(300);
+check('a nonsense invite is ignored', (await page.$eval('#setup', (e) => e.dataset.page)) === 'menu');
+console.log('errors:', errors.length ? errors : 'none');
+await browser.close();

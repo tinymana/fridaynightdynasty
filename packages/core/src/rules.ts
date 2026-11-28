@@ -51,13 +51,17 @@ export interface WeatherEffect {
   puntDistance: number;
   /** Multiplies how fast players tire. */
   drain: number;
+  /** What a coach should do about it, in a line. */
+  advice: string;
+  /** How far an AI coach moves his run-pass lean in it: below zero is toward the run. */
+  lean: number;
 }
 export const WEATHER: Record<Weather, WeatherEffect> = {
-  clear: { name: 'Clear', desc: 'A perfect night for football.', catching: 0, throwError: 1, deepError: 1, fumble: 1, kicking: 0, puntDistance: 1, drain: 1 },
-  rain: { name: 'Rain', desc: 'Wet ball: more drops and fumbles, shakier kicks.', catching: -0.05, throwError: 1.1, deepError: 1, fumble: 1.8, kicking: -0.06, puntDistance: 0.95, drain: 1 },
-  wind: { name: 'Wind', desc: 'Deep throws sail and kicks drift.', catching: -0.01, throwError: 1, deepError: 1.5, fumble: 1, kicking: -0.1, puntDistance: 0.88, drain: 1 },
-  snow: { name: 'Snow', desc: 'Cold hands and a slick ball. Hard to throw, hard to kick.', catching: -0.04, throwError: 1.15, deepError: 1.1, fumble: 1.4, kicking: -0.1, puntDistance: 0.9, drain: 1 },
-  heat: { name: 'Heat', desc: 'Players tire half again as fast. Depth matters.', catching: 0, throwError: 1, deepError: 1, fumble: 1, kicking: 0, puntDistance: 1, drain: 1.5 },
+  clear: { name: 'Clear', desc: 'A perfect night for football.', advice: 'Call your normal game.', catching: 0, throwError: 1, deepError: 1, fumble: 1, kicking: 0, puntDistance: 1, drain: 1, lean: 0 },
+  rain: { name: 'Rain', desc: 'Wet ball: more drops and fumbles, shakier kicks.', advice: 'Run it and throw short. Hold on to the ball.', catching: -0.1, throwError: 1.2, deepError: 1.15, fumble: 1.9, kicking: -0.08, puntDistance: 0.93, drain: 1, lean: -1 },
+  wind: { name: 'Wind', desc: 'Deep throws sail and kicks drift.', advice: 'Keep throws short. Long field goals are a gamble.', catching: -0.02, throwError: 1.05, deepError: 2.1, fumble: 1, kicking: -0.18, puntDistance: 0.8, drain: 1, lean: -0.5 },
+  snow: { name: 'Snow', desc: 'Cold hands and a slick ball. Hard to throw, hard to kick.', advice: 'Pound the run. Do not count on the kicker.', catching: -0.09, throwError: 1.3, deepError: 1.4, fumble: 1.6, kicking: -0.15, puntDistance: 0.86, drain: 1, lean: -1.5 },
+  heat: { name: 'Heat', desc: 'Players tire half again as fast. Depth matters.', advice: 'Rest your starters. Tired legs lose the fourth quarter.', catching: 0, throwError: 1, deepError: 1, fumble: 1, kicking: 0, puntDistance: 1, drain: 1.7, lean: 0 },
 };
 export const WEATHERS = Object.keys(WEATHER) as Weather[];
 
