@@ -2,6 +2,29 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.41.0",
+      "date": "2026-11-28",
+      "title": "A recorded stadium announcer",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The stadium has a real announcer's voice. Fifty-four lines are recorded, three takes of each, so the same call is not heard twice running: the welcome for the night it is (rivalry week, homecoming, senior night, the championship), the coin toss, first downs, big gains, sacks, touchdowns, extra points, punts, flags by name, timeouts, injuries, the two-minute mark, the quarter breaks, overtime and the final whistle."
+        },
+        {
+          "tag": "note",
+          "text": "He is the home team's announcer, as at a real high school game: loud for the home side and polite about the visitors. He never says a school's or a player's name, because every one in the game is invented and can be renamed."
+        },
+        {
+          "tag": "note",
+          "text": "Twelve lines are still to be recorded: field goals, the missed two-point try, the safety, interceptions, fumbles and stops on downs. Until they are, some of those are silent and the rest use the phone's own voice, as before."
+        },
+        {
+          "tag": "note",
+          "text": "The announcer plays on the website. A copy of the game without the sound files beside it uses the phone's voice."
+        }
+      ]
+    },
+    {
       "version": "0.40.0",
       "date": "2026-11-28",
       "title": "Storylines, practice week, menu music, play counts and an accessibility pass",

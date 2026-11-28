@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.41.0 — 2026-11-28
+
+Recorded announcer. Client and site only: no function redeploy.
+
+### Added
+- `site/play/pa/`: 162 clips (54 lines, three takes) and `index.json`. Twelve lines of the script are not recorded yet.
+- audio.ts `loadRecordedPa`, `call(line, fallback, urgent)`, `hasRecording`, `recordedLines`, `hushRecordedPa`; main.ts `paAfterPlay`.
+  A line with no clip falls back to the speech-synthesis `announce` when a fallback text is given, else is silent.
+- `tools/pa-check.mjs`. Service worker cache `fnd-v2` keeps `play/pa/index.json`.
+
 ## 0.40.0 — 2026-11-28
 
 Storylines, practice week, music, play counts, accessibility, website screenshots. League and online change, and a new table: apply migration 0005 and redeploy the `fnd` function with the merge.

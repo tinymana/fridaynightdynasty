@@ -28,7 +28,7 @@ import { SharedLeagueScreen } from './shared-league';
 import { openDefenseDesigner, openOffenseDesigner, practiceTeams, type DesignerHost } from './designer';
 import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
-import { announce, band, crowd, music, refreshAtmosphere, setMuted, setPa, sfx, unlockAudio } from './audio';
+import { announce, band, call, crowd, hasRecording, loadRecordedPa, music, recordedLines, refreshAtmosphere, setMuted, setPa, sfx, unlockAudio } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -767,6 +767,9 @@ function commit(off: OffDecision, def: DefDecision): void {
   $('pclock').classList.add('hidden');
   game.begin(off, def);
   const tb = game.lastTimeoutBy;
+  if (tb !== null && !quiet()) call(tb === 0 ? 'timeout_home' : 'timeout_visitors', '', false);
+  // Fourth down and the offense is staying out there.
+  else if (off.kind === 'play' && s.phase === 'scrimmage' && s.down === 4 && !quiet() && game.live) call('go_for_it', '', false);
   if (game.live) {
     viewSim = game.live;
     viewOffense = offTeam;
@@ -1085,21 +1088,81 @@ function atmosphereAfterPlay(e: PlayEvent | null, half: boolean): void {
     const scorer = f.defensiveTouchdown ? other(e.offense) : e.offense;
     if (f.touchdown || f.defensiveTouchdown) {
       if (scorer === 0) later(500, () => band.play(fightTune, FIGHT_SONG_BEAT));
-      announce(scorer === 0 ? `Touchdown, ${teams[0].mascot}!` : `Touchdown, ${teams[1].name}.`);
     } else if ((e.type === 'fieldGoal' || e.type === 'pat' || e.type === 'twoPoint') && f.good && e.offense === 0) band.stab(fightTune);
-    else if ((f.interception || f.fumbleLost || f.turnoverOnDowns || f.blocked) && e.offense === 1) announce(`${teams[0].mascot} ball!`);
     else if (f.firstDown && e.offense === 0 && e.type !== 'penalty') {
       if (firstDowns++ % 2 === 0) band.stab(fightTune);
-      if (firstDowns % 3 === 1) announce(`First down, ${teams[0].mascot}.`);
     }
+    paAfterPlay(e);
   }
   if (s.phase === 'final') {
     if (s.score[0] > s.score[1]) later(700, () => band.play(fightTune, FIGHT_SONG_BEAT, 2));
-    later(1500, () => announce(`Final score: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}. Drive home safely.`));
+    const title = occasion === 'championship';
+    const line = s.score[0] === s.score[1] ? 'final_tie' : s.score[0] > s.score[1] ? (title ? 'final_title_home' : 'final_home_win') : title ? 'final_title_visitors' : 'final_visitors_win';
+    const plain = s.score[0] === s.score[1] ? 'final_tie' : s.score[0] > s.score[1] ? 'final_home_win' : 'final_visitors_win';
+    later(1500, () => call(hasRecording(line) ? line : plain, `Final score: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}. Drive home safely.`));
+    if (hasRecording('drive_safe')) later(6500, () => call('drive_safe', '', false));
   } else if (half) {
     later(900, () => band.play(fightTune, FIGHT_SONG_BEAT, 2));
-    later(300, () => announce(`At the half: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}.`));
+    later(300, () => call('halftime', `At the half: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}.`));
+  } else if (!e || s.quarter !== paQuarter) {
+    // The other breaks: the end of the first and third quarters, and the start of overtime.
+    if (s.quarter === 2 && paQuarter === 1) later(300, () => call('end_q1', '', false));
+    else if (s.quarter === 4 && paQuarter === 3) later(300, () => call('end_q3', '', false));
+    else if (s.quarter === 5 && paQuarter === 4) later(300, () => call('overtime'));
   }
+  // Two minutes to go in a half, said once as the clock passes it.
+  if (s.phase !== 'final' && (s.quarter === 2 || s.quarter === 4) && s.quarter === paQuarter && s.clock <= 120 && paClock > 120) later(1800, () => call(s.quarter === 2 ? 'two_minutes_half' : 'two_minutes_game', '', false));
+  paQuarter = s.quarter;
+  paClock = s.clock;
+}
+
+/** The quarter and clock when the announcer last looked, to notice a quarter ending and the two-minute mark. */
+let paQuarter = 1;
+let paClock = 9999;
+/** Whether the home team's drive has already been called inside the twenty. */
+let paRedZone = false;
+
+/**
+ * The public address call for a play. The announcer is the home team's (team 0): loud for it, polite about the
+ * visitors. Each line is a recording when there is one; the few written here with words fall back to the device's voice.
+ */
+function paAfterPlay(e: PlayEvent): void {
+  const f = e.flags;
+  const home = (t: 0 | 1): boolean => t === 0;
+  const side = (t: 0 | 1): string => (home(t) ? 'home' : 'visitors');
+  const def = other(e.offense);
+  if (e.injured) return call('injury', '', false);
+  if (f.touchdown || f.defensiveTouchdown) {
+    const scorer = f.defensiveTouchdown ? def : e.offense;
+    const line = f.defensiveTouchdown ? `td_defense_${side(scorer)}` : home(scorer) && e.yards >= 35 ? 'td_home_big' : `td_${side(scorer)}`;
+    return call(line, home(scorer) ? `Touchdown, ${teams[0].mascot}!` : `Touchdown, ${teams[1].name}.`);
+  }
+  if (f.safety) return call('safety');
+  if (e.type === 'pat') return call(f.good ? 'pat_good' : 'pat_no_good', '', false);
+  if (e.type === 'twoPoint') return call(f.good ? 'two_good' : 'two_no_good');
+  if (e.type === 'fieldGoal') return call(f.blocked ? 'fg_blocked' : f.good ? `fg_good_${side(e.offense)}` : 'fg_no_good', f.blocked && !home(e.offense) ? `${teams[0].mascot} ball!` : '');
+  if (f.interception) return call(`int_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
+  if (f.fumbleLost) return call(`fumble_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
+  if (e.type === 'punt') return call(f.blocked ? 'punt_blocked' : f.touchback ? 'touchback' : 'punt', f.blocked && home(def) ? `${teams[0].mascot} ball!` : '', !!f.blocked);
+  if (e.type === 'kickoff') { if (f.onside) call('onside'); else if (f.touchback) call('touchback', '', false); return; }
+  if (e.type === 'penalty') return call(f.foul === 'falseStart' ? 'false_start' : f.foul === 'offside' ? 'offside' : f.foul === 'holding' ? 'holding' : f.foul === 'interference' ? 'interference' : 'flag', '', false);
+  if (f.turnoverOnDowns) return call(`downs_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
+  if (f.sack) return call(`sack_${side(def)}`, '', false);
+  if (e.type !== 'run' && e.type !== 'pass') return;
+  if (e.yards >= 20) return call(`big_${side(e.offense)}`, '', false);
+  if (f.firstDown) {
+    // Every home first down would wear thin: about one in three, and fewer for the visitors.
+    if (home(e.offense) ? firstDowns % 3 === 1 : Math.random() < 0.25) call(`first_${side(e.offense)}`, home(e.offense) ? `First down, ${teams[0].mascot}.` : '', false);
+    return;
+  }
+  const s = game.state;
+  if (s.phase !== 'scrimmage') return;
+  // The home team gets inside the twenty: said once a drive.
+  if (s.possession === 0 && s.yardLine >= 80 && !paRedZone) { paRedZone = true; return call('red_zone', '', false); }
+  if (s.possession !== 0 || s.yardLine < 80) paRedZone = false;
+  if (s.down === 4) return call('fourth_down', '', false);
+  if (s.down === 3 && s.possession === 1 && s.distance >= 4 && Math.random() < 0.5) return call('third_down', '', false);
+  if (f.incomplete && Math.random() < 0.3) call('incomplete', '', false);
 }
 
 function showResult(e: PlayEvent | null): void {
@@ -1153,7 +1216,7 @@ function showResult(e: PlayEvent | null): void {
     recordCalls = calls.length;
     if (calls.length) {
       banner.innerHTML += calls.map((c) => `<div class="rec">${c}</div>`).join('');
-      if (calls[0].startsWith('School record') && !quiet()) announce(calls[0]);
+      if (calls[0].startsWith('School record') && !quiet()) call('record', calls[0]);
     }
   }
   if (e) {
@@ -1963,6 +2026,15 @@ function openingToss(opts: GameOptions): void {
   const kickoff = (lead: string): void => {
     const receiving = other(game.state.kicking);
     say(`${lead}${teams[receiving].name} will receive the opening kickoff.`, you);
+    if (!quiet()) {
+      // The welcome for the night it is, then the toss.
+      paQuarter = 1;
+      paClock = 9999;
+      paRedZone = false;
+      const night = occasion === 'championship' ? 'welcome_title' : dynastyGame?.rivalry ? 'welcome_rivalry' : occasion === 'homecoming' ? 'welcome_homecoming' : occasion === 'seniorNight' ? 'welcome_senior' : 'welcome';
+      call(hasRecording(night) ? night : 'welcome');
+      window.setTimeout(() => { if (mode !== 'menu' && !quiet()) call(tossWinner(seed) === 0 ? 'toss_home' : 'toss_visitors', '', false); }, 4200);
+    }
     setPanelWaiting('Kickoff');
     const opening = showCutins && speed !== 0 ? cutinFor(null, 'opening', 0, { homecoming: occasion === 'homecoming', home: user === 0, rivalry: !!dynastyGame?.rivalry }) : null;
     const cutEl = $('cutin') as HTMLImageElement;
@@ -3030,6 +3102,7 @@ window.addEventListener('keydown', (ev) => {
 
 /** Debug hooks used by the browser checks. */
 window.addEventListener('pointerdown', () => hideCardTip(), true);
+loadRecordedPa();
 // Tap a letter grade to see the number behind it; tap again for the letter. A mouse shows it on hover.
 document.addEventListener('click', (ev) => {
   const el = (ev.target as HTMLElement | null)?.closest?.('.gr') as HTMLElement | null;
@@ -3062,7 +3135,7 @@ if (location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
   /** Where every drawn player is right now, in field yards. For the automated checks. */
   view: () => (game && mode !== 'menu' ? buildView().players.map((p) => ({ team: p.team, x: p.x, y: p.y, pose: p.pose ?? null, back: !!p.back, ball: p.hasBall })) : null),
   selftest: (s: number): string => gameHash(simulateGame(s, exhibitionTeams(s))),
-  state: () => ({ mode, music: music.playing, calm, league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
+  state: () => ({ mode, music: music.playing, calm, paLines: recordedLines(), league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
     online: net ? { pin: net.pin, state: net.view.state, turn: net.view.turn, you: net.view.you, sync: net.sync, serverHash: net.view.hash, localHash: game ? gameHash(game) : '', queued: net.queue.length, serverScore: net.view.score, mine: !!net.view.mine, voice: voice.state, peer: voice.peerState(String(net.view.you === 0 ? 1 : 0)), voiceSeen: net.view.voice } : null }),
   setSpeed: (n: number) => { speed = n; },
   setTurbo: (on: boolean) => { turbo = on; },

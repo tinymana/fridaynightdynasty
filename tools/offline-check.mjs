@@ -15,7 +15,7 @@ try {
   // The page only registers the worker on the website itself, so register it by hand here.
   await page.evaluate(async () => { await navigator.serviceWorker.register('../sw.js'); await navigator.serviceWorker.ready; });
   await sleep(1500);
-  check('the worker keeps the game and the site', await page.evaluate(async () => { const c = await caches.open('fnd-v1'); const keys = (await c.keys()).map((r) => new URL(r.url).pathname); return keys.includes('/play/index.html') && keys.includes('/index.html'); }));
+  check('the worker keeps the game and the site', await page.evaluate(async () => { const c = await caches.open('fnd-v2'); const keys = (await c.keys()).map((r) => new URL(r.url).pathname); return keys.includes('/play/index.html') && keys.includes('/index.html'); }));
   await page.reload(); await sleep(600);
   await page.setOfflineMode(true);
   await page.reload({ waitUntil: 'load' }).catch((e) => errors.push(`offline reload: ${e}`));

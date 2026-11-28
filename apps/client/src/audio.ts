@@ -227,6 +227,7 @@ export const band = {
 export function setPa(on: boolean): void {
   paOn = on;
   if (!on) try { window.speechSynthesis?.cancel(); } catch { /* no speech here */ }
+  if (!on) hushRecordedPa();
 }
 
 /** Voices that sound like a person, best first. What is installed differs on every phone and computer. */
@@ -269,6 +270,7 @@ export function announce(text: string): void {
 /** Mute also stops the announcer in mid-sentence. */
 export function refreshAtmosphere(): void {
   if (muted) try { window.speechSynthesis?.cancel(); } catch { /* no speech here */ }
+  if (muted) hushRecordedPa();
 }
 
 // ------------------------------------------------------------------ music
@@ -358,3 +360,65 @@ export const music = {
   },
   get playing(): boolean { return musicTimer !== 0; },
 };
+
+// ------------------------------------------------------------------ recorded announcer
+
+/**
+ * The recorded public address announcer: short clips kept beside the game page, three takes of each line.
+ * A line with no recording (or a copy of the game with no clips beside it) falls back to the device's voice.
+ */
+const PA_DIR = 'pa/';
+/** The takes on hand for each line: 'td_home' → ['td_home_1', 'td_home_2', 'td_home_3']. */
+const paTakes = new Map<string, string[]>();
+const paLast = new Map<string, string>();
+let paNow: HTMLAudioElement | null = null;
+let paUrgent = false;
+
+/** Finds out which lines have been recorded. Safe to call anywhere: with no clips beside the page nothing changes. */
+export function loadRecordedPa(): void {
+  if (typeof fetch !== 'function' || !location.protocol.startsWith('http')) return;
+  fetch(`${PA_DIR}index.json`).then((r) => (r.ok ? r.json() : [])).then((names: unknown) => {
+    if (!Array.isArray(names)) return;
+    for (const n of names) {
+      if (typeof n !== 'string' || !/^[a-z0-9_]+_[0-9]$/.test(n)) continue;
+      const line = n.replace(/_[0-9]$/, '');
+      paTakes.set(line, [...(paTakes.get(line) ?? []), n]);
+    }
+  }).catch(() => undefined);
+}
+
+/** How many lines have a recording. */
+export const recordedLines = (): number => paTakes.size;
+export const hasRecording = (line: string): boolean => paTakes.has(line);
+
+/**
+ * Says a line over the public address: the recording if there is one, picking a different take from last time,
+ * else `fallback` in the device's voice. A routine line (`urgent` false) never talks over a big call still playing.
+ */
+export function call(line: string, fallback = '', urgent = true): void {
+  if (muted || !paOn) return;
+  const takes = paTakes.get(line);
+  if (!takes?.length) {
+    if (fallback) announce(fallback);
+    return;
+  }
+  if (paNow && !paNow.ended && !paNow.paused && paUrgent && !urgent) return;
+  const pool = takes.length > 1 ? takes.filter((t) => t !== paLast.get(line)) : takes;
+  const take = pool[Math.floor(Math.random() * pool.length)]!;
+  paLast.set(line, take);
+  try {
+    paNow?.pause();
+    window.speechSynthesis?.cancel();
+    const a = new Audio(`${PA_DIR}${take}.mp3`);
+    a.volume = 0.95;
+    paNow = a;
+    paUrgent = urgent;
+    void a.play().catch(() => undefined);
+  } catch { /* no audio here */ }
+}
+
+/** Stops the announcer in mid-line. */
+export function hushRecordedPa(): void {
+  try { paNow?.pause(); } catch { /* nothing playing */ }
+  paNow = null;
+}
