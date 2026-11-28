@@ -6,6 +6,7 @@ import {
 } from '@fnd/league';
 import { bindSchoolForm, schoolFormHtml } from './school-form';
 import { renderGamebook } from './gamebook';
+import { scoutHtml } from './scouting';
 import { replayGame, type GameOptions, type LoggedDecision } from '@fnd/match-sim';
 
 /**
@@ -35,6 +36,9 @@ export interface DynastyHost {
   save(d: Dynasty | null): void;
   /** Quarter length for a new dynasty. */
   quarterMinutes(): GameSetup['quarterMinutes'];
+  /** How well the AI coach on the other sideline calls a game: the choices as <option>s with the current one selected, and the setter. */
+  levelOptions?(): string;
+  setLevel?(level: string): void;
   /** The quarter lengths as <option>s, each with how long a game takes. */
   quarterOptions?(): string;
   play(g: DynastyGame): void;
@@ -611,6 +615,8 @@ export class DynastyScreen {
         <div>${nightText}They are ${oppRow.wins}-${oppRow.losses}${oppRow.ties ? `-${oppRow.ties}` : ''}. Forecast: ${wx.name.toLowerCase()}. ${d.setup.quarterMinutes}-minute quarters.</div>
         ${isRivalryGame(d.week, hm, aw) ? `<div class="dy-rival">Rivalry week. You play for ${esc(myRivalry.trophy)}; ${esc(schools[myRivalry.holder].name)} holds it and ${seriesText}.</div>` : ''}
         ${sidelined.length ? `<div class="dy-out">Not dressing: ${sidelined.map((p) => `${p.pos} ${esc(p.name)} (${esc(outText(p.out!))})`).join(', ')}.</div>` : ''}
+        ${scoutHtml(matchTeams(d, hm, aw)[hm === d.user ? 1 : 0])}
+        ${this.host.levelOptions ? `<div class="orow"><label class="pick">Their coach <select id="dyLevel" aria-label="How well the other coach calls the game">${this.host.levelOptions()}</select></label></div>` : ''}
         <div class="orow"><button class="seg on" id="dyPlay">Coach the game</button><button class="seg" id="dySim">Let my assistant coach it</button></div></div>`;
     } else {
       next = `<div class="dy-next"><div class="big">${weekName(d.week)}: ${weekGames(d).map(([hm, aw]) => `${esc(schools[aw].name)} at ${esc(schools[hm].name)}`).join(', ')}</div><div>Your season is over. Watch how it ends.</div>
@@ -682,6 +688,7 @@ export class DynastyScreen {
       this.render();
     });
     q('dyOff')?.addEventListener('click', () => { this.view = 'off'; this.offStep = 0; this.render(); });
+    q('dyLevel')?.addEventListener('change', (e) => this.host.setLevel?.((e.target as HTMLSelectElement).value));
     q('dyPlay')?.addEventListener('click', () => {
       const [hm, aw] = own!;
       this.host.play({

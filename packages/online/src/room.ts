@@ -52,6 +52,8 @@ export interface Room {
   /** When the toss winner's time to choose runs out, and who takes the opening kickoff once he has chosen. */
   tossUntil?: number;
   receiver?: 0 | 1;
+  /** Which coaches have asked to play again once the game is over. */
+  again?: [boolean, boolean];
   /** Number of resolved plays (log entries that are not depth-chart changes). A call names the turn it is for. */
   turn: number;
   /** Calls made for the current turn. Never sent to the other coach before the snap. */
@@ -289,6 +291,34 @@ export function startRoom(room: Room, coachId: string, now: number): void {
   openToss(room, now);
 }
 
+/**
+ * Play again: both coaches of a finished game against a friend ask, and the same room starts a new game with the
+ * same schools, playbooks and settings and a new seed. The finished game has already been written to both careers.
+ */
+export function rematchRoom(room: Room, coachId: string, now: number): void {
+  const team = teamOf(room, coachId);
+  if (room.league) throw new RoomError('bad_request', 'A league game is played once.');
+  if (room.state !== 'done') throw new RoomError('in_progress', 'The game is not over yet.');
+  if (!room.guest) throw new RoomError('no_opponent', 'There is nobody to play again.');
+  room.again = room.again ?? [false, false];
+  room.again[team] = true;
+  room.seen[team] = now;
+  if (room.guest.id === AI_COACH.id) room.again[other(team)] = true;
+  if (!room.again[0] || !room.again[1]) return;
+  room.seed = (Math.imul(room.seed, 1664525) + 1013904223) >>> 0;
+  room.state = 'playing';
+  room.log = [];
+  room.turn = 0;
+  room.pending = {};
+  room.seen = [now, now];
+  delete room.recorded;
+  delete room.receiver;
+  delete room.tossUntil;
+  delete room.again;
+  settle(room, buildGame(room), now);
+  openToss(room, now);
+}
+
 /** How long the coach who won the toss has to choose. After that he receives. */
 export const TOSS_MS = 20_000;
 
@@ -330,10 +360,11 @@ function cleanOffense(room: Room, team: 0 | 1, raw: unknown): OffDecision {
   switch (c['kind']) {
     case 'play':
       if (typeof c['playId'] !== 'string' || !room.books[team].includes(c['playId'])) throw new RoomError('bad_call', 'That play is not in your playbook.');
-      return { kind: 'play', playId: c['playId'], timeout };
+      return c['hurry'] === true && !timeout ? { kind: 'play', playId: c['playId'], hurry: true } : { kind: 'play', playId: c['playId'], timeout };
     case 'punt': return { kind: 'punt', timeout };
     case 'fieldGoal': return { kind: 'fieldGoal', timeout };
     case 'kneel': return { kind: 'kneel' };
+    case 'spike': return { kind: 'spike' };
     default: throw new RoomError('bad_call', 'Unknown offensive call.');
   }
 }
@@ -511,6 +542,8 @@ export interface RoomView {
   /** The coin toss while the winner is still choosing, and the team that receives once he has chosen to change it. */
   toss: { winner: 0 | 1; msLeft: number } | null;
   receiver: 0 | 1 | null;
+  /** Which teams' coaches have asked to play again. */
+  again: [boolean, boolean];
   books: [string[], string[]];
   /** Both coaches' designs. Each browser needs them to redraw the game. */
   designs: Designs;
@@ -548,7 +581,7 @@ export function viewRoom(room: Room, coachId: string, have: number, now: number)
   const iAmOffense = you === room.need.offense;
   return {
     pin: room.pin, state: room.state, you, isHost: room.host.id === coachId, coaches, seed: room.seed, books: room.books, designs: room.designs ?? { plays: [[], []], defenses: [[], []] }, setup: cleanSetup(room.setup), league: room.league ?? null, picks: room.picks ?? [null, null],
-    toss: tossOpen(room, now) ? { winner: tossWinner(room.seed), msLeft: room.tossUntil! - now } : null, receiver: room.receiver ?? null,
+    toss: tossOpen(room, now) ? { winner: tossWinner(room.seed), msLeft: room.tossUntil! - now } : null, receiver: room.receiver ?? null, again: room.again ?? [false, false],
     turn: room.turn, logSize: room.log.length, log: room.log.slice(clamp(Math.trunc(have) || 0, 0, room.log.length)),
     need: room.need, submitted: { off: !!room.pending.off, def: !!room.pending.def },
     mine: (iAmOffense ? room.pending.off : room.pending.def) ?? null,

@@ -139,8 +139,23 @@ try {
   const fb = await pages[1].$eval('#finalCareer', (e) => e.textContent);
   check('host final screen shows his career record', fa.includes('COACH ANN') && fa.includes(want(sa.score[0], sa.score[1])));
   check('guest final screen shows his career record', fb.includes('COACH BO') && fb.includes(want(sa.score[1], sa.score[0])));
-  await pages[0].click('#again');
-  await sleep(600);
+  // Play again: one coach asks, the other sees it, and when both have asked a new game starts in the same room.
+  const firstSeed = (await pages[0].evaluate(() => window.__fnd.state())).seed;
+  await pages[0].click('#rematch');
+  let told = false;
+  for (let i = 0; i < 60 && !told; i++) { await sleep(200); told = (await pages[1].$eval('#finalMsg', (e) => e.textContent)).includes('wants to play again'); }
+  check('the other coach is told a rematch was asked for', told);
+  await pages[1].click('#rematch');
+  let again = false;
+  for (let i = 0; i < 100 && !again; i++) {
+    await sleep(200);
+    const [x, y] = await Promise.all(pages.map((p) => p.evaluate(() => window.__fnd.state())));
+    again = x.phase !== 'final' && y.phase !== 'final' && x.score[0] === 0 && x.score[1] === 0 && y.score[0] === 0;
+  }
+  check('both coaches are in a new game after agreeing to play again', again);
+  console.log('   rematch: first seed', firstSeed, 'now', (await pages[0].evaluate(() => window.__fnd.state())).seed ?? 'n/a');
+  await pages[0].evaluate(() => window.__fnd.quit?.());
+  await pages[0].reload(); await sleep(500); await pages[0].click('#title'); await sleep(200); await pages[0].click('#goOnline'); await sleep(600);
   check('the sign-in box shows the career record', (await pages[0].$eval('#oCareer', (e) => e.textContent)).includes('career record'));
   await pages[0].click('#hallBtn2');
   await sleep(500);

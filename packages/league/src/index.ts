@@ -1,5 +1,6 @@
 import { DEFAULT_SETUP, EXHIBITION_TEAMS, Rng, clamp, cleanSetup, generateTeam, hashString, type GameSetup, type TeamMeta, type PlayEvent, type Ratings, type Team, type TeamColors, type Weather } from '@fnd/core';
 import { simulateGame } from '@fnd/match-sim';
+import { teamPlan } from '@fnd/core';
 import { LEAGUE_TUNING, MAX_CALL_UPS, incidentsOf, isFocus, seededFocus, cleanCallUps, enrolledIn, incomingClass, jvTeam, programFor, programNames, programNews, varsityTeam, type FocusId, type ProgramNews, type ProgramPlayer, type ProgramTune } from './program';
 import { cleanStatBook, closeSeason, historicBook, recordGame, type RecordNews, type StatBook } from './records';
 import { boxScore, type BoxScore } from './stats';
@@ -610,7 +611,8 @@ export function settleSeason(d: Dynasty): Dynasty {
 
 /** Plays a game between two schools and keeps its box score. */
 export function simulateWithBox(d: Dynasty, week: number, home: number, away: number): { result: GameResult; box: BoxScore } {
-  const g = simulateGame(gameSeed(d, week, home, away), matchTeams(d, home, away, week), { setup: gameSetup(d, week, home, away) });
+  const teams = matchTeams(d, home, away, week);
+  const g = simulateGame(gameSeed(d, week, home, away), teams, { setup: gameSetup(d, week, home, away), plans: [teamPlan(teams[0]), teamPlan(teams[1])] });
   return { result: { week, home, away, score: [g.state.score[0], g.state.score[1]] }, box: boxScore(g.events) };
 }
 
@@ -622,13 +624,14 @@ export function simulateWithBox(d: Dynasty, week: number, home: number, away: nu
 export function replayResult(d: Dynasty, g: GameResult): { events: PlayEvent[]; teams: [Team, Team] } | null {
   if (g.home === d.user || g.away === d.user) return null;
   const teams = matchTeams(d, g.home, g.away, g.week);
-  const game = simulateGame(gameSeed(d, g.week, g.home, g.away), teams, { setup: gameSetup(d, g.week, g.home, g.away) });
+  const game = simulateGame(gameSeed(d, g.week, g.home, g.away), teams, { setup: gameSetup(d, g.week, g.home, g.away), plans: [teamPlan(teams[0]), teamPlan(teams[1])] });
   if (game.state.score[0] !== g.score[0] || game.state.score[1] !== g.score[1]) return null;
   return { events: [...game.events], teams };
 }
 
 export function simulate(d: Dynasty, week: number, home: number, away: number): GameResult {
-  const g = simulateGame(gameSeed(d, week, home, away), matchTeams(d, home, away, week), { setup: gameSetup(d, week, home, away) });
+  const teams = matchTeams(d, home, away, week);
+  const g = simulateGame(gameSeed(d, week, home, away), teams, { setup: gameSetup(d, week, home, away), plans: [teamPlan(teams[0]), teamPlan(teams[1])] });
   return { week, home, away, score: [g.state.score[0], g.state.score[1]] };
 }
 

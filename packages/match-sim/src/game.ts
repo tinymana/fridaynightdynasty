@@ -5,7 +5,7 @@ import {
   type DefDecision, type GamePlan, type GameSetup, type Group, type KickStyle, type PenaltyKind, type ManageAction, type OffDecision, type PlayEvent, type PlayFlags, type PlayType,
   type Player, type Situation, type Slot, type Team,
 } from '@fnd/core';
-import { DEFAULT_PLAN, aiAudible, aiDefense, aiKickoff, aiOffense, fieldGoalDistance } from '@fnd/football-ai';
+import { AUDIBLE_RATE, DEFAULT_PLAN, aiAudible, aiDefense, aiKickoff, aiOffense, fieldGoalDistance } from '@fnd/football-ai';
 import { PlaySim, type PlayContext, type PlayResult } from './play';
 import { ReturnSim, kickoffReturnSetup, puntReturnSetup, type ReturnResult, type ReturnSetup } from './returns';
 import { blockOutcome, fieldGoalChance, patChance, resolvePunt, resolveStyledKickoff } from './special';
@@ -280,9 +280,11 @@ export class Game {
     }
     this.audibled = audible !== null;
     // A flag before the snap: the call is thrown away and the down is replayed.
-    if (s.phase === 'scrimmage' && off.kind !== 'kneel') {
+    const hurry = off.kind === 'play' && off.hurry === true && s.phase === 'scrimmage' && s.clockRunning;
+    if (off.kind === 'spike' && s.phase !== 'scrimmage') throw new Error('a spike is a scrimmage play');
+    if (s.phase === 'scrimmage' && off.kind !== 'kneel' && off.kind !== 'spike') {
       const roll = Rng.stream(this.seed, `flag:${n}`).range(0, 1);
-      const jump = RULES.falseStartChance + (audible !== null ? RULES.audibleFalseStart : 0);
+      const jump = RULES.falseStartChance + (audible !== null ? RULES.audibleFalseStart : 0) + (hurry ? RULES.hurryFalseStart : 0);
       if (roll < jump + RULES.offsideChance) {
         this.deadBallFoul(roll < jump ? 'falseStart' : 'offside');
         this.instant = true;
@@ -298,7 +300,7 @@ export class Game {
         s.timeouts[other(offTeam)]--;
         this.lastTimeoutBy = other(offTeam);
       } else {
-        s.clock -= RULES.runoffSeconds;
+        s.clock -= off.kind === 'spike' ? RULES.spikeSeconds : hurry ? RULES.hurrySeconds : RULES.runoffSeconds;
         if (s.clock <= 0) {
           this.endQuarter();
           // The quarter ended before the snap. If that started overtime, the call just made belongs to no one.
@@ -328,6 +330,10 @@ export class Game {
       return;
     } else if (off.kind === 'kneel') {
       this.kneel();
+      this.instant = true;
+      return;
+    } else if (off.kind === 'spike') {
+      this.spike();
       this.instant = true;
       return;
     }
@@ -792,6 +798,20 @@ export class Game {
     this.afterPlayClock();
   }
 
+  /** The quarterback throws the ball into the ground: the clock stops and the down is gone. */
+  private spike(): void {
+    const s = this.state;
+    const before = this.snapshot();
+    const off = s.possession;
+    const qb = this.starter(off, 'QB');
+    this.runClock(1);
+    const flags: PlayFlags = { incomplete: true, spike: true };
+    this.advanceDown(off, s.yardLine, flags);
+    s.clockRunning = false;
+    this.emit('pass', off, before, 0, flags, [0, 0], 1, `${short(qb)} spikes the ball to stop the clock.${flags.turnoverOnDowns ? ' Turnover on downs.' : ''}`, { passer: qb.id });
+    this.afterPlayClock();
+  }
+
   private applyPlay(r: PlayResult): void {
     const s = this.state;
     const off = s.possession;
@@ -912,41 +932,86 @@ export function gameHash(game: Game): string {
 }
 
 /** AI decisions for either sideline. Each team has its own random stream and its own game plan. */
+/**
+ * How well an AI coach calls a game. It never changes what the players can do, only the calls.
+ * - easy: does not read the down on defense, calls plays without much thought, never checks at the line.
+ * - normal: plays the situation.
+ * - hard: also keeps a tally of what the other offense has called in each kind of spot and leans on it, and
+ *   checks out of a bad play at the line far more often.
+ */
+export type CoachSkill = 'easy' | 'normal' | 'hard';
+/** What an easy coach thinks the chance of a pass is, on every down. */
+export const EASY_READ = 0.5;
+export const COACH_SKILLS: readonly CoachSkill[] = ['easy', 'normal', 'hard'];
+
+/** The kind of spot a call was made in, for the tally a sharp coach keeps: the down, and short, medium or long. */
+const spotOf = (down: number, distance: number): string => `${down}:${distance <= 3 ? 's' : distance <= 7 ? 'm' : 'l'}`;
+
+/** How often an offense has thrown in spots like this one, this game. Undefined until it has been there three times. */
+export function passTendency(game: Game, offense: 0 | 1, down: number, distance: number): number | undefined {
+  const spot = spotOf(down, distance);
+  let plays = 0, passes = 0;
+  for (const e of game.events) {
+    if (e.offense !== offense || (e.type !== 'run' && e.type !== 'pass') || e.flags.spike || spotOf(e.down, e.distance) !== spot) continue;
+    plays++;
+    if (e.type === 'pass') passes++;
+  }
+  return plays >= 3 ? passes / plays : undefined;
+}
+
 export class AutoCoach {
   private readonly rng: [Rng, Rng];
   readonly plans: [GamePlan, GamePlan];
   /** Checks at the line draw from their own stream, so they never disturb the calls. */
   private readonly lineRng: [Rng, Rng];
-  constructor(seed: number, plans?: readonly [GamePlan, GamePlan]) {
+  /** An easy coach's guesses draw from their own stream too, so the other levels call exactly as they always did. */
+  private readonly skillRng: [Rng, Rng];
+  readonly skill: [CoachSkill, CoachSkill];
+  constructor(seed: number, plans?: readonly [GamePlan, GamePlan], skill?: readonly [CoachSkill, CoachSkill]) {
     this.rng = [Rng.stream(seed, 'coach:0'), Rng.stream(seed, 'coach:1')];
     this.lineRng = [Rng.stream(seed, 'line:0'), Rng.stream(seed, 'line:1')];
+    this.skillRng = [Rng.stream(seed, 'skill:0'), Rng.stream(seed, 'skill:1')];
     this.plans = plans ? [{ ...plans[0] }, { ...plans[1] }] : [{ ...DEFAULT_PLAN }, { ...DEFAULT_PLAN }];
+    this.skill = skill ? [skill[0], skill[1]] : ['normal', 'normal'];
   }
   offense(game: Game): OffDecision | null {
     const s = game.state;
     if (s.phase === 'kickoff') return { kind: 'kickoff', style: aiKickoff(s.quarter, s.clock, s.score[s.kicking] - s.score[other(s.kicking)]) };
     const t = s.possession;
-    return aiOffense(game.situation(t), game.bookPlays(t), this.rng[t], this.plans[t]);
+    const call = aiOffense(game.situation(t), game.bookPlays(t), this.rng[t], this.plans[t]);
+    // An easy coach calls a play off the sheet without thinking about the down, four times in ten.
+    if (this.skill[t] === 'easy' && call.kind === 'play' && s.phase === 'scrimmage') {
+      const r = this.skillRng[t];
+      const book = game.bookPlays(t);
+      if (r.chance(0.4)) return { ...call, playId: book[r.int(0, book.length - 1)].id };
+    }
+    return call;
   }
   /** The quarterback's look at the line: the call, or the call with a check to a better play against the front shown. */
   audible(game: Game, off: OffDecision | null, def: DefDecision | null): OffDecision | null {
     if (!off || !def || off.kind !== 'play' || game.state.phase === 'kickoff') return off;
     const t = game.state.possession;
+    if (this.skill[t] === 'easy') return off;
     if (!game.bookPlays(t).some((p) => p.id === off.playId)) return off;
-    const to = aiAudible(game.situation(t), game.playOf(t, off.playId), def.frontId, game.bookPlays(t), this.lineRng[t]);
+    const to = aiAudible(game.situation(t), game.playOf(t, off.playId), def.frontId, game.bookPlays(t), this.lineRng[t], this.skill[t] === 'hard' ? 0.45 : AUDIBLE_RATE);
     return to ? { ...off, audible: to } : off;
   }
   defense(game: Game): DefDecision | null {
     if (game.state.phase === 'kickoff') return null;
     const t = other(game.state.possession);
-    return aiDefense(game.situation(t), DEFENSE_FRONTS, DEFENSE_SCHEMES, this.rng[t]);
+    const s = game.situation(t);
+    // A sharp coach leans on what this offense has shown. An easy one does not read the down at all: to him every
+    // snap is as likely a run as a pass, except on the goal line and on short yardage.
+    if (this.skill[t] === 'easy' && s.phase === 'scrimmage') return aiDefense(s, DEFENSE_FRONTS, DEFENSE_SCHEMES, this.rng[t], EASY_READ, 1);
+    const lean = this.skill[t] === 'hard' && s.phase === 'scrimmage' ? passTendency(game, other(t), s.down, s.distance) : undefined;
+    return aiDefense(s, DEFENSE_FRONTS, DEFENSE_SCHEMES, this.rng[t], lean);
   }
 }
 
 /** Plays a whole game with AI coaches on both sides and no rendering. */
-export function simulateGame(seed: number, teams: readonly [Team, Team], opts: GameOptions & { plans?: readonly [GamePlan, GamePlan] } = {}): Game {
+export function simulateGame(seed: number, teams: readonly [Team, Team], opts: GameOptions & { plans?: readonly [GamePlan, GamePlan]; skill?: readonly [CoachSkill, CoachSkill] } = {}): Game {
   const game = new Game(seed, teams, opts);
-  const coach = new AutoCoach(seed, opts.plans);
+  const coach = new AutoCoach(seed, opts.plans, opts.skill);
   while (game.state.phase !== 'final') {
     const def = coach.defense(game);
     game.begin(coach.audible(game, coach.offense(game), def), def);

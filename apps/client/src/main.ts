@@ -1,17 +1,18 @@
 import {
   BOOK_MIN, BOOK_SIZE, CUSTOM_FRONT, QUARTER_MINUTES, WEATHER, WEATHERS, cleanSetup, DEFAULT_BOOK, DEFENSE_FRONTS, DEFENSE_SCHEMES, FORMATIONS, MAX_CUSTOM_DEFENSES, MAX_CUSTOM_PLAYS, OFFENSE_PLAYS, RULES, U,
   defAssignment, draftFromDefense, draftFromFront, draftFromPlay, EXHIBITION_TEAMS, exhibitionTeams, formationOf, frontById, newDesignId, overall, playById, schemeById,
-  toFront, toScheme, validateBook, validateDefPlay, validateOffPlay,
-  type DefDecision, type DefFront, type DefPlay, type DefScheme, type GameSetup, type Group, type KickStyle, type ManageAction, type OffAssign, type OffDecision, type OffPlay, type PlayEvent, type Team,
+  teamPlan, toFront, toScheme, validateBook, validateDefPlay, validateOffPlay,
+  type DefDecision, type DefFront, type GamePlan, type DefPlay, type DefScheme, type GameSetup, type Group, type KickStyle, type ManageAction, type OffAssign, type OffDecision, type OffPlay, type PlayEvent, type Team,
 } from '@fnd/core';
-import { fieldGoalDistance } from '@fnd/football-ai';
-import { AutoCoach, Game, gameHash, tossWinner, type GameOptions, replayGame, simulateGame, summarize, type LoggedDecision, type MoveKind, type PlaySim, type ReturnSim } from '@fnd/match-sim';
+import { DEFAULT_PLAN, fieldGoalDistance } from '@fnd/football-ai';
+import { AutoCoach, COACH_SKILLS, type CoachSkill, Game, gameHash, tossWinner, type GameOptions, replayGame, simulateGame, summarize, type LoggedDecision, type MoveKind, type PlaySim, type ReturnSim } from '@fnd/match-sim';
 import { leagueTeams, type Career, type RoomView, type SaveMeta } from '@fnd/online';
 import { STATES, boxScore, cleanPick, matchupTeams, occasionFor, pickableSchools, type Occasion, type StatLine, type TeamPick } from '@fnd/league';
 import { FIGHT_SONG_BEAT, chantFor, fightSong, halftimeShow, type CrowdInput, type Note } from './atmosphere';
 import { OnlineError, online } from './net/online';
 import { cutinFor, tossCutin } from './cutins';
 import { gradeChip, gradeLine } from './grades';
+import { scoutHtml } from './scouting';
 import { renderGamebook } from './gamebook';
 import { MAX_KEPT_GAMES, cleanGames, makeSave, readSave, saveFileName, saveLabel, type SaveContents } from './saves';
 import wxRainUrl from './assets/wx-rain.png';
@@ -131,6 +132,8 @@ let pendingOff: OffDecision | null = null;
 let atLine: { off: OffDecision & { kind: 'play' }; def: DefDecision } | null = null;
 let pendingEvent: PlayEvent | null = null;
 let wantTimeout = false;
+/** Hurry to the line on the next snap: only ten seconds run off, at the risk of a false start. */
+let wantHurry = false;
 /** Fourth down on defense: sell out for the block. */
 let wantBlock = false;
 let lastQuarter = 1;
@@ -170,6 +173,17 @@ let dynastyGame: DynastyGame | null = null;
 let showCutins = true;
 /** Quarter length and weather for the next game this coach starts or hosts. */
 let setup: GameSetup = cleanSetup(store.get<unknown>('fnd.setup.v1', null));
+/** How well the AI coach on the other sideline calls a game. It changes his calls, never what the players can do. */
+let level: CoachSkill = ((): CoachSkill => { const l = store.get<string>('fnd.level.v1', 'normal'); return (COACH_SKILLS as readonly string[]).includes(l) ? (l as CoachSkill) : 'normal'; })();
+const LEVEL_NAMES: Record<CoachSkill, string> = { easy: 'Easy: does not read the down', normal: 'Normal: plays the situation', hard: 'Hard: learns your tendencies' };
+const levelOptions = (): string => COACH_SKILLS.map((l) => `<option value="${l}"${l === level ? ' selected' : ''}>${LEVEL_NAMES[l]}</option>`).join('');
+function setLevel(l: string): void {
+  if (!(COACH_SKILLS as readonly string[]).includes(l)) return;
+  level = l as CoachSkill;
+  store.set('fnd.level.v1', level);
+  ($('levelPick') as HTMLSelectElement).innerHTML = levelOptions();
+}
+
 /** What each quarter length means for an evening: how long a game takes at normal speed, and how much scoring to expect. */
 const QUARTER_NOTES: Record<number, string> = { 4: 'about 8 minutes, low scoring', 6: 'about 12 minutes', 8: 'about 16 minutes', 10: 'about 20 minutes', 12: 'full game, about 25 minutes' };
 const quarterOptions = (): string => QUARTER_MINUTES.map((m) => `<option value="${m}">${m}-minute quarters (${QUARTER_NOTES[m] ?? ''})</option>`).join('');
@@ -189,7 +203,7 @@ let myPick: TeamPick | null = cleanPick(store.get<unknown>('fnd.pick.v1', null))
 let clockLeft = 0;
 let clockOn = false;
 let sidelineOpen = false;
-let sidelineTab: 'depth' | 'plan' = 'depth';
+let sidelineTab: 'depth' | 'plan' | 'scout' = 'depth';
 let sidelineGroup: Group = 'RB';
 let net: Net | null = null;
 /** Test-only: shortens the pauses between plays and polls faster. */
@@ -646,6 +660,7 @@ function next(): void {
   }
   setStatic();
   wantTimeout = false;
+  wantHurry = false;
   wantBlock = false;
   stAuto = true;
   if (offTab === '@st') offTab = FORMATIONS[0].id;
@@ -754,7 +769,7 @@ function commit(off: OffDecision, def: DefDecision): void {
   }
   game.tick();
   const e = game.lastEvent;
-  if (!e || e.type === 'kneel' || e.type === 'penalty') return showResult(e);
+  if (!e || e.type === 'kneel' || e.type === 'penalty' || e.flags.spike) return showResult(e);
   setPanelWaiting(e.type === 'punt' ? 'Punt' : e.type === 'fieldGoal' ? 'Field goal attempt' : 'Extra point');
   lineup = scrimmageLineup(offTeam, los, true);
   if (e.type === 'punt') startKick(offTeam, los - 10, Math.min(los + e.yards, 104), CY_YD, e);
@@ -1120,6 +1135,10 @@ function showResult(e: PlayEvent | null): void {
     }
   }
   if (e) {
+    // A phone that can buzz does: long for a touchdown, a double knock for a turnover, a tap for a sack.
+    if (e.flags.touchdown || e.flags.defensiveTouchdown) buzz([120, 60, 220]);
+    else if (e.flags.interception || e.flags.fumbleLost || e.flags.safety) buzz([70, 50, 70]);
+    else if (e.flags.sack) buzz(45);
     if (e.flags.touchdown || e.flags.defensiveTouchdown || ((e.type === 'fieldGoal' || e.type === 'pat' || e.type === 'twoPoint') && e.flags.good)) sfx.score();
     else if (e.flags.interception || e.flags.fumbleLost || e.flags.safety || e.flags.turnoverOnDowns) sfx.bad();
     else if (e.flags.firstDown) sfx.first();
@@ -1129,6 +1148,12 @@ function showResult(e: PlayEvent | null): void {
   const base = show ? 7000 : recordCalls ? 4500 : cut ? 3000 : big || period ? 2600 : e?.type === 'kneel' ? 1000 : 1700;
   timer = turbo ? 40 : speed === 0 ? Math.min(base, 900) : speed === 1 ? base : Math.round(base * 0.5);
   mode = 'post';
+}
+
+/** Buzzes the phone, where the browser can (Android; not iPhones). Skipped when plays are being run through. */
+function buzz(pattern: number | number[]): void {
+  if (turbo || speed === 0) return;
+  try { navigator.vibrate?.(pattern); } catch { /* not allowed here */ }
 }
 
 /** After a play with no field animation (a kneel-down), show the new spot straight away. */
@@ -1261,7 +1286,11 @@ function showOffensePanel(twoPointPick = false): void {
     const canKneel = (s.quarter === 2 || s.quarter === 4) && s.down < 4;
     // The quick row under the plays; on the special teams tab the same calls are the cards above.
     const quick = onSt ? '' : `<button class="act" data-act="punt">Punt <kbd>[P]</kbd></button>${fg <= 60 ? `<button class="act" data-act="fg">Field goal <kbd>[F]</kbd><small>${fg} yards</small></button>` : ''}${canKneel ? '<button class="act" data-act="kneel">Kneel <kbd>[K]</kbd><small>Lose a yard, keep the clock running</small></button>' : ''}`;
-    const tbtn = timeoutButton();
+    // The two-minute drill: with the clock running late in a half, hurry to the line or spike it.
+    const late = s.clockRunning && s.phase === 'scrimmage' && (s.quarter === 2 || s.quarter >= 4) && s.clock <= 180;
+    if (!late) wantHurry = false;
+    const drill = late ? `<button class="act${wantHurry ? ' on' : ''}" data-act="hurry">Hurry up <kbd>[H]</kbd><small>${wantHurry ? 'Rushing to the line: 10 seconds run off, not 29' : 'Snap it fast. A false start is likelier.'}</small></button><button class="act" data-act="spike">Spike it <kbd>[X]</kbd><small>Stop the clock. Costs the down.</small></button>` : '';
+    const tbtn = timeoutButton() + drill;
     if (quick || tbtn) html += `<div class="wide">${quick}${tbtn}</div>`;
   }
   panel.innerHTML = html;
@@ -1269,11 +1298,13 @@ function showOffensePanel(twoPointPick = false): void {
     punt: () => submitOff({ kind: 'punt', timeout: wantTimeout }),
     fg: () => submitOff({ kind: 'fieldGoal', timeout: wantTimeout }),
     kneel: () => submitOff({ kind: 'kneel' }),
-    timeout: () => { wantTimeout = !wantTimeout; showOffensePanel(twoPointPick); },
+    timeout: () => { wantTimeout = !wantTimeout; if (wantTimeout) wantHurry = false; showOffensePanel(twoPointPick); },
+    hurry: () => { wantHurry = !wantHurry; if (wantHurry) wantTimeout = false; showOffensePanel(twoPointPick); },
+    spike: () => submitOff({ kind: 'spike' }),
     // A fake is a real play called in a kicking situation: go and pick it.
     fake: () => { stAuto = false; if (offTab === '@st') offTab = tabs[0].id; showOffensePanel(twoPointPick); },
   };
-  for (const p of plays) acts[`p:${p.id}`] = () => submitOff({ kind: 'play', playId: p.id, timeout: wantTimeout });
+  for (const p of plays) acts[`p:${p.id}`] = () => submitOff(wantHurry && !wantTimeout ? { kind: 'play', playId: p.id, hurry: true } : { kind: 'play', playId: p.id, timeout: wantTimeout });
   for (const t of tabs) acts[`tab:${t.id}`] = () => { offTab = t.id; stAuto = false; showOffensePanel(twoPointPick); };
   bind(acts, (k) => {
     const n = Number(k);
@@ -1282,7 +1313,7 @@ function showOffensePanel(twoPointPick = false): void {
     if (ti >= 0 && ti < tabs.length && tabs[ti].id !== '@st') return `tab:${tabs[ti].id}`;
     if (k === 'm' && hasSt) return 'tab:@st';
     if (k === 'g' && onSt) return 'fake';
-    return k === 'p' ? 'punt' : k === 'f' ? 'fg' : k === 'k' ? 'kneel' : k === 't' ? 'timeout' : null;
+    return k === 'p' ? 'punt' : k === 'f' ? 'fg' : k === 'k' ? 'kneel' : k === 't' ? 'timeout' : k === 'h' ? 'hurry' : k === 'x' ? 'spike' : null;
   });
 }
 
@@ -1510,12 +1541,17 @@ function closeSideline(): void {
 }
 
 function renderSideline(): void {
-  $('slTabs').innerHTML = `<button class="seg${sidelineTab === 'depth' ? ' on' : ''}" data-tab="depth">Depth chart</button><button class="seg${sidelineTab === 'plan' ? ' on' : ''}" data-tab="plan">Game plan</button>`;
+  $('slTabs').innerHTML = `<button class="seg${sidelineTab === 'depth' ? ' on' : ''}" data-tab="depth">Depth chart</button><button class="seg${sidelineTab === 'plan' ? ' on' : ''}" data-tab="plan">Game plan</button><button class="seg${sidelineTab === 'scout' ? ' on' : ''}" data-tab="scout">Scouting</button>`;
   $('slTabs').querySelectorAll<HTMLElement>('[data-tab]').forEach((el) => el.addEventListener('click', () => {
-    sidelineTab = el.dataset.tab as 'depth' | 'plan';
+    sidelineTab = el.dataset.tab as 'depth' | 'plan' | 'scout';
     renderSideline();
   }));
   const body = $('slBody');
+  if (sidelineTab === 'scout') {
+    // Against a friend the lean is left out: his calls are his own.
+    body.innerHTML = scoutHtml(teams[other(user)], !net);
+    return;
+  }
   if (sidelineTab === 'plan') {
     const plan = coach.plans[user];
     const seg = (name: string, value: number, labels: [number, string][]): string =>
@@ -1762,6 +1798,8 @@ const dynasty = new DynastyScreen($('dyBody'), $('dyTitle'), {
   save: (d) => store.set('fnd.dynasty.v1', d),
   quarterMinutes: () => setup.quarterMinutes,
   quarterOptions,
+  levelOptions,
+  setLevel,
   play: (g) => {
     stopOnline();
     seed = g.seed;
@@ -1818,6 +1856,7 @@ function showSetup(fresh = true, page: SetupPage = setupPage): void {
   }
   ($('clockToggle') as HTMLInputElement).checked = useClock;
   ($('tipsToggle') as HTMLInputElement).checked = tipsOn;
+  ($('levelPick') as HTMLSelectElement).innerHTML = levelOptions();
   bookSummary();
   // Back at the menu with something not yet matched to the server: settle it now.
   if (session && !cloudBusy && !cloudOther && !synced()) void syncSaves();
@@ -1839,7 +1878,13 @@ function startGame(team: 0 | 1, conditions: GameSetup = setup): void {
   const opts: GameOptions = { books, plays, defenses, setup: conditions };
   gameOpts = opts;
   game = new Game(seed, teams, opts);
-  coach = new AutoCoach(seed);
+  // The other coach plays to his team's strength, as well as the level chosen lets him. Mine follows my game plan.
+  const them = other(user);
+  const plans: [GamePlan, GamePlan] = [{ ...DEFAULT_PLAN }, { ...DEFAULT_PLAN }];
+  plans[them] = teamPlan(teams[them]);
+  const skill: [CoachSkill, CoachSkill] = ['normal', 'normal'];
+  skill[them] = level;
+  coach = new AutoCoach(seed, plans, skill);
   showWeather();
   startAtmosphere();
   lastQuarter = 1;
@@ -1952,7 +1997,13 @@ function showFinal(): void {
     + row('Sacks taken', a.sacksTaken, b.sacksTaken) + row('Turnovers', a.turnovers, b.turnovers);
   const official = net ? (net.sync === 'ok' && net.view.hash === gameHash(game) ? ' · matches the server' : ' · DOES NOT MATCH THE SERVER') : '';
   $('finalMeta').textContent = `Seed ${seed} · ${game.log.length} decisions · game fingerprint ${gameHash(game)}${official}`;
-  if (net) window.clearInterval(net.timer);
+  // A game against a friend keeps listening after the final whistle, in case either coach asks to play again.
+  const canRematch = !!net && !net.view.league;
+  if (net && !canRematch) window.clearInterval(net.timer);
+  $('rematch').classList.toggle('hidden', !canRematch);
+  ($('rematch') as HTMLButtonElement).disabled = false;
+  $('rematch').textContent = 'Play again';
+  $('finalMsg').textContent = '';
   $('finalCareer').textContent = '';
   $('finalRecords').innerHTML = '';
   // The night's leaders for each team, from the box score.
@@ -2421,8 +2472,17 @@ function takeView(view: RoomView): void {
     net.queue.push(...fresh);
     net.received += fresh.length;
   }
+  // Both coaches asked to play again: the room has started a new game. Start over from its first call.
+  if (view.seed !== net.view.seed && view.state === 'playing') {
+    net.view = view;
+    net.queue = [...view.log];
+    net.received = view.logSize;
+    net.sync = 'ok';
+    return enterOnlineGame();
+  }
   // An older reply must not replace a newer picture of the room.
   if (view.logSize >= net.view.logSize) net.view = view;
+  if (mode === 'final') showRematch();
   renderVoice();
   if (net.view.state === 'lobby') return renderLobby();
   if (was === 'lobby' || mode === 'menu') return enterOnlineGame();
@@ -2469,6 +2529,7 @@ function onlineNext(): void {
   updateBug();
   setStatic();
   wantTimeout = false;
+  wantHurry = false;
   wantBlock = false;
   stAuto = true;
   if (offTab === '@st') offTab = FORMATIONS[0].id;
@@ -2638,6 +2699,35 @@ $('title').addEventListener('click', () => showSetup(true, 'menu'));
 $('goExhibition').addEventListener('click', () => { sfx.select(); setupGo('exhibition'); });
 $('goOnline').addEventListener('click', () => { sfx.select(); setupGo('online'); });
 $('setup').querySelectorAll<HTMLElement>('[data-menu]').forEach((el) => el.addEventListener('click', () => setupGo('menu')));
+/** On the final screen of a game against a friend: who has asked to play again. */
+function showRematch(): void {
+  if (!net || net.view.league) return;
+  const [mine, theirs] = [net.view.again[user], net.view.again[other(user)]];
+  ($('rematch') as HTMLButtonElement).disabled = mine;
+  $('rematch').textContent = mine ? 'Waiting for the other coach' : 'Play again';
+  $('finalMsg').textContent = theirs && !mine ? 'The other coach wants to play again.' : mine && !theirs ? 'Asked. The game starts when the other coach agrees.' : '';
+}
+$('rematch').addEventListener('click', () => {
+  if (!net) return;
+  const mine = net;
+  ($('rematch') as HTMLButtonElement).disabled = true;
+  void netRequest(() => online.rematch(mine.token, mine.pin));
+});
+
+/** Shares the final score through the phone's share sheet, or copies it where there is none. */
+$('shareBtn').addEventListener('click', () => {
+  const s = game.state;
+  const [w, l] = s.score[0] >= s.score[1] ? [0, 1] as const : [1, 0] as const;
+  const text = `${teams[w].name} ${s.score[w]}, ${teams[l].name} ${s.score[l]}${s.quarter > 4 ? ' in overtime' : ''}. I coached the ${teams[user].name} ${teams[user].mascot} in Friday Night Dynasty.`;
+  const url = 'https://tinymana.github.io/fridaynightdynasty/';
+  const done = (msg: string): void => { $('finalMsg').textContent = msg; };
+  if (typeof navigator.share === 'function') {
+    navigator.share({ title: 'Friday Night Dynasty', text, url }).catch(() => undefined);
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(`${text} ${url}`).then(() => done('Copied. Paste it anywhere.'), () => done(`${text} ${url}`));
+  } else done(`${text} ${url}`);
+});
+
 $('again').addEventListener('click', () => {
   if (leagueReturn && session) {
     const code = leagueReturn;
@@ -2775,6 +2865,7 @@ $('zoomBtn').addEventListener('click', () => {
 });
 showCloseView();
 $('tipsToggle').addEventListener('change', (ev) => setTips((ev.target as HTMLInputElement).checked));
+$('levelPick').addEventListener('change', (ev) => setLevel((ev.target as HTMLSelectElement).value));
 let paOn = true;
 try { paOn = localStorage.getItem('fnd.pa') !== 'off'; } catch { /* private mode */ }
 const showPa = (): void => {
@@ -2812,6 +2903,24 @@ window.addEventListener('keydown', (ev) => {
 
 /** Debug hooks used by the browser checks. */
 window.addEventListener('pointerdown', () => hideCardTip(), true);
+// Tap a letter grade to see the number behind it; tap again for the letter. A mouse shows it on hover.
+document.addEventListener('click', (ev) => {
+  const el = (ev.target as HTMLElement | null)?.closest?.('.gr') as HTMLElement | null;
+  if (!el || !el.dataset.n || el.closest('.gr-key')) return;
+  const showing = el.dataset.g !== undefined;
+  if (showing) { el.textContent = el.dataset.g ?? ''; delete el.dataset.g; } else { el.dataset.g = el.textContent ?? ''; el.textContent = el.dataset.n; }
+});
+// Keep the game on the device so it opens without a connection. Only where it is served from the website.
+if (location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
+  // The home-screen details live beside the website, so they are only linked there.
+  for (const [rel, href] of [['manifest', '../manifest.webmanifest'], ['apple-touch-icon', '../assets/icon-192.png']] as const) {
+    const link = document.createElement('link');
+    link.rel = rel;
+    link.href = href;
+    document.head.appendChild(link);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => undefined);
+}
 (window as unknown as Record<string, unknown>).__fnd = {
   /** Sends the band out or brings it off. For the automated checks. */
   band: (on: boolean, court = false) => scene.showBand(on, court),

@@ -9,6 +9,11 @@ export const RULES = {
   twoPointFrom: 97,
   /** Seconds run off between plays while the clock is running. Tuned for 50 to 60 plays a team. */
   runoffSeconds: 29,
+  /** The hurry-up: seconds run off before the snap when the offense rushes to the line, and before a spike. */
+  hurrySeconds: 10,
+  spikeSeconds: 6,
+  /** Rushing to the line is sloppy: this much more chance of a false start. */
+  hurryFalseStart: 0.03,
   /** Chance of each foul. Before the snap: per snap. Holding: per play the offense gained on. Interference: per incomplete pass. */
   falseStartChance: 0.03,
   /** Changing the play at the line is noisy: this much more chance of a false start. */

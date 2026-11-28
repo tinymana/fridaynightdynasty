@@ -6,3 +6,4 @@ export * from './playbook';
 export * from './teamgen';
 export * from './designer';
 export * from './grades';
+export * from './scout';
