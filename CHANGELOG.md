@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.36.0 — 2026-11-28
+
+News tab, quarter length change. Client and league only; friends' leagues are untouched, no function redeploy.
+
+### Added
+- `setQuarterMinutes(d, minutes)` (league): week 0 only, never a shared league. `#dyLength` under Manage this dynasty.
+- Dynasty `news` view and `#dyNews` tab; `#dyMore` on the season page. The trophy case shows twelve years.
+
+### Changed
+- New dynasties preselect 8-minute quarters (`#dyQuarter`).
+
 ## 0.35.0 — 2026-11-28
 
 Dynasty navigation, quarter length, kept games in the save. Client only: no function redeploy.

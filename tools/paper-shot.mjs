@@ -13,7 +13,7 @@ const text = (sel) => page.$eval(sel, (e) => e.textContent);
 await page.goto(pathToFileURL('site/play/index.html').href + '?lowres');
 await sleep(400); await page.click('#title'); await sleep(150);
 await page.select('#quarterPick', '6');
-await page.click('#dynastyBtn'); await page.select('#dyState', 'GA'); await sleep(100);
+await page.click('#dynastyBtn'); await page.select('#dyState', 'GA'); await sleep(80); await page.select('#dyQuarter', '6'); await sleep(100);
 const job = await page.$eval('#dyBody .job [data-school]', (e) => e.dataset.school);
 await page.click(`#dyBody [data-school="${job}"]`); await sleep(150);
 check('before the first game there is no paper to read, and the rival is named', !(await page.$('#dyPaper')) && (await text('#dyBody .dy-rivalline')).includes('Your rival'));

@@ -203,3 +203,16 @@ describe('head coaching jobs', () => {
     }
   });
 });
+
+describe('quarter length', () => {
+  it('can be changed before the first game of a season and not in the middle of one', async () => {
+    const { createDynasty, playWeek, setQuarterMinutes } = await import('@fnd/league');
+    let d = createDynasty('TX', 5, 0, { quarterMinutes: 4 });
+    d = setQuarterMinutes(d, 8);
+    expect(d.setup.quarterMinutes).toBe(8);
+    // Nonsense falls back to a real length rather than breaking the dynasty.
+    expect([4, 6, 8, 10, 12]).toContain(setQuarterMinutes(d, 7).setup.quarterMinutes);
+    d = playWeek(d);
+    expect(() => setQuarterMinutes(d, 12)).toThrow();
+  });
+});

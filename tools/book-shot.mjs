@@ -12,7 +12,7 @@ const check = (name, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); i
 await page.goto(pathToFileURL('site/play/index.html').href + '?lowres');
 await sleep(400); await page.click('#title'); await sleep(150);
 await page.select('#quarterPick', '8');
-await page.click('#dynastyBtn'); await page.select('#dyState', 'TX'); await sleep(100);
+await page.click('#dynastyBtn'); await page.select('#dyState', 'TX'); await sleep(80); await page.select('#dyQuarter', '8'); await sleep(100);
 const job = await page.$eval('#dyBody .job [data-school]', (e) => e.dataset.school);
 await page.click(`#dyBody [data-school="${job}"]`); await sleep(150);
 await page.click('#dySim'); for (let t = 0; t < 600 && (await st()).dynasty.week !== 1; t++) await sleep(100); await sleep(100);

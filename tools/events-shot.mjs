@@ -15,6 +15,7 @@ await page.click('#dynastyBtn'); await page.select('#dyState', 'OH'); await slee
 const job = await page.$eval('#dyBody .job [data-school]', (e) => e.dataset.school);
 await page.click(`#dyBody [data-school="${job}"]`); await sleep(150);
 for (let w = 1; w <= 5; w++) { await page.click('#dySim'); for (let t = 0; t < 600 && (await st()).dynasty.week !== w; t++) await sleep(100); await sleep(80); }
+await page.click('#dyNews'); await sleep(120);
 await page.screenshot({ path: '/tmp/fnd-shots/events-season.png', fullPage: true });
 const news = await page.$$eval('#dyBody .dy-game', (els) => els.map((e) => e.textContent).filter((t) => /camp|After week/.test(t)));
 await page.click('#dyProgram'); await sleep(150);
