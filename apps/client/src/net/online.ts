@@ -53,6 +53,8 @@ export const online = {
   join: (token: string, pin: string, book: string[], plays: OffPlay[] = [], defenses: DefPlay[] = [], have = 0, school: unknown = null) => post<{ room: RoomView }>({ action: 'join', token, pin, book, plays, defenses, have, school }),
   profile: (token: string) => post<{ career: Career | null }>({ action: 'profile', token }),
   hall: () => post<{ hall: Career[] }>({ action: 'hall' }),
+  /** Adds one to an anonymous tally on the server. Nothing about the player is sent. */
+  count: (event: string) => post<{ counted: boolean }>({ action: 'count', event }),
   leagueCallUp: (token: string, code: string, player: string, up: boolean) => post<{ dynasty: unknown }>({ action: 'leagueCallUp', token, code, player, up }),
   leagueRecruit: (token: string, code: string, picks: string[]) => post<{ league: LeagueView }>({ action: 'leagueRecruit', token, code, picks }),
   leagueJob: (token: string, code: string, school: number) => post<{ league: LeagueView }>({ action: 'leagueJob', token, code, school }),

@@ -1,7 +1,7 @@
 import { gradeChip, gradeKey, gradeLine } from './grades';
 import { GROUPS, WEATHER, overall, type GameSetup, type PlayEvent, type Team } from '@fnd/core';
 import {
-  CLASS_NAMES, CLASS_SHORT, MAX_CALL_UPS, RECORD_DEFS, FINAL_WEEK, FOCUSES, OUT_FOR_SEASON, seasonOver, lastWeek as finalWeekOf, REGULAR_WEEKS, RIVALRY_WEEK, STATES, campNews, jobOffers, signings, takeJob, teamHonors, isRivalryGame, rivalries, weeklyPaper, replayResult, seasonGoals, milestones, newMilestones, careerGoals, type Goal, setQuarterMinutes, setRecruits, seededRecruits, teamNeeds, RECRUIT_PICKS, RECRUIT_BONUS, type RecruitId, leagueNews, career, emptyLine, incomingOf, newsText, occasionFor, openings, programOf, schoolOfPlayer, seasonYear, statsOf, recordOf, setCallUp, createDynasty, createLeague, editSchool, gameSeed, gameSetup, loadDynasty, nextSeason, playWeek, standings, stateByCode, matchTeams, userGame, weekGames, winnerOf,
+  CLASS_NAMES, CLASS_SHORT, MAX_CALL_UPS, RECORD_DEFS, FINAL_WEEK, FOCUSES, OUT_FOR_SEASON, seasonOver, lastWeek as finalWeekOf, REGULAR_WEEKS, RIVALRY_WEEK, STATES, campNews, jobOffers, signings, takeJob, teamHonors, isRivalryGame, rivalries, weeklyPaper, replayResult, PRACTICES, practiceOf, setPractice, storylines, seasonGoals, milestones, newMilestones, careerGoals, type Goal, setQuarterMinutes, setRecruits, seededRecruits, teamNeeds, RECRUIT_PICKS, RECRUIT_BONUS, type RecruitId, leagueNews, career, emptyLine, incomingOf, newsText, occasionFor, openings, programOf, schoolOfPlayer, seasonYear, statsOf, recordOf, setCallUp, createDynasty, createLeague, editSchool, gameSeed, gameSetup, loadDynasty, nextSeason, playWeek, standings, stateByCode, matchTeams, userGame, weekGames, winnerOf,
   type BoxScore, type FocusId, type Paper, type Incident, type LeagueNews, type Dynasty, type GameResult, type Honoree, type ProgramPlayer, type RecordNews, type SeasonAwards, type StatLine,
 } from '@fnd/league';
 import { bindSchoolForm, schoolFormHtml } from './school-form';
@@ -441,7 +441,9 @@ export class DynastyScreen {
     const schools = d.league.schools;
     this.title.textContent = `${stateByCode(d.league.state).name} · Year ${d.year}`;
     const past = d.history.length ? `<h3>Trophy case</h3>${[...d.history].reverse().slice(0, 12).map((h) => `<div class="dy-game${h.champion === d.user ? ' me' : ''}"><span>Year ${h.year}: ${esc(schools[h.champion].name)} beat ${esc(schools[h.runnerUp].name)}</span><span>${d.shared ? '' : `you ${h.record[0]}-${h.record[1]}${h.record[2] ? `-${h.record[2]}` : ''}`}</span></div>`).join('')}` : '';
-    const body = `${this.programNewsHtml(d)}${this.newsHtml(d)}${past}`;
+    const tales = storylines(d);
+    const stories = tales.length ? `<h3>Storylines</h3>${tales.map((t) => `<div class="story"><b>${esc(t.headline)}</b><span>${esc(t.text)}</span></div>`).join('')}` : '';
+    const body = `${stories}${this.programNewsHtml(d)}${this.newsHtml(d)}${past}`;
     this.root.innerHTML = body || '<p style="text-align:center">Nothing to report yet. Injuries, comings and goings, fallen records and past champions will show here.</p>';
   }
 
@@ -643,6 +645,7 @@ export class DynastyScreen {
         ${isRivalryGame(d.week, hm, aw) ? `<div class="dy-rival">Rivalry week. You play for ${esc(myRivalry.trophy)}; ${esc(schools[myRivalry.holder].name)} holds it and ${seriesText}.</div>` : ''}
         ${sidelined.length ? `<div class="dy-out">Not dressing: ${sidelined.map((p) => `${p.pos} ${esc(p.name)} (${esc(outText(p.out!))})`).join(', ')}.</div>` : ''}
         ${scoutHtml(matchTeams(d, hm, aw)[hm === d.user ? 1 : 0])}
+        ${d.shared ? '' : `<div class="dy-prac"><div class="t">This week's practice${d.practice?.[d.week] ? '' : ' <small>your assistant picked</small>'}</div><div class="opts">${PRACTICES.map((p) => `<button class="seg${practiceOf(d, d.user, d.week) === p.id ? ' on' : ''}" data-practice="${p.id}" title="${p.desc}">${p.name}</button>`).join('')}</div><small>${PRACTICES.find((p) => p.id === practiceOf(d, d.user, d.week))!.desc}</small></div>`}
         ${this.host.levelOptions ? `<div class="orow"><label class="pick">Their coach <select id="dyLevel" aria-label="How well the other coach calls the game">${this.host.levelOptions()}</select></label></div>` : ''}
         <div class="orow"><button class="seg on" id="dyPlay">Coach the game</button><button class="seg" id="dySim">Let my assistant coach it</button></div></div>`;
     } else {
@@ -716,6 +719,11 @@ export class DynastyScreen {
       this.render();
     });
     q('dyOff')?.addEventListener('click', () => { this.view = 'off'; this.offStep = 0; this.render(); });
+    this.root.querySelectorAll<HTMLElement>('[data-practice]').forEach((el) => el.addEventListener('click', () => {
+      this.d = setPractice(d, el.dataset.practice);
+      this.host.save(this.d);
+      this.render();
+    }));
     q('dyLevel')?.addEventListener('change', (e) => this.host.setLevel?.((e.target as HTMLSelectElement).value));
     q('dyPlay')?.addEventListener('click', () => {
       const [hm, aw] = own!;

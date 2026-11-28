@@ -128,6 +128,7 @@ export function takeJob(d: Dynasty, school: number): Dynasty {
   delete out.dev;
   // He recruits for his new school from scratch; classes he brought to the old one stay there.
   delete out.recruits;
+  delete out.practice;
   return out;
 }
 
