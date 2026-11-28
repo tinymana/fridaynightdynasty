@@ -73,42 +73,113 @@ function statsHtml(s: PracticeStats, allowed: boolean): string {
 
 const allDefenses = (): { front: DefFront; scheme: DefScheme }[] => DEFENSE_FRONTS.flatMap((front) => DEFENSE_SCHEMES.map((scheme) => ({ front, scheme })));
 
+/** What the finger or mouse has hold of: a player, or one of the points of the selected player's path. */
 interface Drag {
+  kind: 'player' | 'handle';
   index: number;
+  /** Where the press began, in screen pixels: it only becomes a drag once it has moved further than a tap wobbles. */
+  from: [number, number];
+  /** How far the thing held is from the press, in yards, so it moves with the finger and does not jump under it. */
+  off: Pt;
   moved: boolean;
 }
 
-/** Shared field: converts between yards and SVG units, and reports drags and clicks in yards. */
-function field(svg: SVGSVGElement, top: number, bottom: number, onDrag: (i: number, at: Pt) => void, onPick: (i: number) => void, onClick: (at: Pt) => void): { X: (l: number) => number; Y: (d: number) => number } {
+interface FieldHooks {
+  /** Where every player stands, in yards, for finding the one nearest a touch. */
+  players(): Pt[];
+  /** The selected player, so that he wins when two are equally near. */
+  selected(): number;
+  /** Points that can be dragged as well as players: the selected player's path, or his zone. */
+  handles?(): Pt[];
+  onDrag(i: number, at: Pt): void;
+  onHandle?(k: number, at: Pt): void;
+  onPick(i: number): void;
+  /** A tap on open grass. */
+  onTap(at: Pt): void;
+}
+
+/** How near a touch must be to a player or a point to take hold of it, in yards. A fingertip covers about this much on a phone. */
+const REACH = 2.6;
+/** Screen pixels a press may wander and still be a tap. */
+const WOBBLE = 8;
+
+/**
+ * Shared field: converts between yards and SVG units, and turns presses into picks, drags and taps.
+ * It works the same with a finger as with a mouse: the nearest player within reach is taken, not only one hit
+ * exactly, and while something is being dragged `guides()` draws a ring and cross-hairs that show round the finger.
+ */
+function field(svg: SVGSVGElement, top: number, bottom: number, hooks: FieldHooks): { X: (l: number) => number; Y: (d: number) => number; guides: () => string } {
   const X = (l: number): number => (l + HALF) * SCALE;
   const Y = (d: number): number => (top - d) * SCALE;
   svg.setAttribute('viewBox', `0 0 ${HALF * 2 * SCALE} ${(top - bottom) * SCALE}`);
-  const toYards = (ev: PointerEvent): Pt => {
+  const raw = (ev: PointerEvent): Pt => {
     const m = svg.getScreenCTM();
     if (!m) return [0, 0];
     const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
-    return [snap(top - p.y / SCALE), snap(p.x / SCALE - HALF)];
+    return [top - p.y / SCALE, p.x / SCALE - HALF];
+  };
+  const toYards = (ev: PointerEvent): Pt => { const p = raw(ev); return [snap(p[0]), snap(p[1])]; };
+  const nearest = (pts: Pt[], at: Pt, prefer = -1): number => {
+    let best = -1;
+    let bestD = REACH;
+    pts.forEach((p, i) => {
+      const dist = Math.hypot(p[0] - at[0], p[1] - at[1]) - (i === prefer ? 0.4 : 0);
+      if (dist < bestD) { bestD = dist; best = i; }
+    });
+    return best;
   };
   let drag: Drag | null = null;
+  let at: Pt | null = null;
+  let tapAt: { from: [number, number]; at: Pt } | null = null;
   svg.onpointerdown = (ev) => {
-    const el = (ev.target as Element).closest('[data-i]');
-    if (el) {
-      drag = { index: Number(el.getAttribute('data-i')), moved: false };
-      svg.setPointerCapture(ev.pointerId);
-      ev.preventDefault();
-    } else onClick(toYards(ev));
+    const here = raw(ev);
+    const from: [number, number] = [ev.clientX, ev.clientY];
+    const handle = hooks.handles ? nearest(hooks.handles(), here) : -1;
+    const player = nearest(hooks.players(), here, hooks.selected());
+    tapAt = null;
+    const gap = (p: Pt): Pt => [p[0] - here[0], p[1] - here[1]];
+    // Within reach of both a point and a player: the player, unless the point is clearly the nearer. The first
+    // point of a route can sit two yards from the man who runs it.
+    const far = (p: Pt): number => Math.hypot(p[0] - here[0], p[1] - here[1]);
+    if (handle >= 0 && (player < 0 || far(hooks.handles!()[handle]) + 1 < far(hooks.players()[player]))) drag = { kind: 'handle', index: handle, from, off: gap(hooks.handles!()[handle]), moved: false };
+    else if (player >= 0) drag = { kind: 'player', index: player, from, off: gap(hooks.players()[player]), moved: false };
+    else { tapAt = { from, at: toYards(ev) }; return; }
+    // Nothing is redrawn here: replacing what the finger is on while the press is still being delivered loses the touch.
+    svg.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
   };
   svg.onpointermove = (ev) => {
+    if (tapAt && Math.hypot(ev.clientX - tapAt.from[0], ev.clientY - tapAt.from[1]) > WOBBLE) tapAt = null;
     if (!drag) return;
+    if (!drag.moved && Math.hypot(ev.clientX - drag.from[0], ev.clientY - drag.from[1]) <= WOBBLE) return;
+    if (!drag.moved && drag.kind === 'player') hooks.onPick(drag.index);
     drag.moved = true;
-    onDrag(drag.index, toYards(ev));
+    const here = raw(ev);
+    at = [snap(here[0] + drag.off[0]), snap(here[1] + drag.off[1])];
+    if (drag.kind === 'player') hooks.onDrag(drag.index, at);
+    else hooks.onHandle?.(drag.index, at);
   };
-  svg.onpointerup = () => {
-    if (drag && !drag.moved) onPick(drag.index);
-    else if (drag) onPick(drag.index);
+  const end = (): void => {
+    const was = drag;
     drag = null;
+    at = null;
+    if (tapAt) { const t = tapAt; tapAt = null; hooks.onTap(t.at); }
+    // A press on a player that never became a drag selects him; after a drag, redraw once more so the guides go away.
+    else if (was) hooks.onPick(was.kind === 'player' ? was.index : hooks.selected());
   };
-  return { X, Y };
+  svg.onpointerup = end;
+  svg.onpointercancel = () => { drag = null; at = null; tapAt = null; hooks.onPick(hooks.selected()); };
+  const guides = (): string => {
+    if (!at) return '';
+    const [x, y] = [X(at[1]), Y(at[0])];
+    const w = HALF * 2 * SCALE;
+    const h = (top - bottom) * SCALE;
+    const where = `${Math.abs(at[0]) % 1 ? Math.abs(at[0]).toFixed(1) : Math.abs(at[0])} ${at[0] >= 0 ? 'upfield' : 'back'}, ${at[1] === 0 ? 'middle' : `${Math.abs(at[1]) % 1 ? Math.abs(at[1]).toFixed(1) : Math.abs(at[1])} ${at[1] < 0 ? 'left' : 'right'}`}`;
+    return `<g pointer-events="none"><line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="5 5"/><line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="5 5"/>`
+      + `<circle cx="${x}" cy="${y}" r="30" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".9"/>`
+      + `<rect x="${Math.min(w - 150, Math.max(4, x - 73))}" y="${y > 70 ? y - 62 : y + 40}" width="146" height="20" rx="3" fill="rgba(0,0,0,.75)"/><text x="${Math.min(w - 150, Math.max(4, x - 73)) + 73}" y="${(y > 70 ? y - 62 : y + 40) + 14.5}" text-anchor="middle" font-size="12" fill="#fff">${where}</text></g>`;
+  };
+  return { X, Y, guides };
 }
 
 const lines = (X: (l: number) => number, Y: (d: number) => number, top: number, bottom: number): string => {
@@ -148,25 +219,42 @@ export function openOffenseDesigner(root: HTMLElement, start: OffDraft, host: De
     return j.t === 'route' ? j.pts.map((p) => [base[0] + p[0], base[1] + p[1]] as Pt) : j.pts.map((p) => [p[0], p[1]] as Pt);
   };
 
-  const { X, Y } = field(svg, TOP, BOTTOM,
-    (i, at) => {
+  type Pathed = Extract<OffAssign, { t: 'route' | 'carry' | 'lead' }>;
+  const pathy = (j: OffAssign): j is Pathed => j.t === 'route' || j.t === 'carry' || j.t === 'lead';
+  // On a narrow screen the whole field is drawn small, so the players are drawn bigger to stay readable.
+  const big = (): number => (svg.clientWidth > 0 && svg.clientWidth < 520 ? 1.5 : 1);
+  const { X, Y, guides } = field(svg, TOP, BOTTOM, {
+    players: () => d.slots.map((s) => s.at),
+    selected: () => sel,
+    handles: () => pathPoints(sel),
+    onDrag: (i, at) => {
       d.slots[i].at = [Math.min(-0.5, Math.max(-12, at[0])), Math.max(-25, Math.min(25, at[1]))];
       draw();
     },
-    (i) => {
+    // A point of the path, dragged to a new place.
+    onHandle: (k, at) => {
+      const j = d.jobs[sel];
+      if (!j || !pathy(j) || !j.pts[k]) return;
+      const base = d.slots[sel].at;
+      const pts = j.pts.map((p, i) => (i === k ? (j.t === 'route' ? [at[0] - base[0], at[1] - base[1]] as Pt : at) : p));
+      d.jobs[sel] = { ...j, pts } as OffAssign;
+      draw();
+    },
+    onPick: (i) => {
       sel = i;
       draw();
     },
-    (at) => {
+    onTap: (at) => {
       const j = d.jobs[sel];
-      if (!j || (j.t !== 'route' && j.t !== 'carry' && j.t !== 'lead')) return;
+      if (!j || !pathy(j)) return;
       const max = j.t === 'lead' ? 3 : 4;
       if (j.pts.length >= max) return;
       const base = d.slots[sel].at;
       const p: Pt = j.t === 'route' ? [at[0] - base[0], at[1] - base[1]] : at;
       d.jobs[sel] = { ...j, pts: [...j.pts, p] } as OffAssign;
       draw();
-    });
+    },
+  });
 
   function draw(): void {
     let out = lines(X, Y, TOP, BOTTOM);
@@ -177,7 +265,7 @@ export function openOffenseDesigner(root: HTMLElement, start: OffDraft, host: De
         const all = [s.at, ...pts];
         const colour = j.t === 'carry' ? '#f2c14e' : '#fff';
         out += `<polyline points="${all.map((p) => `${X(p[1])},${Y(p[0])}`).join(' ')}" fill="none" stroke="${colour}" stroke-width="${j.t === 'carry' ? 4 : 2.5}" ${j.t === 'lead' ? 'stroke-dasharray="6 4"' : ''} stroke-linejoin="round"/>`;
-        pts.forEach((p) => { out += `<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="3.5" fill="${colour}"/>`; });
+        pts.forEach((p) => { out += `<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="${i === sel ? 6 : 3.5}" fill="${colour}"${i === sel ? ' stroke="#111" stroke-width="1.5"' : ''}/>`; });
         if (j.t === 'route' && j.go) {
           const a = all[all.length - 2];
           const b = all[all.length - 1];
@@ -192,9 +280,9 @@ export function openOffenseDesigner(root: HTMLElement, start: OffDraft, host: De
       const fill = d.jobs[i].t === 'carry' ? '#f2c14e' : s.group === 'QB' ? '#9fd0ff' : '#f3f1e7';
       out += s.group === 'OL'
         ? `<rect data-i="${i}" x="${x - 7}" y="${y - 7}" width="14" height="14" fill="${fill}" stroke="${on ? '#d8262c' : '#111'}" stroke-width="${on ? 3 : 1}" style="cursor:grab"/>`
-        : `<g data-i="${i}" style="cursor:grab"><circle cx="${x}" cy="${y}" r="9" fill="${fill}" stroke="${on ? '#d8262c' : '#111'}" stroke-width="${on ? 3 : 1}"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#111" pointer-events="none">${s.group}</text></g>`;
+        : `<g data-i="${i}" style="cursor:grab"><circle cx="${x}" cy="${y}" r="${9 * big()}" fill="${fill}" stroke="${on ? '#d8262c' : '#111'}" stroke-width="${on ? 3 : 1}"/><text x="${x}" y="${y + 3.5 * big()}" text-anchor="middle" font-size="${9 * big()}" font-weight="700" fill="#111" pointer-events="none">${s.group}</text></g>`;
     });
-    svg.innerHTML = out;
+    svg.innerHTML = out + guides();
     drawSide();
     const r = check();
     q<HTMLElement>('dsProblems').innerHTML = r.ok
@@ -217,7 +305,7 @@ export function openOffenseDesigner(root: HTMLElement, start: OffDraft, host: De
     else html += job('block', 'Block') + job('route', 'Run a route') + job('carry', 'Carry the ball') + job('lead', 'Lead block');
     html += '</div>';
     if (j.t === 'route' || j.t === 'carry' || j.t === 'lead') {
-      html += `<div class="sl-note">Click the field to add up to ${j.t === 'lead' ? 3 : 4} points to his path.</div><div class="opts"><button class="seg" data-path="undo">Remove last point</button><button class="seg" data-path="clear">Clear path</button>${j.t === 'route' ? `<button class="seg${j.go ? ' on' : ''}" data-path="go">Keep running</button>` : ''}</div>`;
+      html += `<div class="sl-note">Tap the field to add up to ${j.t === 'lead' ? 3 : 4} points to his path. Drag a point to move it.</div><div class="opts"><button class="seg" data-path="undo">Remove last point</button><button class="seg" data-path="clear">Clear path</button>${j.t === 'route' ? `<button class="seg${j.go ? ' on' : ''}" data-path="go">Keep running</button>` : ''}</div>`;
     }
     html += `<div class="t">Quarterback</div><div class="sl-note">Drop back ${d.dropDepth} yards</div><input type="range" id="dsDrop" min="1" max="8" value="${d.dropDepth}" aria-label="Drop depth in yards">`
       + `<div class="sl-note">Starts reading after ${(d.readStart / 60).toFixed(1)} seconds</div><input type="range" id="dsRead" min="20" max="100" step="5" value="${d.readStart}" aria-label="Time before the quarterback reads">`;
@@ -312,21 +400,34 @@ export function openDefenseDesigner(root: HTMLElement, start: DefDraft, host: De
   (q<HTMLInputElement>('dsName')).value = d.name;
   const check = () => validateDefPlay(d);
 
-  const { X, Y } = field(svg, TOP, BOTTOM,
-    (i, at) => {
+  // On a narrow screen the whole field is drawn small, so the players are drawn bigger to stay readable.
+  const big = (): number => (svg.clientWidth > 0 && svg.clientWidth < 520 ? 1.5 : 1);
+  const { X, Y, guides } = field(svg, TOP, BOTTOM, {
+    players: () => d.slots.map((s) => s.at),
+    selected: () => sel,
+    // The middle of the selected defender's zone can be dragged.
+    handles: () => { const z = d.slots[sel]?.assign; return z?.t === 'zone' ? [z.at] : []; },
+    onDrag: (i, at) => {
       d.slots[i].at = [Math.max(0.8, Math.min(25, at[0])), Math.max(-25, Math.min(25, at[1]))];
       draw();
     },
-    (i) => {
-      sel = i;
-      draw();
-    },
-    (at) => {
+    onHandle: (_k, at) => {
       const s = d.slots[sel];
       if (s?.assign.t !== 'zone') return;
       s.assign = { t: 'zone', at: [Math.max(1, Math.min(25, at[0])), Math.max(-24, Math.min(24, at[1]))] };
       draw();
-    });
+    },
+    onPick: (i) => {
+      sel = i;
+      draw();
+    },
+    onTap: (at) => {
+      const s = d.slots[sel];
+      if (s?.assign.t !== 'zone') return;
+      s.assign = { t: 'zone', at: [Math.max(1, Math.min(25, at[0])), Math.max(-24, Math.min(24, at[1]))] };
+      draw();
+    },
+  });
 
   function draw(): void {
     let out = lines(X, Y, TOP, BOTTOM);
@@ -342,9 +443,9 @@ export function openDefenseDesigner(root: HTMLElement, start: DefDraft, host: De
       const y = Y(s.at[0]);
       const on = i === sel;
       const fill = s.assign.t === 'rush' ? '#ff6b6b' : s.assign.t === 'zone' ? '#f2c14e' : '#f3f1e7';
-      out += `<g data-i="${i}" style="cursor:grab"><circle cx="${x}" cy="${y}" r="9" fill="${fill}" stroke="${on ? '#4f8ef7' : '#111'}" stroke-width="${on ? 3 : 1}"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#111" pointer-events="none">${s.group}</text>${s.assign.t === 'read' ? `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#f3f1e7"/>` : ''}</g>`;
+      out += `<g data-i="${i}" style="cursor:grab"><circle cx="${x}" cy="${y}" r="${9 * big()}" fill="${fill}" stroke="${on ? '#4f8ef7' : '#111'}" stroke-width="${on ? 3 : 1}"/><text x="${x}" y="${y + 3.5 * big()}" text-anchor="middle" font-size="${9 * big()}" font-weight="700" fill="#111" pointer-events="none">${s.group}</text>${s.assign.t === 'read' ? `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#f3f1e7"/>` : ''}</g>`;
     });
-    svg.innerHTML = out;
+    svg.innerHTML = out + guides();
     drawSide();
     const r = check();
     q<HTMLElement>('dsProblems').innerHTML = r.ok ? `<span class="good">Legal defense: ${KIND_LABEL[r.value.kind].toLowerCase()}.</span>` : r.problems.map((p) => `<div>${esc(p)}</div>`).join('');
@@ -359,7 +460,7 @@ export function openDefenseDesigner(root: HTMLElement, start: DefDraft, host: De
     let html = `<div class="t">Selected: ${s.group}</div><div class="opts">${(['DL', 'LB', 'CB', 'S'] as const).map((g) => `<button class="seg${s.group === g ? ' on' : ''}" data-group="${g}">${g}</button>`).join('')}</div>`
       + `<div class="t">Job</div><div class="opts">${job('rush', 'Rush')}${job('man', 'Cover a man')}${job('zone', 'Drop to a zone')}${job('read', 'Read the play')}</div>`;
     if (s.assign.t === 'man') html += `<div class="sl-note">Starts ${s.assign.cushion} yards off his man</div><input type="range" id="dsCushion" min="1" max="8" step="0.5" value="${s.assign.cushion}" aria-label="Cushion in yards">`;
-    if (s.assign.t === 'zone') html += '<div class="sl-note">Click the field to place his zone.</div>';
+    if (s.assign.t === 'zone') html += '<div class="sl-note">Tap the field to place his zone, or drag it.</div>';
     html += `<div class="t">This defense is built to</div><div class="opts">${(Object.keys(KIND_LABEL) as SchemeKind[]).map((k) => `<button class="seg${d.kind === k ? ' on' : ''}" data-kind="${k}" ${rules[k] ? 'disabled style="opacity:.4"' : ''} title="${esc(rules[k] ?? '')}">${KIND_LABEL[k]}</button>`).join('')}</div>`
       + '<div class="sl-note">A focused defense gets an edge when it guesses right and pays when it guesses wrong. A focus needs the alignment to back it up.</div>';
     const side = q<HTMLElement>('dsSide');

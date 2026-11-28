@@ -1737,6 +1737,7 @@ const shared = new SharedLeagueScreen($('shBody'), $('shTitle'), {
     edit: async (code, school, identity) => (await online.leagueEdit(session!.token, code, school, identity)).league,
     focus: async (code, focus) => (await online.leagueFocus(session!.token, code, focus)).league,
     job: async (code, school) => (await online.leagueJob(session!.token, code, school)).league,
+    recruit: async (code, picks) => (await online.leagueRecruit(session!.token, code, picks)).league,
   },
   setup: () => setup,
   openRoom: (room) => openLobby(room),

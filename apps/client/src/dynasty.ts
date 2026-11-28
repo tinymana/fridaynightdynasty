@@ -1,12 +1,13 @@
 import { gradeChip, gradeKey, gradeLine } from './grades';
 import { GROUPS, WEATHER, overall, type GameSetup, type PlayEvent, type Team } from '@fnd/core';
 import {
-  CLASS_NAMES, CLASS_SHORT, MAX_CALL_UPS, RECORD_DEFS, FINAL_WEEK, FOCUSES, OUT_FOR_SEASON, seasonOver, lastWeek as finalWeekOf, REGULAR_WEEKS, RIVALRY_WEEK, STATES, campNews, jobOffers, signings, takeJob, teamHonors, isRivalryGame, rivalries, weeklyPaper, replayResult, setQuarterMinutes, leagueNews, career, emptyLine, incomingOf, newsText, occasionFor, openings, programOf, schoolOfPlayer, seasonYear, statsOf, recordOf, setCallUp, createDynasty, createLeague, editSchool, gameSeed, gameSetup, loadDynasty, nextSeason, playWeek, standings, stateByCode, matchTeams, userGame, weekGames, winnerOf,
+  CLASS_NAMES, CLASS_SHORT, MAX_CALL_UPS, RECORD_DEFS, FINAL_WEEK, FOCUSES, OUT_FOR_SEASON, seasonOver, lastWeek as finalWeekOf, REGULAR_WEEKS, RIVALRY_WEEK, STATES, campNews, jobOffers, signings, takeJob, teamHonors, isRivalryGame, rivalries, weeklyPaper, replayResult, setQuarterMinutes, setRecruits, seededRecruits, teamNeeds, RECRUIT_PICKS, RECRUIT_BONUS, type RecruitId, leagueNews, career, emptyLine, incomingOf, newsText, occasionFor, openings, programOf, schoolOfPlayer, seasonYear, statsOf, recordOf, setCallUp, createDynasty, createLeague, editSchool, gameSeed, gameSetup, loadDynasty, nextSeason, playWeek, standings, stateByCode, matchTeams, userGame, weekGames, winnerOf,
   type BoxScore, type FocusId, type Paper, type Incident, type LeagueNews, type Dynasty, type GameResult, type Honoree, type ProgramPlayer, type RecordNews, type SeasonAwards, type StatLine,
 } from '@fnd/league';
 import { bindSchoolForm, schoolFormHtml } from './school-form';
 import { renderGamebook } from './gamebook';
 import { scoutHtml } from './scouting';
+import { recruitingHtml, toggleRecruit } from './recruiting';
 import { replayGame, type GameOptions, type LoggedDecision } from '@fnd/match-sim';
 
 /**
@@ -290,7 +291,7 @@ export class DynastyScreen {
     const me = schools[d.user];
     // A league with friends holds the banquet and signing day here; jobs, spring practice and the new year are run from the league page.
     const league = !!this.host.callUp;
-    const STEPS = league ? ['Awards banquet', 'Signing day'] : ['Awards banquet', 'Signing day', 'Coaching carousel', 'Spring practice', 'Fall camp'];
+    const STEPS = league ? ['Awards banquet', 'Signing day'] : ['Awards banquet', 'Signing day', 'Coaching carousel', 'Recruiting', 'Spring practice', 'Fall camp'];
     const step = Math.max(0, Math.min(STEPS.length - 1, this.offStep));
     this.title.textContent = `${seasonYear(d.year)} off-season · ${STEPS[step]}`;
     const h = d.history[d.history.length - 1];
@@ -314,15 +315,22 @@ export class DynastyScreen {
           ${offers.map((o) => `<div class="dy-next"><div class="big">${esc(schools[o.school].name)} ${esc(schools[o.school].mascot)}</div><div>${esc(o.pitch)}</div><div class="orow"><button class="seg" data-job="${o.school}">Take the ${esc(schools[o.school].name)} job</button></div></div>`).join('')}`
         : `<p>No other school called this year. Schools that have had a losing season go looking for a coach who has just had a winning one.</p>`;
     } else if (step === 3) {
+      body = `<p>Recruiting. Put your winter into up to ${RECRUIT_PICKS} position groups. The freshmen who enrol there next autumn will be about ${RECRUIT_BONUS} rating points better at everything, for all four years. Every other school is recruiting too.</p>
+        <h3>${esc(me.name)} team needs for ${seasonYear(d.year + 1)}</h3>
+        ${recruitingHtml(teamNeeds(d, d.user), d.recruits?.[d.year + 1] ?? null, seededRecruits(d.league.seed, me.id, d.year + 1))}`;
+    } else if (step === 4) {
       body = `<p>Pick what the team works on this spring. Every returning player comes back a point better in what you choose. Next year's freshmen were not there for it.</p>
         ${FOCUSES.map((f) => `<label class="dy-focus${f.id === this.offFocus ? ' on' : ''}"><input type="radio" name="offFocus" value="${f.id}"${f.id === this.offFocus ? ' checked' : ''}> <b>${f.name}</b><span>${f.desc}</span></label>`).join('')}`;
     } else {
       const camp = campNews(d);
-      const frosh = incomingOf(d, d.user).sort((a, b) => b.ceiling - a.ceiling).slice(0, 5);
+      const incoming = incomingOf(d, d.user).sort((a, b) => b.ceiling - a.ceiling);
+      const frosh = incoming.slice(0, 5);
+      const brought = incoming.filter((p) => p.recruited);
       const cost = (d.callUps ?? []).length;
       body = `<p>Summer is over and fall camp opens. ${FOCUSES.find((f) => f.id === this.offFocus)!.name} was the work of the spring.</p>
         ${camp.length ? `<h3>Comings and goings</h3>${camp.map((n) => `<div class="dy-game"><span>${esc(n.text)}</span></div>`).join('')}` : ''}
-        <h3>Freshmen to watch</h3><div class="dy-game"><span>${frosh.map((p) => `${esc(p.name)} (${p.pos}${p.phenom ? ', phenom' : ''}, ${p.ceiling} as a senior)`).join(', ')}</span></div>
+        <h3>Freshmen to watch</h3>${frosh.map((p) => `<div class="dy-game"><span>${esc(p.name)} <small>${p.pos}${p.phenom ? ', phenom' : ''}${p.recruited ? ', recruited' : ''}</small></span><span>${gradeChip(p.ceiling)} as a senior</span></div>`).join('')}
+        ${brought.length ? `<p>Your recruiting brought in ${brought.map((p) => `${esc(p.name)} (${p.pos})`).join(', ')}.</p>` : ''}
         ${cost ? `<p class="dy-out">${cost === 1 ? 'One player is' : `${cost} players are`} still on the varsity only because you called ${cost === 1 ? 'him' : 'them'} up. A year on the sideline instead of playing junior varsity costs ${cost === 1 ? 'him' : 'each of them'} a rating point for good.</p>` : ''}`;
     }
     this.root.innerHTML = `<div class="off-steps">${STEPS.map((s, i) => `<span class="${i === step ? 'on' : i < step ? 'done' : ''}">${i + 1}. ${s}</span>`).join('')}</div>
@@ -346,6 +354,11 @@ export class DynastyScreen {
       this.offStep = 0;
       this.render();
     });
+    this.root.querySelectorAll<HTMLElement>('[data-recruit]').forEach((el) => el.addEventListener('click', () => {
+      this.d = setRecruits(d, toggleRecruit(d.recruits?.[d.year + 1] ?? null, el.dataset.recruit as RecruitId));
+      this.host.save(this.d);
+      this.render();
+    }));
     this.root.querySelectorAll<HTMLInputElement>('input[name="offFocus"]').forEach((el) => el.addEventListener('change', () => { this.offFocus = el.value as FocusId; this.render(); }));
     this.root.querySelectorAll<HTMLElement>('[data-job]').forEach((el) => el.addEventListener('click', () => {
       this.d = takeJob(d, Number(el.dataset.job));

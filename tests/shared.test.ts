@@ -439,3 +439,30 @@ describe('the coaching carousel in a league with friends', () => {
     expect((await poll(w, a, code, 7)).week).toBeGreaterThan(0);
   });
 });
+
+describe('recruiting in a league with friends', () => {
+  it('lets each coach recruit once the season is over, and brings those freshmen in next year', { timeout: 300_000 }, async () => {
+    const { w, a, b, code } = await league();
+    await w.call({ action: 'leagueStart', token: a, code });
+    expect((await w.call({ action: 'leagueRecruit', token: b, code, picks: ['qb'] })).ok).toBe(false);
+    let v = await poll(w, a, code);
+    for (let n = 0; n <= REGULAR_WEEKS + 3 && !v.over; n++) {
+      await w.call({ action: 'leagueForce', token: a, code });
+      v = await poll(w, a, code, 7);
+    }
+    const mine = await poll(w, b, code);
+    expect(mine.needs).toHaveLength(8);
+    expect(mine.plan.recruits).toBeNull();
+    expect((await w.call({ action: 'leagueRecruit', token: b, code, picks: ['nonsense'] })).ok).toBe(false);
+    const set = (await w.call({ action: 'leagueRecruit', token: b, code, picks: ['ol', 'db', 'qb'] })).league!;
+    expect(set.plan.recruits).toEqual(['ol', 'db']);
+    // The other coach's choice is his own.
+    expect((await poll(w, a, code)).plan.recruits).toBeNull();
+    await w.call({ action: 'leagueNext', token: a, code });
+    const book = ((await w.call({ action: 'leagueBook', token: b, code })) as unknown as { dynasty: Dynasty }).dynasty;
+    expect(book.plans?.[mine.you]?.recruits?.[2]).toEqual(['ol', 'db']);
+    const frosh = programOf(book, mine.you).filter((p) => p.year === 1 && p.recruited);
+    expect([...new Set(frosh.map((p) => p.pos))].sort()).toEqual(['CB', 'OL', 'S']);
+    expect((await poll(w, b, code)).plan.recruits).toBeNull();
+  });
+});

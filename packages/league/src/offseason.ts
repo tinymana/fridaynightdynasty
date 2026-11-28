@@ -126,6 +126,8 @@ export function takeJob(d: Dynasty, school: number): Dynasty {
   const out: Dynasty = { ...d, user: school, callUps: [] };
   delete out.focus;
   delete out.dev;
+  // He recruits for his new school from scratch; classes he brought to the old one stay there.
+  delete out.recruits;
   return out;
 }
 

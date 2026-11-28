@@ -63,6 +63,8 @@ export interface ProgramPlayer extends Player {
   phenom?: boolean;
   origin?: 'walkon' | 'transfer';
   from?: string;
+  /** He came because the coach recruited his position hard the winter before he enrolled. */
+  recruited?: boolean;
 }
 
 /** What a program works on in spring practice. Every returning player gets a point on each of its ratings in the autumn. */
@@ -79,9 +81,46 @@ export function seededFocus(leagueSeed: number, schoolId: string, season: number
   if (season < 2) return undefined;
   return FOCUSES[Rng.stream(hashString(`${leagueSeed}:${schoolId}`), `focus:${season}`).int(0, FOCUSES.length - 1)]!.id;
 }
+/**
+ * Recruiting. Each winter a coach puts his effort into two position groups, and the freshmen who enrol at those
+ * positions the next autumn are better players for all four years. Every school recruits; a school with nobody
+ * choosing for it gets two groups from the seed.
+ */
+export const RECRUIT_GROUPS = [
+  { id: 'qb', name: 'Quarterback', groups: ['QB'] },
+  { id: 'rb', name: 'Running backs', groups: ['RB'] },
+  { id: 'rec', name: 'Receivers and tight ends', groups: ['WR', 'TE'] },
+  { id: 'ol', name: 'Offensive line', groups: ['OL'] },
+  { id: 'dl', name: 'Defensive line', groups: ['DL'] },
+  { id: 'lb', name: 'Linebackers', groups: ['LB'] },
+  { id: 'db', name: 'Secondary', groups: ['CB', 'S'] },
+  { id: 'k', name: 'Kicker and punter', groups: ['K', 'P'] },
+] as const satisfies readonly { id: string; name: string; groups: readonly Group[] }[];
+export type RecruitId = (typeof RECRUIT_GROUPS)[number]['id'];
+/** How many groups a coach can recruit hard in one winter, and what it is worth to each of those freshmen on every rating. */
+export const RECRUIT_PICKS = 2;
+export const RECRUIT_BONUS = 3;
+export const isRecruitId = (x: unknown): x is RecruitId => RECRUIT_GROUPS.some((g) => g.id === x);
+export const recruitGroupOf = (pos: Group): RecruitId => RECRUIT_GROUPS.find((g) => (g.groups as readonly Group[]).includes(pos))!.id;
+/** Keeps a list of recruiting choices to real groups, no repeats, no more than a coach is allowed. */
+export function cleanRecruitPicks(raw: unknown): RecruitId[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter(isRecruitId))].slice(0, RECRUIT_PICKS);
+}
+/** Where a school with no coach choosing put its recruiting for the class enrolling in `enrolled`. Nobody recruited before the first season. */
+export function seededRecruits(leagueSeed: number, schoolId: string, enrolled: number): RecruitId[] {
+  if (enrolled < 2) return [];
+  const rng = Rng.stream(hashString(`${leagueSeed}:${schoolId}`), `recruit:${enrolled}`);
+  const first = rng.int(0, RECRUIT_GROUPS.length - 1);
+  const second = (first + 1 + rng.int(0, RECRUIT_GROUPS.length - 2)) % RECRUIT_GROUPS.length;
+  return [RECRUIT_GROUPS[first]!.id, RECRUIT_GROUPS[second]!.id];
+}
+
 /** What changes a program's ratings beyond its classes: the spring's work, and what individual players have lost or gained. */
 export interface ProgramTune {
   focus?: FocusId;
+  /** The groups this school's coach recruited, by the season the class enrolled. A season missing here falls back to the seed. */
+  recruits?: Readonly<Record<number, readonly RecruitId[]>>;
   /** Rating points by player id. A boy called up before he had earned it stood on the sideline and fell behind. */
   dev?: Readonly<Record<string, number>>;
 }
@@ -309,14 +348,21 @@ export function programFor(leagueSeed: number, school: SchoolLike, season: numbe
   // Spring practice helps the boys who were there for it; a player's own gains and losses go with him every year.
   const tuned = (r: Recruit, year: number): Ratings => {
     const out = ratingsAt(r, year, lift);
-    const own = tune.dev?.[r.id] ?? 0;
+    const own = (tune.dev?.[r.id] ?? 0) + (recruited(r) ? RECRUIT_BONUS : 0);
     for (const key of Object.keys(r.senior) as RatingKey[]) out[key] = clamp(out[key] + own + (year >= 2 && worked?.includes(key) ? 1 : 0), 15, 99);
     return out;
+  };
+  // A freshman who enrolled with his class at a position the school recruited that winter. Walk-ons and transfers were not recruited.
+  const picksFor = (enrolled: number): readonly RecruitId[] => tune.recruits?.[enrolled] ?? seededRecruits(leagueSeed, school.id, enrolled);
+  const recruited = (r: Recruit): boolean => {
+    if (r.origin) return false;
+    const enrolled = enrolledIn(r.id);
+    return enrolled !== null && picksFor(enrolled).includes(recruitGroupOf(r.pos));
   };
   const add = (r: Recruit, year: number, out?: Incident): void => {
     const p: Player = { id: r.id, name: r.name, number: r.number, pos: r.pos, ratings: tuned(r, year), year };
     const top: Player = { ...p, ratings: tuned(r, 4) };
-    all.push({ ...p, year, squad: 'jv', calledUp: false, ceiling: overall(top), ...(out ? { out } : {}), ...(r.phenom ? { phenom: true } : {}), ...(r.origin ? { origin: r.origin, from: r.from } : {}) });
+    all.push({ ...p, year, squad: 'jv', calledUp: false, ceiling: overall(top), ...(out ? { out } : {}), ...(r.phenom ? { phenom: true } : {}), ...(r.origin ? { origin: r.origin, from: r.from } : {}), ...(recruited(r) ? { recruited: true } : {}) });
   };
   for (let year = 4; year >= 1; year--) {
     for (const r of classOf(leagueSeed, school.id, season - year + 1)) {
@@ -456,8 +502,8 @@ export function jvTeam(leagueSeed: number, school: SchoolLike, season: number, c
 }
 
 /** Next season's freshmen, as they will arrive. */
-export function incomingClass(leagueSeed: number, school: SchoolLike, season: number): ProgramPlayer[] {
-  return programFor(leagueSeed, school, season + 1).filter((p) => p.year === 1);
+export function incomingClass(leagueSeed: number, school: SchoolLike, season: number, tune?: ProgramTune): ProgramPlayer[] {
+  return programFor(leagueSeed, school, season + 1, [], undefined, tune).filter((p) => p.year === 1);
 }
 
 /** Call-ups worth keeping: real players of this school who are still in the program and still need the call. */
