@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.38.0 — 2026-11-28
+
+Recruiting and team needs. League and online change: redeploy the `fnd` function with the merge.
+
+### Added
+- `RECRUIT_GROUPS`, `RECRUIT_PICKS` (2), `RECRUIT_BONUS` (3), `cleanRecruitPicks`, `seededRecruits`, `ProgramTune.recruits`, `ProgramPlayer.recruited` (program).
+  Classes that enrolled in season 2 or later get the bonus at the recruited groups, for every school.
+- `Dynasty.recruits`, `SchoolPlan.recruits`, `setRecruits`, `recruitsFor`, `teamNeeds`, `TeamNeed`; `nextSeason(d, focus, focuses, recruiting)` keeps choices for four classes.
+- Online: `leagueRecruit`, `setLeagueRecruits`, `SharedLeague.nextRecruits`, `LeagueView.needs`, `LeagueView.plan.recruits`.
+- Client: `recruiting.ts`; off-season step 4 "Recruiting"; recruiting on the league page.
+- `tests/recruit.test.ts` (5 tests), one in `tests/shared.test.ts`.
+- Designer `field(svg, top, bottom, hooks)`: nearest-within-reach picking (`REACH`), tap wobble (`WOBBLE`), grab offset, draggable path points and zone centres, drag guides, larger symbols under 520 px. `tools/designer-touch.mjs` (9 checks).
+
 ## 0.37.0 — 2026-11-28
 
 Scouting, coach levels, two-minute drill, rematch, offline, share, vibration. Simulation and online change: redeploy the `fnd` function with the merge.

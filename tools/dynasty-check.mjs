@@ -144,11 +144,23 @@ try {
   await page.click('#offNext'); await sleep(100);
   check('the carousel either has calls or says why not', (await text('#dyTitle')).includes('Coaching carousel') && ((await page.$$('#dyBody [data-job]')).length > 0 || (await text('#dyBody')).includes('No other school called')));
   await page.click('#offNext'); await sleep(100);
+  check('recruiting lists eight team needs, worst first', (await text('#dyTitle')).includes('Recruiting') && (await page.$$('#dyBody [data-recruit]')).length === 8 && (await page.$eval('#dyBody [data-recruit]', (e) => e.classList.contains('need-high'))));
+  const groups = await page.$$eval('#dyBody [data-recruit]', (els) => els.map((e) => e.dataset.recruit));
+  for (const g of groups.slice(0, 3)) { await page.click(`#dyBody [data-recruit="${g}"]`); await sleep(80); }
+  const chosen = await page.$$eval('#dyBody [data-recruit].on', (els) => els.map((e) => e.dataset.recruit));
+  check('two groups can be recruited, and a third takes the place of the first', chosen.length === 2 && chosen.includes(groups[1]) && chosen.includes(groups[2]) && (await st()).dynasty !== null);
+  await page.setViewport({ width: 390, height: 844 }); await sleep(120);
+  await page.screenshot({ path: `${out}/off-recruit-phone.png`, fullPage: true });
+  check('the recruiting page fits a phone', (await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0);
+  await page.setViewport({ width: 1000, height: 1100 }); await sleep(120);
+  await page.screenshot({ path: `${out}/off-recruit.png`, fullPage: true });
+  await page.click('#offNext'); await sleep(100);
   check('spring practice offers four things to work on', (await page.$$('#dyBody input[name="offFocus"]')).length === 4);
   await page.click('#dyBody input[value="speed"]'); await sleep(100);
   await page.screenshot({ path: `${out}/off-spring.png`, fullPage: true });
   await page.click('#offNext'); await sleep(100);
   check('fall camp reports the spring work, the comings and goings and the freshmen', (await text('#dyBody')).includes('Speed and agility') && (await text('#dyBody')).includes('Freshmen to watch') && (await text('#dyBody')).includes('walked on'));
+  check('fall camp marks the freshmen who were recruited', (await text('#dyBody')).includes('Your recruiting brought in'));
   await page.screenshot({ path: `${out}/off-camp.png`, fullPage: true });
   await page.click('#offBack'); await sleep(80);
   check('back goes to the stop before', (await text('#dyTitle')).includes('Spring practice') && (await page.$eval('#dyBody input[value="speed"]', (e) => e.checked)));

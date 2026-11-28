@@ -2,6 +2,45 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.38.0",
+      "date": "2026-11-28",
+      "title": "Recruiting, team needs, and a play designer that works by touch",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Recruiting. The off-season has a new stop between the coaching carousel and spring practice. Put your winter into up to two position groups, such as quarterback, offensive line or secondary. The freshmen who enrol at those positions next autumn are about three rating points better at everything, for all four years."
+        },
+        {
+          "tag": "new",
+          "text": "Team needs. The recruiting page lists all eight position groups, worst first: how many starters are graduating, how many players are coming back, and a grade for who would start there next season. Red is a high need, yellow is some need, green is set."
+        },
+        {
+          "tag": "new",
+          "text": "Every school recruits. A school with no coach choosing for it recruits two groups each winter, so nobody gets recruiting for free and nobody is left out. If you pick nothing, your assistant recruits for you and the page says which groups."
+        },
+        {
+          "tag": "new",
+          "text": "Friends' leagues get the same choice on the league page once the season is over, next to spring practice."
+        },
+        {
+          "tag": "improved",
+          "text": "Fall camp shows each freshman to watch with a grade for what he should be as a senior, and names the players your recruiting brought in."
+        },
+        {
+          "tag": "new",
+          "text": "The play designer works with a finger. A touch near a player takes hold of him, so you no longer have to land exactly on a small circle. He moves with your finger and does not jump under it. While you drag, a ring and cross-hairs show round your fingertip with the spot in yards."
+        },
+        {
+          "tag": "new",
+          "text": "In the designer, the points of a route and the middle of a zone can be dragged to a new place, not only added and removed."
+        },
+        {
+          "tag": "improved",
+          "text": "On a phone the designer draws its players larger with readable labels, and every button is big enough to tap. A tap that wobbles a little is still a tap."
+        }
+      ]
+    },
+    {
       "version": "0.37.0",
       "date": "2026-11-28",
       "title": "Scouting reports, coach levels, the two-minute drill, play again, and a game that works offline",

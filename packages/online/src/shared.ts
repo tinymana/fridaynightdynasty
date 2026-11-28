@@ -2,6 +2,7 @@ import { cleanSetup, type GameSetup, type Team, type TeamColors } from '@fnd/cor
 import {
   LEAGUE_SIZE, STATES, isFocus, jobOffersFor, setPlanCallUp, closeWeek, createDynasty, createLeague, editSchool, gameSeed, gameSetup, lastWeek, nextSeason, recordLeagueGame, recordOf, seasonOver, settleSeason, simulateWithBox, standings, matchTeams, weekComplete, weekGames,
   type BoxScore, type Dynasty, type FocusId, type JobOffer, type SchoolPlan, type SchoolIdentity, type SeasonRecord, type Standing,
+  cleanRecruitPicks, isRecruitId, teamNeeds, type RecruitId, type TeamNeed,
 } from '@fnd/league';
 import { RoomError, type Coach } from './room';
 
@@ -43,6 +44,8 @@ export interface SharedLeague {
   forced?: boolean;
   /** What each coach has chosen for next spring's practice, by school index, until the next season starts. */
   nextFocus?: Record<number, FocusId>;
+  /** What each coach is recruiting for next season's freshman class, by school. */
+  nextRecruits?: Record<number, RecruitId[]>;
   /** Coach ids already credited with a championship, as "year:coach", so a title counts once. */
   credited?: string[];
   createdAt: number;
@@ -201,8 +204,9 @@ export function nextSharedSeason(l: SharedLeague, coachId: string, now: number):
   // A league that began before brackets finishes its year with first against second and gets a bracket from here on.
   const { bracket: _was, ...rest } = l.dynasty;
   // Each coach's spring choice goes in; a school whose coach chose nothing works on what the league decides.
-  l.dynasty = nextSeason(rest, undefined, l.nextFocus ?? {});
+  l.dynasty = nextSeason(rest, undefined, l.nextFocus ?? {}, l.nextRecruits ?? {});
   l.nextFocus = {};
+  l.nextRecruits = {};
   l.rooms = {};
   l.forced = false;
   l.updatedAt = now;
@@ -220,6 +224,17 @@ export function setLeagueCallUp(l: SharedLeague, coachId: string, playerId: unkn
   } catch (e) {
     throw new RoomError('bad_request', e instanceof Error ? `${e.message[0]!.toUpperCase()}${e.message.slice(1)}.` : 'That call-up is not allowed.');
   }
+  l.updatedAt = now;
+}
+
+/** A coach chooses the position groups he recruits for next season's freshmen. Chosen once the season is over. */
+export function setLeagueRecruits(l: SharedLeague, coachId: string, picks: unknown, now: number): void {
+  normal(l);
+  const school = schoolOf(l, coachId);
+  if (school < 0) throw new RoomError('bad_request', 'You do not coach a school in this league.', 403);
+  if (l.state !== 'season' || !seasonOver(l.dynasty)) throw new RoomError('bad_request', 'Recruiting is done once the season is over.');
+  if (!Array.isArray(picks) || picks.some((p) => !isRecruitId(p))) throw new RoomError('bad_request', 'Choose the positions to recruit.');
+  l.nextRecruits = { ...(l.nextRecruits ?? {}), [school]: cleanRecruitPicks(picks) };
   l.updatedAt = now;
 }
 
@@ -260,6 +275,10 @@ export function takeLeagueJob(l: SharedLeague, coach: Coach, school: unknown, no
     const { [had]: _old, [school]: _new, ...rest } = l.nextFocus;
     l.nextFocus = rest;
   }
+  if (l.nextRecruits) {
+    const { [had]: _o, [school]: _n, ...rest } = l.nextRecruits;
+    l.nextRecruits = rest;
+  }
   // Nobody is left to make the old school's call-ups, and the new school starts with none of his.
   if (l.dynasty.plans) l.dynasty = { ...l.dynasty, plans: l.dynasty.plans.map((p, i) => (p && (i === had || i === school) ? { ...p, callUps: [] } : p)) };
   l.updatedAt = now;
@@ -299,7 +318,9 @@ export interface LeagueView {
   /** Your own record this season. */
   record: [number, number, number];
   /** Your own plan: what you worked on this spring (null if the league decided), what you have chosen for next spring, and how many call-ups you have made. */
-  plan: { focus: FocusId | null; next: FocusId | null; callUps: number };
+  plan: { focus: FocusId | null; next: FocusId | null; callUps: number; recruits: RecruitId[] | null };
+  /** What your school needs for next season, once this one is over: worst first. */
+  needs: TeamNeed[];
   forced: boolean;
   /** Jobs you have been offered, once the season is over. */
   jobs: JobOffer[];
@@ -322,7 +343,8 @@ export function viewLeague(l: SharedLeague, coachId: string): LeagueView {
     lastWeek: d.week > 0 ? d.results.filter((g) => g.week === d.week - 1).map((g) => ({ home: g.home, away: g.away, score: [g.score[0], g.score[1]] })) : [],
     history: d.history, record: you >= 0 ? recordOf(d.results, you) : [0, 0, 0], forced: !!l.forced,
     jobs: over ? leagueJobs(l, coachId) : [],
-    plan: { focus: d.plans?.[you]?.focus ?? null, next: l.nextFocus?.[you] ?? null, callUps: d.plans?.[you]?.callUps?.length ?? 0 },
+    plan: { focus: d.plans?.[you]?.focus ?? null, next: l.nextFocus?.[you] ?? null, callUps: d.plans?.[you]?.callUps?.length ?? 0, recruits: l.nextRecruits?.[you] ?? null },
+    needs: over && you >= 0 ? teamNeeds(d, you) : [],
   };
 }
 

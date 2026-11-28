@@ -630,6 +630,32 @@
   .sc-stars { margin-top: 6px; display: grid; gap: 4px; }
   .sc-star { border-top: 1px solid var(--line); padding-top: 4px; }
   @media (max-width: 600px) { #panel .wide:not(.line):not(.audlbl) { display: flex; flex-wrap: wrap; gap: 6px; } #panel .wide:not(.line) > .act { flex: 1 1 30%; min-width: 0; } }
+
+  /* Recruiting and team needs */
+  .rc-list { display: grid; gap: 6px; }
+  .rc-row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name pick" "need pick" "line line"; gap: 2px 8px; text-align: left; font-family: inherit; font-size: 15px; color: var(--ink); background: rgba(0,0,0,.25); border: 2px solid var(--line); border-left-width: 8px; border-radius: 4px; padding: 8px 10px; cursor: pointer; min-height: 44px; }
+  .rc-row.need-high { border-left-color: hsl(0 78% 48%); }
+  .rc-row.need-medium { border-left-color: hsl(46 78% 48%); }
+  .rc-row.need-low { border-left-color: hsl(130 78% 40%); }
+  .rc-row.on { border-color: var(--accent); background: rgba(242,193,78,.12); }
+  .rc-name { grid-area: name; font-size: 17px; }
+  .rc-need { grid-area: need; color: var(--dim); font-size: 14px; }
+  .rc-line { grid-area: line; color: var(--dim); font-size: 14px; }
+  .rc-pick { grid-area: pick; align-self: center; border: 2px solid var(--line); border-radius: 4px; padding: 6px 10px; }
+  .rc-row.on .rc-pick { background: var(--accent); color: #111; border-color: var(--accent); }
+  .rc-status { text-align: center; margin: 8px 0 0; }
+  .gr-none { color: var(--dim); font-weight: 400; }
+
+  /* Play designer by touch */
+  @media (max-width: 700px) {
+    .ds-bar .seg, .ds-side .seg, .ds-practice .seg { min-height: 44px; }
+    .ds-bar input, .ds-bar select, .ds-practice select { font-size: 16px; min-height: 44px; }
+    .ds-side .opts { gap: 6px; }
+    .ds-side .t { font-size: 13px; }
+    .ds-side input[type=range] { height: 32px; }
+    .ds-practice select { flex: 1 1 100%; }
+    .ds-problems { font-size: 14px; }
+  }
 </style>
 </head>
 <body>

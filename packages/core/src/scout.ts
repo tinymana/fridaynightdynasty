@@ -3,7 +3,7 @@ import { overall } from './teamgen';
 import type { GamePlan, Group, Player, Team } from './types';
 
 /** How many players at each position are on the field enough to count when sizing a team up. */
-const STARTERS: Record<Group, number> = { QB: 1, RB: 1, WR: 3, TE: 1, OL: 5, DL: 4, LB: 3, CB: 2, S: 2, K: 1, P: 1 };
+export const STARTERS: Record<Group, number> = { QB: 1, RB: 1, WR: 3, TE: 1, OL: 5, DL: 4, LB: 3, CB: 2, S: 2, K: 1, P: 1 };
 
 /** The four things a team does, and the positions that do them. */
 export const UNITS = [

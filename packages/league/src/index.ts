@@ -1,7 +1,7 @@
 import { DEFAULT_SETUP, EXHIBITION_TEAMS, Rng, clamp, cleanSetup, generateTeam, hashString, type GameSetup, type TeamMeta, type PlayEvent, type Ratings, type Team, type TeamColors, type Weather } from '@fnd/core';
 import { simulateGame } from '@fnd/match-sim';
-import { teamPlan } from '@fnd/core';
-import { LEAGUE_TUNING, MAX_CALL_UPS, incidentsOf, isFocus, seededFocus, cleanCallUps, enrolledIn, incomingClass, jvTeam, programFor, programNames, programNews, varsityTeam, type FocusId, type ProgramNews, type ProgramPlayer, type ProgramTune } from './program';
+import { STARTERS, overall, teamPlan, type Group } from '@fnd/core';
+import { RECRUIT_GROUPS, cleanRecruitPicks, seededRecruits, type RecruitId, LEAGUE_TUNING, MAX_CALL_UPS, incidentsOf, isFocus, seededFocus, cleanCallUps, enrolledIn, incomingClass, jvTeam, programFor, programNames, programNews, varsityTeam, type FocusId, type ProgramNews, type ProgramPlayer, type ProgramTune } from './program';
 import { cleanStatBook, closeSeason, historicBook, recordGame, type RecordNews, type StatBook } from './records';
 import { boxScore, type BoxScore } from './stats';
 import { cleanAwards, voteAwards, type Candidate, type SeasonAwards } from './awards';
@@ -280,6 +280,8 @@ export interface Dynasty {
   focus?: FocusId;
   /** Rating points the coach's players have lost or gained for good, by player id. */
   dev?: Record<string, number>;
+  /** The position groups the coach recruited, by the season that class enrolled. */
+  recruits?: Record<number, RecruitId[]>;
   /** Rivalry games played in this dynasty, one entry per rivalry: wins for each side, ties, and who won last. */
   rivals?: RivalryLog[];
 }
@@ -387,14 +389,15 @@ export interface SchoolPlan {
   focus?: FocusId;
   callUps?: string[];
   dev?: Record<string, number>;
+  recruits?: Record<number, RecruitId[]>;
 }
-type Rosters = Pick<Dynasty, 'league' | 'year'> & { user?: number; callUps?: string[]; week?: number; focus?: FocusId; dev?: Record<string, number>; shared?: boolean; plans?: (SchoolPlan | null | undefined)[] };
+type Rosters = Pick<Dynasty, 'league' | 'year'> & { user?: number; callUps?: string[]; week?: number; focus?: FocusId; dev?: Record<string, number>; recruits?: Record<number, RecruitId[]>; shared?: boolean; plans?: (SchoolPlan | null | undefined)[] };
 /** The coach's school does what he chose in the spring and carries his players' gains and losses; every other school's spring comes from the seed. */
 const tuneOf = (d: Rosters, school: number): ProgramTune => {
-  if (d.user === school && !d.shared) return { focus: d.focus, dev: d.dev };
+  if (d.user === school && !d.shared) return { focus: d.focus, dev: d.dev, recruits: d.recruits };
   // In a shared league a coach's own choice stands; a school without one works on what the league decides.
   const plan = d.shared ? d.plans?.[school] : null;
-  return { focus: plan?.focus ?? seededFocus(d.league.seed, d.league.schools[school].id, d.year), dev: plan?.dev };
+  return { focus: plan?.focus ?? seededFocus(d.league.seed, d.league.schools[school].id, d.year), dev: plan?.dev, recruits: plan?.recruits };
 };
 const callUpsOf = (d: Rosters, school: number): readonly string[] => (d.shared ? d.plans?.[school]?.callUps ?? [] : d.user === school ? d.callUps ?? [] : []);
 
@@ -436,7 +439,7 @@ export function programOf(d: Rosters, school: number): ProgramPlayer[] {
 }
 /** Next season's freshman class at a school. */
 export function incomingOf(d: Rosters, school: number): ProgramPlayer[] {
-  return incomingClass(d.league.seed, d.league.schools[school], d.year);
+  return incomingClass(d.league.seed, d.league.schools[school], d.year, { recruits: tuneOf(d, school).recruits });
 }
 
 export interface LeagueNews extends ProgramNews {
@@ -464,6 +467,59 @@ export function setCallUp(d: Dynasty, playerId: string, up: boolean): Dynasty {
   return { ...d, callUps: cleanCallUps(d.league.seed, d.league.schools[d.user], d.year, now, tuneOf(d, d.user)) };
 }
 
+/** The coach's recruiting for the class that enrols next season. Chosen in the off-season, before the new year starts. */
+export function setRecruits(d: Dynasty, picks: unknown): Dynasty {
+  if (!seasonOver(d)) throw new Error('recruiting is done in the off-season');
+  return { ...d, recruits: { ...(d.recruits ?? {}), [d.year + 1]: cleanRecruitPicks(picks) } };
+}
+
+/** The groups a school is recruiting for next season's class: the coach's choice if he has made one, else what the seed gives it. */
+export function recruitsFor(d: Dynasty, school: number, chosen?: readonly RecruitId[]): RecruitId[] {
+  const mine = chosen ?? (d.user === school && !d.shared ? d.recruits?.[d.year + 1] : undefined);
+  return mine ? [...mine] : seededRecruits(d.league.seed, d.league.schools[school].id, d.year + 1);
+}
+
+export interface TeamNeed {
+  group: RecruitId;
+  name: string;
+  /** Starters at these positions this season, and how many of them are seniors. */
+  starters: number;
+  leaving: number;
+  /** The average rating of who would start there next season from the players coming back. 0 when nobody is. */
+  next: number;
+  /** Players coming back at these positions, and how many of them will be seniors. */
+  returning: number;
+  need: 'high' | 'medium' | 'low';
+}
+
+/**
+ * What a school needs for next season, by recruiting group, worst first. It lines up the players coming back
+ * (everyone but this year's seniors, a year older) and looks at who would start. A group is a high need when it
+ * cannot fill its starting places or is one of the two weakest; the two strongest are low.
+ */
+export function teamNeeds(d: Dynasty, school: number): TeamNeed[] {
+  const now = programOf(d, school);
+  const sch = d.league.schools[school];
+  // Next season's program without its freshmen: the players already here, each a year older.
+  const back = programFor(d.league.seed, sch, d.year + 1, [], undefined, tuneOf(d, school)).filter((p) => p.year >= 2);
+  const rows = RECRUIT_GROUPS.map((g) => {
+    const places = (g.groups as readonly Group[]).reduce((n, pos) => n + STARTERS[pos], 0);
+    const mine = (list: readonly ProgramPlayer[]): ProgramPlayer[] => list.filter((p) => (g.groups as readonly Group[]).includes(p.pos)).sort((a, b) => overall(b) - overall(a) || (a.id < b.id ? -1 : 1));
+    const first = mine(now).slice(0, places);
+    const returning = mine(back);
+    const next = returning.slice(0, places);
+    return {
+      group: g.id as RecruitId, name: g.name, starters: first.length, leaving: first.filter((p) => p.year === 4).length,
+      next: next.length ? Math.round(next.reduce((n, p) => n + overall(p), 0) / next.length) : 0, returning: returning.length, short: next.length < places,
+    };
+  });
+  const order = [...rows].sort((a, b) => Number(b.short) - Number(a.short) || a.next - b.next || a.name.localeCompare(b.name));
+  return order.map((r, i) => {
+    const { short, ...rest } = r;
+    return { ...rest, need: short || i < 2 ? 'high' as const : i >= order.length - 2 ? 'low' as const : 'medium' as const };
+  });
+}
+
 /** In a shared league: one school's coach calls a junior varsity player up, or sends a called-up player back down. */
 export function setPlanCallUp(d: Dynasty, school: number, playerId: string, up: boolean): Dynasty {
   const plan = d.plans?.[school] ?? {};
@@ -474,7 +530,7 @@ export function setPlanCallUp(d: Dynasty, school: number, playerId: string, up: 
   }
   const plans = Array.from({ length: LEAGUE_SIZE }, (_, i) => d.plans?.[i] ?? null);
   // Checked against the program with nobody called up, so a player who has earned his place does not use up a call.
-  plans[school] = { ...plan, callUps: cleanCallUps(d.league.seed, d.league.schools[school], d.year, now, { focus: tuneOf(d, school).focus, dev: plan.dev }) };
+  plans[school] = { ...plan, callUps: cleanCallUps(d.league.seed, d.league.schools[school], d.year, now, tuneOf(d, school)) };
   return { ...d, plans };
 }
 
@@ -733,7 +789,7 @@ export const CALL_UP_COST_MAX = 3;
  * season still needing the coach's call to be on the varsity spent the year standing behind older players instead of
  * playing every Thursday: he comes back a rating point short of where he would have been, for good.
  */
-export function nextSeason(d: Dynasty, focus?: FocusId, focuses?: Readonly<Record<number, FocusId>>): Dynasty {
+export function nextSeason(d: Dynasty, focus?: FocusId, focuses?: Readonly<Record<number, FocusId>>, recruiting?: Readonly<Record<number, readonly RecruitId[]>>): Dynasty {
   if (!seasonOver(d)) throw new Error('the season is not over');
   const table = standings(d.results);
   const champion = d.history[d.history.length - 1].champion;
@@ -763,24 +819,36 @@ export function nextSeason(d: Dynasty, focus?: FocusId, focuses?: Readonly<Recor
   delete out.dev;
   if (isFocus(focus)) out.focus = focus;
   if (Object.keys(dev).length) out.dev = dev;
+  // Recruiting choices are kept while the class they brought in is still in school.
+  const keep = (r: Readonly<Record<number, readonly RecruitId[]>> | undefined, add?: readonly RecruitId[]): Record<number, RecruitId[]> | undefined => {
+    const kept: Record<number, RecruitId[]> = {};
+    for (const [season, picks] of Object.entries(r ?? {})) if (Number(season) > out.year - 4 && Number(season) <= out.year) kept[Number(season)] = cleanRecruitPicks(picks);
+    if (add) kept[out.year] = cleanRecruitPicks(add);
+    return Object.keys(kept).length ? kept : undefined;
+  };
+  delete out.recruits;
+  const mine = keep(d.recruits);
+  if (mine) out.recruits = mine;
   if (d.shared && d.plans) {
     // Every coach's plan moves on a year the same way a solo coach's does: the spring he chose, the price of his call-ups.
     out.plans = Array.from({ length: LEAGUE_SIZE }, (_, i) => {
       const plan = d.plans?.[i];
       const chosen = focuses?.[i];
-      if (!plan && !isFocus(chosen)) return null;
+      const hunted = recruiting?.[i];
+      if (!plan && !isFocus(chosen) && !hunted) return null;
       const carried: Record<string, number> = {};
       for (const [id, v] of Object.entries(plan?.dev ?? {})) {
         const enrolled = enrolledIn(id);
         if (enrolled !== null && out.year - enrolled + 1 <= 4 && v !== 0) carried[id] = v;
       }
       for (const id of cleanCallUps(d.league.seed, d.league.schools[i], d.year, plan?.callUps ?? [], tuneOf(d, i))) carried[id] = Math.max(-CALL_UP_COST_MAX, (carried[id] ?? 0) - 1);
-      const next: SchoolPlan = { ...(isFocus(chosen) ? { focus: chosen } : {}), ...(Object.keys(carried).length ? { dev: carried } : {}) };
-      const tune = { focus: next.focus ?? seededFocus(out.league.seed, schools[i].id, out.year), dev: next.dev };
+      const recruits = keep(plan?.recruits, hunted);
+      const next: SchoolPlan = { ...(isFocus(chosen) ? { focus: chosen } : {}), ...(Object.keys(carried).length ? { dev: carried } : {}), ...(recruits ? { recruits } : {}) };
+      const tune = { focus: next.focus ?? seededFocus(out.league.seed, schools[i].id, out.year), dev: next.dev, recruits: next.recruits };
       return { ...next, callUps: cleanCallUps(out.league.seed, schools[i], out.year, plan?.callUps ?? [], tune) };
     });
-  } else if (d.shared && focuses) {
-    out.plans = Array.from({ length: LEAGUE_SIZE }, (_, i) => (isFocus(focuses[i]) ? { focus: focuses[i] } : null));
+  } else if (d.shared && (focuses || recruiting)) {
+    out.plans = Array.from({ length: LEAGUE_SIZE }, (_, i) => (isFocus(focuses?.[i]) || recruiting?.[i] ? { ...(isFocus(focuses?.[i]) ? { focus: focuses?.[i] } : {}), ...(recruiting?.[i] ? { recruits: { [out.year]: cleanRecruitPicks(recruiting[i]) } } : {}) } : null));
   }
   return { ...out, callUps: cleanCallUps(out.league.seed, schools[d.user], out.year, d.callUps ?? [], tuneOf(out, d.user)) };
 }
@@ -806,6 +874,15 @@ function cleanDev(raw: unknown): Record<string, number> | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
+function cleanRecruits(raw: unknown): Record<number, RecruitId[]> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<number, RecruitId[]> = {};
+  for (const [season, picks] of Object.entries(raw as Record<string, unknown>).slice(0, 8)) {
+    if (Number.isInteger(Number(season)) && Number(season) > 1 && Number(season) < 10_000) out[Number(season)] = cleanRecruitPicks(picks);
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** Saved plans of a shared league: one per school, each piece checked the way a solo coach's is. */
 function cleanPlans(raw: unknown[], seed: number, schools: School[], year: number): (SchoolPlan | null)[] {
   return Array.from({ length: LEAGUE_SIZE }, (_, i) => {
@@ -813,8 +890,9 @@ function cleanPlans(raw: unknown[], seed: number, schools: School[], year: numbe
     if (!p || typeof p !== 'object') return null;
     const focus = isFocus(p.focus) ? p.focus : undefined;
     const dev = cleanDev(p.dev);
-    const tune = { focus: focus ?? seededFocus(seed, schools[i].id, year), dev };
-    return { ...(focus ? { focus } : {}), ...(dev ? { dev } : {}), callUps: cleanCallUps(seed, schools[i], year, p.callUps, tune) };
+    const recruits = cleanRecruits(p.recruits);
+    const tune = { focus: focus ?? seededFocus(seed, schools[i].id, year), dev, recruits };
+    return { ...(focus ? { focus } : {}), ...(dev ? { dev } : {}), ...(recruits ? { recruits } : {}), callUps: cleanCallUps(seed, schools[i], year, p.callUps, tune) };
   });
 }
 
@@ -871,8 +949,8 @@ export function loadDynasty(raw: unknown): Dynasty | null {
       v: 1, league: { seed: base.seed, state: base.state, schools }, user: d.user, year: d.year, week: d.week, results, setup: cleanSetup(d.setup), history: d.history.filter((h) => h && Number.isInteger(h.year) && Array.isArray(h.record)),
       ...(typeof d.bracket === 'boolean' ? { bracket: d.bracket } : {}), ...(d.shared === true ? { shared: true } : {}),
       ...(d.shared === true && Array.isArray(d.plans) ? { plans: cleanPlans(d.plans, base.seed, schools, d.year) } : {}),
-      ...(isFocus(d.focus) ? { focus: d.focus } : {}), ...(cleanDev(d.dev) ? { dev: cleanDev(d.dev) } : {}),
-      callUps: cleanCallUps(base.seed, schools[d.user], d.year, d.callUps, { focus: isFocus(d.focus) ? d.focus : undefined, dev: cleanDev(d.dev) }), jv,
+      ...(isFocus(d.focus) ? { focus: d.focus } : {}), ...(cleanDev(d.dev) ? { dev: cleanDev(d.dev) } : {}), ...(cleanRecruits(d.recruits) ? { recruits: cleanRecruits(d.recruits) } : {}),
+      callUps: cleanCallUps(base.seed, schools[d.user], d.year, d.callUps, { focus: isFocus(d.focus) ? d.focus : undefined, dev: cleanDev(d.dev), recruits: cleanRecruits(d.recruits) }), jv,
       ...(d.awards ? { awards: cleanAwards(d.awards, LEAGUE_SIZE) } : {}),
       ...(Array.isArray(d.rivals) ? { rivals: cleanRivals(d.rivals) } : {}),
       ...(d.stats ? { stats: cleanStatBook(d.stats, schools.map((s) => historicBook(base.seed, s.id, s.prestige, cleanSetup(d.setup).quarterMinutes))) } : {}),
@@ -882,7 +960,7 @@ export function loadDynasty(raw: unknown): Dynasty | null {
   }
 }
 
-export { FOCUSES, isFocus, type FocusId } from './program';
+export { FOCUSES, isFocus, type FocusId, RECRUIT_GROUPS, RECRUIT_PICKS, RECRUIT_BONUS, cleanRecruitPicks, isRecruitId, seededRecruits, type RecruitId } from './program';
 export { CLASS_NAMES, CLASS_SHORT, LEAGUE_TUNING, MAX_CALL_UPS, OUT_FOR_GOOD, OUT_FOR_SEASON, enrolledIn, incidentsOf, type Incident, type ProgramNews, type ProgramPlayer } from './program';
 export * from './stats';
 export * from './records';
