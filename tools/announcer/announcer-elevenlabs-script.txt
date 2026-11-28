@@ -1,0 +1,317 @@
+FRIDAY NIGHT DYNASTY: ANNOUNCER SCRIPT FOR ELEVENLABS
+
+How to use this file
+1. In ElevenLabs open Text to Speech. Pick ONE voice and keep it for every batch.
+2. Choose the model Eleven Multilingual v2 (or another v2 model). Do not use Eleven v3 or v4: they ignore the pause
+   markers in this script, and the pauses are how the clips get cut apart afterwards.
+3. Leave Speed at 1.0. Keep every other setting the same from batch to batch.
+4. For each batch below: copy everything between the two lines of dashes, paste it in,
+   generate, and download. Name the download batch-01, batch-02 and so on.
+5. Send the 17 files back. Nothing needs cutting by hand.
+
+The markers that look like <break time="2.5s" /> are silent pauses. Leave them exactly as they are.
+Each batch has 11 of them at most. ElevenLabs warns that many more than that in one go can make
+the voice speed up or add noises, which is why the script is in 17 short batches.
+If a batch comes out rushed or with odd sounds, generate that batch again.
+
+========================================================================
+BATCH 01 of 17   (Before the game)   12 lines, 887 characters
+Clips: welcome, welcome_rivalry, welcome_homecoming, welcome_senior
+------------------------------------------------------------------------
+Good evening, and welcome to Friday night football. <break time="2.5s" />
+Welcome, everybody. It is a great night for high school football. <break time="2.5s" />
+Good evening, football fans. Find your seats, we are about to get started. <break time="2.5s" />
+Good evening, and welcome to rivalry week. <break time="2.5s" />
+Welcome, everybody. You do not need me to tell you what tonight means. <break time="2.5s" />
+Good evening. Tonight, they play for the trophy. <break time="2.5s" />
+Good evening, and welcome to homecoming. <break time="2.5s" />
+Welcome home, everybody. It is homecoming night. <break time="2.5s" />
+Good evening, alumni and friends. Happy homecoming. <break time="2.5s" />
+Good evening, and welcome to senior night. <break time="2.5s" />
+Tonight we honor our seniors. Welcome, everybody. <break time="2.5s" />
+Welcome to senior night. Let us hear it for the class.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 02 of 17   (Before the game)   12 lines, 737 characters
+Clips: welcome_playoff, welcome_title, toss_home, toss_visitors
+------------------------------------------------------------------------
+Good evening, and welcome to playoff football. <break time="2.5s" />
+Welcome, everybody. Win tonight, or the season is over. <break time="2.5s" />
+Good evening. It is the playoffs. <break time="2.5s" />
+Good evening, and welcome to the state championship. <break time="2.5s" />
+Welcome, everybody. Tonight, one team takes home the title. <break time="2.5s" />
+Good evening. This is the one they have played for all year. <break time="2.5s" />
+The home team has won the toss. <break time="2.5s" />
+Home team wins the coin toss. <break time="2.5s" />
+The toss goes to the home team. <break time="2.5s" />
+The visitors have won the toss. <break time="2.5s" />
+Visitors win the coin toss. <break time="2.5s" />
+The toss goes to the visitors.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 03 of 17   (Before the game / Moving the ball)   12 lines, 542 characters
+Clips: kickoff, first_home, first_visitors, big_home
+------------------------------------------------------------------------
+And we are under way. <break time="2.5s" />
+Here is the kickoff. <break time="2.5s" />
+Here we go, everybody. <break time="2.5s" />
+First down! <break time="2.5s" />
+That is another first down! <break time="2.5s" />
+Move the chains. First down! <break time="2.5s" />
+First down, visitors. <break time="2.5s" />
+Visitors pick up the first. <break time="2.5s" />
+That is a first down for the visitors. <break time="2.5s" />
+A big gain on the play! <break time="2.5s" />
+Look at him go! <break time="2.5s" />
+That is a big one for the home team!
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 04 of 17   (Moving the ball)   12 lines, 553 characters
+Clips: big_visitors, incomplete, sack_home, sack_visitors
+------------------------------------------------------------------------
+A long gain for the visitors. <break time="2.5s" />
+Visitors break one. <break time="2.5s" />
+That is a big play for the visitors. <break time="2.5s" />
+Incomplete. <break time="2.5s" />
+The pass falls incomplete. <break time="2.5s" />
+No catch on the play. <break time="2.5s" />
+Sack! He is down in the backfield! <break time="2.5s" />
+They got him! Sack! <break time="2.5s" />
+Quarterback sacked! <break time="2.5s" />
+Sacked on the play. <break time="2.5s" />
+The quarterback is brought down for a loss. <break time="2.5s" />
+A sack for the visitors.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 05 of 17   (Moving the ball)   12 lines, 555 characters
+Clips: third_down, fourth_down, go_for_it, red_zone
+------------------------------------------------------------------------
+Third down. <break time="2.5s" />
+It is third down. Get loud. <break time="2.5s" />
+Big third down coming up. <break time="2.5s" />
+Fourth down. <break time="2.5s" />
+It is fourth down. <break time="2.5s" />
+Fourth down, and a decision to make. <break time="2.5s" />
+They are going for it! <break time="2.5s" />
+The offense stays on the field! <break time="2.5s" />
+No punt. They are going for it! <break time="2.5s" />
+Inside the twenty. <break time="2.5s" />
+The home team is knocking on the door. <break time="2.5s" />
+Down inside the twenty-yard line.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 06 of 17   (Scoring)   12 lines, 577 characters
+Clips: td_home, td_home_big, td_visitors, td_defense_home
+------------------------------------------------------------------------
+Touchdown! <break time="2.5s" />
+Touchdown, home team! <break time="2.5s" />
+He is in! Touchdown! <break time="2.5s" />
+Touchdown! Nobody is going to catch him! <break time="2.5s" />
+He goes all the way! Touchdown! <break time="2.5s" />
+Oh my. Touchdown! <break time="2.5s" />
+Touchdown, visitors. <break time="2.5s" />
+That is a touchdown for the visitors. <break time="2.5s" />
+Visitors score. <break time="2.5s" />
+He takes it back all the way! Touchdown, defense! <break time="2.5s" />
+The defense scores! Touchdown! <break time="2.5s" />
+Picked up and taken in! Touchdown!
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 07 of 17   (Scoring)   12 lines, 502 characters
+Clips: td_defense_visitors, pat_good, pat_no_good, two_good
+------------------------------------------------------------------------
+Returned for a touchdown by the visitors. <break time="2.5s" />
+The visitors' defense scores. <break time="2.5s" />
+Taken back for a touchdown. <break time="2.5s" />
+The kick is good. <break time="2.5s" />
+The extra point is good. <break time="2.5s" />
+Good. <break time="2.5s" />
+The kick is no good. <break time="2.5s" />
+No good. <break time="2.5s" />
+The extra point is wide. <break time="2.5s" />
+The two-point try is good! <break time="2.5s" />
+They get the two! <break time="2.5s" />
+Two points!
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 08 of 17   (Scoring)   12 lines, 533 characters
+Clips: two_no_good, fg_good_home, fg_good_visitors, fg_no_good
+------------------------------------------------------------------------
+The two-point try is no good. <break time="2.5s" />
+No good on the try. <break time="2.5s" />
+They are stopped short on the two-point try. <break time="2.5s" />
+The field goal is good! <break time="2.5s" />
+It is up, and it is good! <break time="2.5s" />
+Three points! <break time="2.5s" />
+The field goal is good. <break time="2.5s" />
+Good, for the visitors. <break time="2.5s" />
+Three points for the visitors. <break time="2.5s" />
+The field goal is no good. <break time="2.5s" />
+No good. <break time="2.5s" />
+The kick is wide.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 09 of 17   (Scoring / Turnovers and kicks)   12 lines, 545 characters
+Clips: fg_blocked, safety, int_home, int_visitors
+------------------------------------------------------------------------
+Blocked! The kick is blocked! <break time="2.5s" />
+They got a hand on it! Blocked! <break time="2.5s" />
+The kick is blocked! <break time="2.5s" />
+Safety! Two points! <break time="2.5s" />
+He is down in the end zone! Safety! <break time="2.5s" />
+That is a safety. <break time="2.5s" />
+Intercepted! Home team ball! <break time="2.5s" />
+Picked off! <break time="2.5s" />
+He has got it! Interception! <break time="2.5s" />
+Intercepted by the visitors. <break time="2.5s" />
+The pass is picked off. <break time="2.5s" />
+Interception, visitors.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 10 of 17   (Turnovers and kicks)   12 lines, 585 characters
+Clips: fumble_home, fumble_visitors, downs_home, downs_visitors
+------------------------------------------------------------------------
+Fumble! Home team recovers! <break time="2.5s" />
+The ball is loose, and we have it! <break time="2.5s" />
+Fumble! Our ball! <break time="2.5s" />
+Fumble, recovered by the visitors. <break time="2.5s" />
+The ball is loose. Visitors recover. <break time="2.5s" />
+Fumble. Visitors' ball. <break time="2.5s" />
+Stopped! The home team takes over on downs! <break time="2.5s" />
+They held! Our ball! <break time="2.5s" />
+Turnover on downs! <break time="2.5s" />
+The visitors take over on downs. <break time="2.5s" />
+Stopped short. Visitors' ball. <break time="2.5s" />
+Turnover on downs.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 11 of 17   (Turnovers and kicks)   12 lines, 528 characters
+Clips: punt, punt_blocked, touchback, onside
+------------------------------------------------------------------------
+Here is the punt. <break time="2.5s" />
+They will punt it away. <break time="2.5s" />
+Punt on the play. <break time="2.5s" />
+The punt is blocked! <break time="2.5s" />
+Blocked! <break time="2.5s" />
+They got to the punter! <break time="2.5s" />
+Touchback. <break time="2.5s" />
+That is a touchback. The ball comes out to the twenty. <break time="2.5s" />
+Into the end zone. Touchback. <break time="2.5s" />
+It is an onside kick! <break time="2.5s" />
+Onside kick! Watch the ball! <break time="2.5s" />
+They try the onside kick!
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 12 of 17   (Flags and stoppages)   12 lines, 520 characters
+Clips: flag, false_start, offside, holding
+------------------------------------------------------------------------
+There is a flag on the play. <break time="2.5s" />
+We have a flag down. <break time="2.5s" />
+Flag on the field. <break time="2.5s" />
+False start, offense. Five yards. <break time="2.5s" />
+False start. <break time="2.5s" />
+False start on the offense. <break time="2.5s" />
+Offside, defense. Five yards. <break time="2.5s" />
+Offside. <break time="2.5s" />
+The defense jumped. Offside. <break time="2.5s" />
+Holding, offense. Ten yards. <break time="2.5s" />
+Holding on the play. <break time="2.5s" />
+That is holding.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 13 of 17   (Flags and stoppages)   12 lines, 576 characters
+Clips: interference, timeout_home, timeout_visitors, injury
+------------------------------------------------------------------------
+Pass interference, defense. <break time="2.5s" />
+Pass interference. First down. <break time="2.5s" />
+Interference on the defense. <break time="2.5s" />
+Timeout, home team. <break time="2.5s" />
+The home team calls timeout. <break time="2.5s" />
+Time out on the field. <break time="2.5s" />
+Timeout, visitors. <break time="2.5s" />
+The visitors call timeout. <break time="2.5s" />
+Visitors take a timeout. <break time="2.5s" />
+We have a player down on the field. <break time="2.5s" />
+There is an injury timeout. <break time="2.5s" />
+Let us give him a hand as he comes off.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 14 of 17   (The clock)   12 lines, 616 characters
+Clips: end_q1, two_minutes_half, halftime, second_half
+------------------------------------------------------------------------
+That is the end of the first quarter. <break time="2.5s" />
+End of the first. <break time="2.5s" />
+One quarter in the books. <break time="2.5s" />
+Two minutes to go in the half. <break time="2.5s" />
+Under two minutes in the half. <break time="2.5s" />
+Two minutes left in the second quarter. <break time="2.5s" />
+That is the half. <break time="2.5s" />
+We have reached halftime. <break time="2.5s" />
+Halftime, everybody. The band is on its way. <break time="2.5s" />
+Welcome back. The second half is under way. <break time="2.5s" />
+Here is the second half. <break time="2.5s" />
+We are back for the second half.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 15 of 17   (The clock / The end)   12 lines, 640 characters
+Clips: end_q3, two_minutes_game, overtime, final_home_win
+------------------------------------------------------------------------
+That is the end of the third quarter. <break time="2.5s" />
+End of the third. One quarter to play. <break time="2.5s" />
+Three quarters gone. <break time="2.5s" />
+Two minutes to go in the game. <break time="2.5s" />
+Under two minutes to play. <break time="2.5s" />
+Two minutes left. <break time="2.5s" />
+We are going to overtime! <break time="2.5s" />
+That is the end of regulation. We will play overtime. <break time="2.5s" />
+Nobody is going home yet. Overtime! <break time="2.5s" />
+That is the ball game! The home team wins! <break time="2.5s" />
+And that will do it! A win for the home team! <break time="2.5s" />
+It is over! We win!
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 16 of 17   (The end)   12 lines, 662 characters
+Clips: final_visitors_win, final_tie, final_title_home, final_title_visitors
+------------------------------------------------------------------------
+That is the ball game. The visitors win. <break time="2.5s" />
+That will do it. A win for the visitors tonight. <break time="2.5s" />
+It is over. The visitors take it. <break time="2.5s" />
+That is the ball game. We finish in a tie. <break time="2.5s" />
+It ends level. <break time="2.5s" />
+And it ends in a tie. <break time="2.5s" />
+They have done it! State champions! <break time="2.5s" />
+The home team wins the state championship! <break time="2.5s" />
+Champions! <break time="2.5s" />
+The visitors are the state champions. <break time="2.5s" />
+The championship goes to the visitors. <break time="2.5s" />
+Congratulations to the visitors. State champions.
+------------------------------------------------------------------------
+
+========================================================================
+BATCH 17 of 17   (The end)   6 lines, 345 characters
+Clips: drive_safe, record
+------------------------------------------------------------------------
+Thank you for coming. Drive home safely. <break time="2.5s" />
+Good night, everybody. Drive safely. <break time="2.5s" />
+Thanks for coming out. See you next Friday. <break time="2.5s" />
+Ladies and gentlemen, that is a new school record! <break time="2.5s" />
+A new school record tonight! <break time="2.5s" />
+That one goes in the record book!
+------------------------------------------------------------------------
+
+Total: 198 lines in 17 batches, about 9903 characters including the pause markers.
