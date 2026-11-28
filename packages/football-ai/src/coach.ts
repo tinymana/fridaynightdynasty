@@ -85,7 +85,21 @@ function goForIt(s: Situation, plan: GamePlan): boolean {
   return (s.distance <= 3 && s.yardLine >= 45) || (s.distance <= 1 && s.yardLine >= 30);
 }
 
+/** True when the offense should rush to the line: behind or level late in the game, or driving as the half runs out. */
+export function wantsHurry(s: Situation): boolean {
+  if (!s.clockRunning || s.phase !== 'scrimmage') return false;
+  if (s.quarter === 4 && s.scoreDiff < 0 && s.clock < 240) return true;
+  if (s.quarter === 4 && s.scoreDiff === 0 && s.clock < 90) return true;
+  return s.quarter === 2 && s.clock < 75 && s.yardLine > 40;
+}
+
 export function aiOffense(s: Situation, book: readonly OffPlay[], rng: Rng, plan: GamePlan = DEFAULT_PLAN): OffDecision {
+  const d = offenseCall(s, book, rng, plan);
+  // Out of timeouts, or saving them: hurry instead of letting the clock run.
+  return d.kind === 'play' && !d.timeout && wantsHurry(s) ? { ...d, hurry: true } : d;
+}
+
+function offenseCall(s: Situation, book: readonly OffPlay[], rng: Rng, plan: GamePlan): OffDecision {
   const play = choosePlay(s, book, rng, plan);
 
   if (s.phase === 'conversion') {
@@ -132,7 +146,7 @@ export const AUDIBLE_RATE = 0.18;
  * The check at the line. A run called into a loaded box becomes a quick or short pass; a pass called against
  * a light box on a makeable down becomes a run. Only plays from the formation already lined up. Null: run the call.
  */
-export function aiAudible(s: Situation, called: OffPlay, frontId: string, book: readonly OffPlay[], rng: Rng): string | null {
+export function aiAudible(s: Situation, called: OffPlay, frontId: string, book: readonly OffPlay[], rng: Rng, rate = AUDIBLE_RATE): string | null {
   const same = book.filter((p) => p.formation === called.formation && p.id !== called.id);
   let pool: OffPlay[] = [];
   if (called.kind === 'run' && HEAVY_FRONTS.includes(frontId) && s.distance >= 5 && s.yardLine < 95) {
@@ -140,7 +154,7 @@ export function aiAudible(s: Situation, called: OffPlay, frontId: string, book: 
   } else if (called.kind === 'pass' && LIGHT_FRONTS.includes(frontId) && s.distance <= 6 && !(s.quarter === 4 && s.clock < 300 && s.scoreDiff < 0)) {
     pool = same.filter((p) => p.kind === 'run');
   }
-  if (!pool.length || !rng.chance(AUDIBLE_RATE)) return null;
+  if (!pool.length || !rng.chance(rate)) return null;
   return pool[rng.int(0, pool.length - 1)].id;
 }
 
@@ -151,10 +165,14 @@ export function aiKickoff(quarter: number, clock: number, lead: number): KickSty
   return 'deep';
 }
 
-export function aiDefense(s: Situation, fronts: readonly DefFront[], schemes: readonly DefScheme[], rng: Rng): DefDecision {
+/**
+ * `lean` is what a sharp defensive coach has learned from this offense's calls so far in the game: how often it
+ * has thrown in spots like this one. Given, it counts for more than what any offense would do here.
+ */
+export function aiDefense(s: Situation, fronts: readonly DefFront[], schemes: readonly DefScheme[], rng: Rng, lean?: number, trust = 0.7): DefDecision {
   // The defense sees the same situation from the other sideline: scoreDiff is its own.
   const offenseView: Situation = { ...s, scoreDiff: -s.scoreDiff };
-  const p = passChance(offenseView);
+  const p = lean === undefined ? passChance(offenseView) : passChance(offenseView) * (1 - trust) + lean * trust;
   const short = s.distance <= 2 && s.down >= 3;
   const goalLine = s.yardLine >= 96;
   const prevent = s.quarter === 4 && s.scoreDiff > 0 && s.clock < 120 && s.distance >= 8;

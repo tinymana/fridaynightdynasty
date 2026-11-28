@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.37.0 — 2026-11-28
+
+Scouting, coach levels, two-minute drill, rematch, offline, share, vibration. Simulation and online change: redeploy the `fnd` function with the merge.
+
+### Added
+- core `scout.ts`: `starters`, `unitRatings`, `teamPlan`, `scoutTeam`, `UNITS`. League simulations pass `teamPlan` for both teams.
+- `OffDecision` `hurry` on a play and `{ kind: 'spike' }`; `PlayFlags.spike`; `RULES.hurrySeconds`, `spikeSeconds`, `hurryFalseStart`. `wantsHurry` (AI).
+- `CoachSkill`, `COACH_SKILLS`, `EASY_READ`, `passTendency`; `AutoCoach(seed, plans, skill)`; `simulateGame` takes `skill`. Normal is unchanged.
+  `aiDefense(…, lean, trust)`, `aiAudible(…, rate)`.
+- Online: `rematch` action, `rematchRoom`, `Room.again`, `RoomView.again`; `cleanOffense` accepts `hurry` and `spike`.
+- Client: `scouting.ts`, `#dyLevel`, `#levelPick` (`fnd.level.v1`), sideline Scouting tab, `#rematch`, `#shareBtn`, `buzz`, grade chips carry `data-n`.
+- `site/sw.js` (network first, cache fallback, same-origin GET only); the game page links the manifest and registers it on github.io.
+- `tests/drill.test.ts` (7 tests). `tools/skill.ts`, `tools/v37-shot.mjs`.
+
+### Fixed
+- `manifest.webmanifest` used absolute paths that do not exist under the project path; now relative, with `scope` and `orientation: any`.
+
 ## 0.36.0 — 2026-11-28
 
 News tab, quarter length change. Client and league only; friends' leagues are untouched, no function redeploy.

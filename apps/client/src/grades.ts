@@ -6,9 +6,10 @@ export function gradeColor(rating: number): string {
   return `hsl(${hue} 78% 48%)`;
 }
 
-/** A coloured letter grade. */
+/** A coloured letter grade. The number behind it shows on hover, or on a tap. */
 export function gradeChip(rating: number, title = ''): string {
-  return `<b class="gr" style="background:${gradeColor(rating)}"${title ? ` title="${title}"` : ''}>${gradeOf(rating)}</b>`;
+  const n = Math.round(rating);
+  return `<b class="gr" style="background:${gradeColor(rating)}" data-n="${n}" title="${title || `Rated ${n} of 99`}">${gradeOf(rating)}</b>`;
 }
 
 /** The line of ability grades under a player's name: "Arm power B+  Accuracy A  Speed D+". */

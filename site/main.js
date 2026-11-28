@@ -86,3 +86,6 @@ function setupGame() {
 
 setupGame();
 loadNotes();
+
+// Keep the site and the game on the device so they open without a connection.
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

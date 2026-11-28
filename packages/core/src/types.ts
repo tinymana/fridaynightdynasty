@@ -132,10 +132,12 @@ export interface DefScheme {
 
 export type OffDecision =
   /** `audible`: the play changed to at the line, after seeing the defensive front. Same formation as the play called. */
-  | { kind: 'play'; playId: string; timeout?: boolean; audible?: string }
+  | { kind: 'play'; playId: string; timeout?: boolean; audible?: string; /** Hurry to the line: far less time runs off before the snap, and a false start is likelier. */ hurry?: boolean }
   | { kind: 'punt'; timeout?: boolean }
   | { kind: 'fieldGoal'; timeout?: boolean }
   | { kind: 'kneel' }
+  /** Throw the ball into the ground to stop the clock. Costs the down. */
+  | { kind: 'spike' }
   | { kind: 'patKick' }
   | { kind: 'kickoff'; style: KickStyle };
 
@@ -183,6 +185,8 @@ export interface PlayFlags {
   touchback?: boolean;
   good?: boolean;
   turnoverOnDowns?: boolean;
+  /** The quarterback threw it into the ground to stop the clock. */
+  spike?: boolean;
   /** Special teams. */
   onside?: boolean;
   recovered?: boolean;

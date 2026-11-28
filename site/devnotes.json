@@ -2,6 +2,53 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.37.0",
+      "date": "2026-11-28",
+      "title": "Scouting reports, coach levels, the two-minute drill, play again, and a game that works offline",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Scouting report. Before every dynasty game, and on a new Scouting tab on the sideline in any game, you see what the other team leans on, a grade for its passing game, running game, run defense and pass defense, where to attack, and its three best players."
+        },
+        {
+          "tag": "new",
+          "text": "AI coaches now play to their team. A school that throws better than it runs throws more, and the other way round, in the games you coach and in every simulated game."
+        },
+        {
+          "tag": "new",
+          "text": "Coach levels: Easy, Normal and Hard, on the exhibition page and on the dynasty game card. The level changes the other coach's calls and never what his players can do. An Easy coach does not read the down on defense, calls plays without much thought and never changes a play at the line. A Hard coach keeps a tally of what you call in each kind of spot and leans on it, and gets out of bad plays at the line far more often."
+        },
+        {
+          "tag": "new",
+          "text": "The two-minute drill. In the last three minutes of a half with the clock running, you can Hurry up (10 seconds run off before the snap, not 29, with more risk of a false start) or Spike it (stops the clock, costs the down). AI coaches hurry too when they are behind late."
+        },
+        {
+          "tag": "new",
+          "text": "Play again. After a game against a friend, each coach can tap Play again; when both have, a new game starts in the same room with the same schools and playbooks."
+        },
+        {
+          "tag": "new",
+          "text": "Works without a connection. After one visit the game is kept on your phone or computer and opens offline, and it can be added to the home screen as an app. Playing a friend, saves and leagues still need a connection."
+        },
+        {
+          "tag": "fixed",
+          "text": "Adding the game to a home screen pointed at the wrong address and would not open. It also forced the phone sideways; it now opens either way up."
+        },
+        {
+          "tag": "new",
+          "text": "Share the result. The final screen has a button that opens your phone's share sheet with the score, or copies it where there is no share sheet."
+        },
+        {
+          "tag": "new",
+          "text": "Tap any letter grade to see the number behind it; tap again for the letter. With a mouse, hover."
+        },
+        {
+          "tag": "new",
+          "text": "Phones that can vibrate buzz on a touchdown, a turnover and a sack. That is Android phones; iPhones do not let a web page vibrate."
+        }
+      ]
+    },
+    {
       "version": "0.36.0",
       "date": "2026-11-28",
       "title": "A News tab, a shorter season page, and quarter length you can change",
