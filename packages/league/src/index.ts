@@ -2,6 +2,7 @@ import { DEFAULT_SETUP, EXHIBITION_TEAMS, Rng, clamp, cleanSetup, generateTeam, 
 import { simulateGame } from '@fnd/match-sim';
 import { STARTERS, overall, teamPlan, type Group } from '@fnd/core';
 import { RECRUIT_GROUPS, cleanRecruitPicks, seededRecruits, type RecruitId, LEAGUE_TUNING, MAX_CALL_UPS, incidentsOf, isFocus, seededFocus, cleanCallUps, enrolledIn, incomingClass, jvTeam, programFor, programNames, programNews, varsityTeam, type FocusId, type ProgramNews, type ProgramPlayer, type ProgramTune } from './program';
+import { goalsMet } from './goals';
 import { cleanStatBook, closeSeason, historicBook, recordGame, type RecordNews, type StatBook } from './records';
 import { boxScore, type BoxScore } from './stats';
 import { cleanAwards, voteAwards, type Candidate, type SeasonAwards } from './awards';
@@ -377,6 +378,9 @@ export interface SeasonRecord {
   place: number;
   /** The school he was coaching that year. Absent in seasons saved before a coach could change schools. */
   school?: number;
+  /** How the rivalry game went, and how many of the season's goals were met of how many set. Absent in seasons saved before they were kept. */
+  rival?: 'w' | 'l' | 't';
+  goals?: [number, number];
 }
 
 export function createDynasty(stateCode: string, seed: number, user: number, setup: Partial<GameSetup> = {}): Dynasty {
@@ -731,7 +735,11 @@ export function closeWeek(d: Dynasty): Dynasty {
     const final = d.results[d.results.length - 1];
     const champion = winnerOf(final);
     const table = standings(d.results);
-    next.history.push({ year: d.year, champion, runnerUp: champion === final.home ? final.away : final.home, record: recordOf(d.results, d.user), place: table.findIndex((r) => r.school === d.user) + 1, school: d.user });
+    const rg = d.results.find((g) => isRivalryGame(g.week, g.home, g.away) && (g.home === d.user || g.away === d.user));
+    const rival = !rg ? undefined : rg.score[0] === rg.score[1] ? 't' as const : (rg.home === d.user) === (rg.score[0] > rg.score[1]) ? 'w' as const : 'l' as const;
+    next.history.push({ year: d.year, champion, runnerUp: champion === final.home ? final.away : final.home, record: recordOf(d.results, d.user), place: table.findIndex((r) => r.school === d.user) + 1, school: d.user, ...(rival ? { rival } : {}) });
+    // The goals are judged on the finished season, with the champion known.
+    if (!d.shared) next.history[next.history.length - 1].goals = goalsMet(next);
   }
   return next;
 }
@@ -968,3 +976,5 @@ export * from './awards';
 export * from './gamebook';
 export * from './paper';
 export * from './offseason';
+
+export { seasonGoals, goalsMet, milestones, newMilestones, careerGoals, preseasonRank, type Goal, type Milestone } from './goals';

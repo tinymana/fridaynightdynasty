@@ -2,6 +2,37 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.39.0",
+      "date": "2026-11-28",
+      "title": "Season goals, career milestones, one settings page, how to play, and weather that changes the game",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Season goals. Before the first game the boosters set four goals, sized to your program: a powerhouse is asked to win six and take the title, a rebuilding job to win three and stay out of the cellar. One is always to beat your rival. They sit on the season page with a tick, a cross or a dot, and the banquet tells you how many you met."
+        },
+        {
+          "tag": "new",
+          "text": "Career milestones. Sixteen marks to pass once, on the Awards tab: first win, 10, 25, 50 and 100 wins, a winning season, the playoffs, a title, back-to-back titles, three titles, a perfect season, beating your rival three years running, meeting every goal in a season, winning at two schools, and ten and twenty-five years in the job. New ones are read out at the banquet."
+        },
+        {
+          "tag": "new",
+          "text": "One settings page, from the main menu: sound, announcer, vibration, cut-in scenes, close view, play clock, coaching tips and the other coach's level. Each is the same switch that lives elsewhere in the game, and sound and cut-in scenes are now remembered between visits."
+        },
+        {
+          "tag": "new",
+          "text": "How to play, from the main menu: ten short sections on the basics, calling offense and defense, the line, the clock, the sideline, grades, weather, dynasty and playing a friend."
+        },
+        {
+          "tag": "tune",
+          "text": "Weather changes the game. Over 120 games each: a clear night averages 44 points and 53% of passes caught; rain 36 points, 42% caught and two more turnovers; snow 34 points and 42%; wind takes field goals from 59% to 46%. Heat tires players faster than before. AI coaches run more in rain, wind and snow, and the game card tells you what to do about the forecast."
+        },
+        {
+          "tag": "new",
+          "text": "Invite links. The game room has Share an invite link and a league has Invite link. A friend who opens one lands on the online page with the game PIN or league code already filled in."
+        }
+      ]
+    },
+    {
       "version": "0.38.0",
       "date": "2026-11-28",
       "title": "Recruiting, team needs, and a play designer that works by touch",

@@ -34,6 +34,8 @@ export interface SharedHost {
   openRoom(room: RoomView): void;
   back(): void;
   errorText(e: unknown): string;
+  /** Shares a link that opens this league, and says what happened (copied, or nothing when a share sheet took it). */
+  invite?(code: string): Promise<string>;
   /** How often to ask the server for news, in milliseconds. */
   pollMs(): number;
   remember(code: string | null): void;
@@ -60,6 +62,8 @@ export class SharedLeagueScreen {
   private message = '';
   /** The school the commissioner is renaming, or -1. The screen is not redrawn while the form is open. */
   private editing = -1;
+  /** What happened the last time the invite link was shared. */
+  private inviteMsg = '';
   /** The commissioner has pressed the force button once and is being asked to confirm. Kept here so a redraw does not lose it. */
   private forceArmed = false;
   private lastWeek = -1;
@@ -157,7 +161,7 @@ export class SharedLeagueScreen {
     this.title.textContent = v.state === 'lobby' ? `${state.name} league` : `${state.name} · Year ${v.year}`;
     const dot = (i: number): string => `<span class="chip-sq" style="background:${css(v.schools[i].colors.jersey)}"></span>`;
     const who = (i: number): string => (v.schools[i].coach ? ` <small>(${esc(v.schools[i].coach!)})</small>` : '');
-    const head = `<p>League code <b class="sh-code">${v.code}</b> · commissioner ${esc(v.commissioner)} · ${v.quarterMinutes}-minute quarters</p>`;
+    const head = `<p>League code <b class="sh-code">${v.code}</b> · commissioner ${esc(v.commissioner)} · ${v.quarterMinutes}-minute quarters ${this.host.invite ? `<button class="seg mini" id="shInvite">Invite link</button>` : ''}${this.inviteMsg ? ` <small role="status">${esc(this.inviteMsg)}</small>` : ''}</p>`;
     const editor = v.isCommissioner
       ? (this.editing >= 0 ? schoolFormHtml(v.schools[this.editing]) : `<div class="orow center" style="margin-top:12px"><label class="pick">Commissioner: rename a school <select id="shEdit"><option value="">Choose\u2026</option>${v.schools.map((s, i) => `<option value="${i}">${esc(s.name)} ${esc(s.mascot)}</option>`).join('')}</select></label></div>`)
       : '';
@@ -235,6 +239,7 @@ export class SharedLeagueScreen {
       });
     }
     this.root.querySelector('#shBack')!.addEventListener('click', () => { this.close(); this.host.back(); });
+    this.root.querySelector('#shInvite')?.addEventListener('click', () => { void this.host.invite?.(v.code).then((msg) => { this.inviteMsg = msg; this.render(); }); });
     this.root.querySelector('#shBook')?.addEventListener('click', () => { this.close(); this.host.openBook(v.code); });
     this.root.querySelector('#shEdit')?.addEventListener('change', (e) => {
       const i = (e.target as HTMLSelectElement).value;

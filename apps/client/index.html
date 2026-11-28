@@ -42,7 +42,7 @@
   .note { color: var(--dim); font-size: 11px; text-align: center; margin-top: 14px; }
   /* main menu: one row per place to go, numbered like the yard lines (the numbers are the keys) */
   #setup .page, #setup > #gameOpts { display: none; }
-  #setup[data-page="menu"] .page[data-page="menu"], #setup[data-page="exhibition"] .page[data-page="exhibition"], #setup[data-page="online"] .page[data-page="online"], #setup[data-page="saves"] .page[data-page="saves"] { display: block; }
+  #setup[data-page="menu"] .page[data-page="menu"], #setup[data-page="exhibition"] .page[data-page="exhibition"], #setup[data-page="online"] .page[data-page="online"], #setup[data-page="saves"] .page[data-page="saves"], #setup[data-page="settings"] .page[data-page="settings"], #setup[data-page="help"] .page[data-page="help"] { display: block; }
   #setup .opts-slot #gameOpts { display: flex; }
   /* The menu follows the creative director's start-screen art: stadium up top, gold-framed rows on a yard-ruler board. */
   #setup[data-page="menu"] #setupLogo { display: none; }
@@ -656,6 +656,37 @@
     .ds-practice select { flex: 1 1 100%; }
     .ds-problems { font-size: 14px; }
   }
+
+  /* Menu footer, settings and help */
+  .menu-foot { text-align: center; margin: 10px 0; }
+  #setup[data-page="menu"] .page.menu-foot { display: flex; gap: 8px; justify-content: center; }
+  .menu-foot .seg { min-height: 44px; min-width: 130px; }
+  .settings { display: grid; gap: 8px; text-align: left; max-width: 640px; margin: 0 auto; }
+  .set-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; border: 2px solid var(--line); border-radius: 4px; padding: 8px 10px; background: rgba(0,0,0,.25); }
+  .set-row b { font-size: 17px; font-weight: 400; color: var(--ink); }
+  .set-row small { grid-column: 1 / -1; color: var(--dim); font-size: 14px; }
+  .set-row .opts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .set-row .seg { min-height: 44px; min-width: 56px; }
+  .set-row select { font-family: inherit; font-size: 16px; background: #000; color: var(--ink); border: 2px solid var(--line); border-radius: 4px; padding: 8px; min-height: 44px; max-width: 100%; }
+  .help { text-align: left; max-width: 680px; margin: 0 auto; }
+  .help details { border: 2px solid var(--line); border-radius: 4px; margin: 6px 0; background: rgba(0,0,0,.25); }
+  .help summary { cursor: pointer; padding: 10px 12px; font-size: 17px; color: var(--accent); min-height: 24px; }
+  .help p { margin: 0; padding: 0 12px 12px; font-size: 16px; line-height: 1.45; color: var(--ink); }
+  .dy-goals { text-align: left; border: 2px solid var(--line); border-radius: 4px; padding: 8px 10px; margin: 8px 0; background: rgba(0,0,0,.25); }
+  .dy-goals h3 { margin: 0 0 4px; }
+  .goal { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: baseline; padding: 3px 0; }
+  .goal .mk { font-weight: 700; text-align: center; }
+  .goal.done .mk { color: var(--good); }
+  .goal.failed { color: var(--dim); }
+  .goal.failed .mk { color: #ff8d85; }
+  .goal .pr { color: var(--dim); font-size: 14px; white-space: nowrap; }
+  .miles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; text-align: left; }
+  .mile { border: 2px solid var(--line); border-radius: 4px; padding: 6px 8px; color: var(--dim); }
+  .mile.got { border-color: var(--accent); color: var(--ink); }
+  .mile b { display: block; font-weight: 400; font-size: 16px; }
+  .mile small { font-size: 13px; }
+  .mile .yr { color: var(--accent); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -679,6 +710,26 @@
       <button class="mi" id="goSaves"><span class="in"><span class="yd" aria-hidden="true">6</span><span class="mt"><b>Saves</b><small id="savesLine">Keep your dynasty and playbook safe, and take them to another device.</small></span></span></button>
       </div>
     </nav>
+    <div class="page menu-foot" data-page="menu"><button class="seg" id="goSettings">Settings</button><button class="seg" id="goHelp">How to play</button></div>
+    <div class="page" data-page="settings">
+      <div class="crumb"><button class="seg" data-menu>Main menu <kbd>[Esc]</kbd></button><h2>Settings</h2></div>
+      <div id="settingsBody" class="settings"></div>
+    </div>
+    <div class="page" data-page="help">
+      <div class="crumb"><button class="seg" data-menu>Main menu <kbd>[Esc]</kbd></button><h2>How to play</h2></div>
+      <div class="help">
+      <details open><summary>The basics</summary><p>You are the head coach. You never move a player yourself: you call the play and your team runs it. On offense you have four downs to gain ten yards. Gain them and you get four more; fail and the other team takes the ball. A touchdown is six points, the kick after it one, a field goal three.</p></details>
+      <details><summary>Calling a play on offense</summary><p>Pick a formation along the top, then tap a play. Cards marked RUN hand the ball off; cards marked PASS throw it. On a phone, press and hold a card to read what the play does. Under the plays are the kicking calls: punt, field goal, and kneel when you are ahead late.</p></details>
+      <details><summary>At the line</summary><p>After you call a play your team lines up and you see the defensive front. Tap Snap it to run the play. If you do not like the look, tap Change the play and pick another from the same formation. An audible is noisy and makes a false start a little likelier.</p></details>
+      <details><summary>Calling a defense</summary><p>Pick a front, then a call. More linemen and linebackers stop the run; more defensive backs stop the pass. Calls marked vs run, vs pass, pressure and balanced say what they are for. Guess right and the play goes nowhere; guess wrong and it can go a long way. On fourth down you can go for the block.</p></details>
+      <details><summary>The clock</summary><p>Between plays the clock runs unless the last play stopped it. Timeout stops it; you get three a half. In the last three minutes of a half you can Hurry up (ten seconds run off instead of twenty-nine) or Spike it to stop the clock at the cost of a down.</p></details>
+      <details><summary>The sideline</summary><p>The Sideline button opens three pages. Depth chart: who starts, how tired each player is, and his grades. Game plan: what your assistant calls if the play clock beats you, and when tired starters rest. Scouting: what the other team is good at and where to attack.</p></details>
+      <details><summary>Grades</summary><p>Every player has an overall grade and a grade for each ability that matters at his position, from A+ (green) down to F- (red). An average high school player is about a C+; an A is a star. Tap a grade to see the number behind it.</p></details>
+      <details><summary>Weather</summary><p>Rain makes the ball slippery: more drops and fumbles. Wind ruins deep throws and long kicks. Snow does a little of everything. Heat tires players half again as fast. The game card tells you what to do about it.</p></details>
+      <details><summary>Dynasty</summary><p>You run one school season after season. Each week you can coach the game or let your assistant. Seniors graduate and freshmen arrive every year. On the Team tab you can call a young player up to the varsity. The boosters set four goals a season. After the season come the banquet, signing day, job offers, recruiting, spring practice and fall camp.</p></details>
+      <details><summary>Playing a friend</summary><p>Both coaches sign in with a coach name and a PIN. One hosts a game and shares the game PIN or an invite link; the other joins. Neither coach sees the other's call until the snap. A league with friends runs a whole dynasty together, one school each.</p></details>
+      </div>
+    </div>
     <div class="page" data-page="exhibition">
       <div class="crumb"><button class="seg" data-menu>Main menu <kbd>[Esc]</kbd></button><h2>Exhibition</h2></div>
       <p>Tap the team you will coach to kick off. Change either school below first if you like.</p>
@@ -787,6 +838,7 @@
     <p id="lobbySetup" style="color:var(--accent);margin:0 0 6px"></p>
     <p id="lobbyHelp">Tell the other coach to sign in, type this PIN and press Join.</p>
     <div class="teams" id="lobbySeats"></div>
+    <div class="orow center"><button class="seg" id="lobbyInvite">Share an invite link</button></div>
     <div class="orow center"><button class="seg on" id="lobbyStart">Start the game</button><button class="seg" id="lobbyLeave">Leave</button></div>
     <div class="orow center"><button class="seg" id="lobbyVoice">Voice chat</button><button class="seg hidden" id="lobbyMic">Mute mic</button></div>
     <div id="lobbyVoiceState" class="voice-state" role="status" aria-live="polite"></div>
