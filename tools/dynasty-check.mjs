@@ -22,7 +22,7 @@ try {
   await sleep(150);
   await page.select('#quarterPick', '4');
   await page.click('#dynastyBtn');
-  await page.select('#dyState', 'OH');
+  await page.select('#dyState', 'OH'); await sleep(80); await page.select('#dyQuarter', '4');
   await sleep(100);
   check('five schools in the state are hiring a head coach', (await page.$$('#dyBody .job [data-school]')).length === 5 && (await text('#dyBody')).includes('Head coach wanted: 5 schools in Ohio') && (await text('#dyBody')).includes('Last season'));
   const before = await text('#dyBody .dy-pick');
@@ -156,7 +156,9 @@ try {
   await page.click('#dyNext');
   await sleep(150);
   s = await st();
+  await page.click('#dyNews'); await sleep(100);
   check('year 2 starts fresh with the trophy case kept', s.dynasty.year === 2 && s.dynasty.week === 0 && s.dynasty.results === 0 && (await text('#dyBody')).includes('Trophy case'));
+  await page.click('#dyHome'); await sleep(100);
   await page.reload();
   await sleep(400);
   await page.click('#title');

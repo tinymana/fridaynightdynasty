@@ -2,6 +2,25 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.36.0",
+      "date": "2026-11-28",
+      "title": "A News tab, a shorter season page, and quarter length you can change",
+      "items": [
+        {
+          "tag": "improved",
+          "text": "The season page is shorter. Team news, league news, fallen records and the trophy case moved to a new News tab. The season page keeps one line with your team's latest news and a button to read the rest."
+        },
+        {
+          "tag": "new",
+          "text": "Quarter length can be changed in a dynasty you have already started: open Manage this dynasty at the foot of the season page before the first game of a year. It stays fixed during a season so every game of that season is the same length."
+        },
+        {
+          "tag": "tune",
+          "text": "A new dynasty now suggests 8-minute quarters: about 16 minutes a game and about 28 points between the two teams. The choice is still yours on the job page, and exhibitions are unchanged."
+        }
+      ]
+    },
+    {
       "version": "0.35.0",
       "date": "2026-11-28",
       "title": "Dynasty tabs, quarter length explained, and game books that follow you",

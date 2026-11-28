@@ -1,7 +1,7 @@
 import { gradeChip, gradeKey, gradeLine } from './grades';
 import { GROUPS, WEATHER, overall, type GameSetup, type PlayEvent, type Team } from '@fnd/core';
 import {
-  CLASS_NAMES, CLASS_SHORT, MAX_CALL_UPS, RECORD_DEFS, FINAL_WEEK, FOCUSES, OUT_FOR_SEASON, seasonOver, lastWeek as finalWeekOf, REGULAR_WEEKS, RIVALRY_WEEK, STATES, campNews, jobOffers, signings, takeJob, teamHonors, isRivalryGame, rivalries, weeklyPaper, replayResult, leagueNews, career, emptyLine, incomingOf, newsText, occasionFor, openings, programOf, schoolOfPlayer, seasonYear, statsOf, recordOf, setCallUp, createDynasty, createLeague, editSchool, gameSeed, gameSetup, loadDynasty, nextSeason, playWeek, standings, stateByCode, matchTeams, userGame, weekGames, winnerOf,
+  CLASS_NAMES, CLASS_SHORT, MAX_CALL_UPS, RECORD_DEFS, FINAL_WEEK, FOCUSES, OUT_FOR_SEASON, seasonOver, lastWeek as finalWeekOf, REGULAR_WEEKS, RIVALRY_WEEK, STATES, campNews, jobOffers, signings, takeJob, teamHonors, isRivalryGame, rivalries, weeklyPaper, replayResult, setQuarterMinutes, leagueNews, career, emptyLine, incomingOf, newsText, occasionFor, openings, programOf, schoolOfPlayer, seasonYear, statsOf, recordOf, setCallUp, createDynasty, createLeague, editSchool, gameSeed, gameSetup, loadDynasty, nextSeason, playWeek, standings, stateByCode, matchTeams, userGame, weekGames, winnerOf,
   type BoxScore, type FocusId, type Paper, type Incident, type LeagueNews, type Dynasty, type GameResult, type Honoree, type ProgramPlayer, type RecordNews, type SeasonAwards, type StatLine,
 } from '@fnd/league';
 import { bindSchoolForm, schoolFormHtml } from './school-form';
@@ -73,7 +73,7 @@ export class DynastyScreen {
   private busy = false;
   private editing = -1;
   /** Which page of the dynasty is showing: the season, or the program (varsity, junior varsity, classes). */
-  private view: 'season' | 'program' | 'stats' | 'records' | 'awards' | 'book' | 'paper' | 'off' = 'season';
+  private view: 'season' | 'program' | 'stats' | 'records' | 'awards' | 'book' | 'paper' | 'news' | 'off' = 'season';
   /** Where the coach is in the off-season, and what he has picked for spring practice. Not saved: reopening starts at the banquet. */
   private offStep = 0;
   private offFocus: FocusId = FOCUSES[0].id;
@@ -123,6 +123,7 @@ export class DynastyScreen {
     else if (this.d && this.view === 'awards') this.renderAwards(this.d);
     else if (this.d && this.view === 'book' && this.bookGame) this.renderBook(this.d, this.bookGame);
     else if (this.d && this.view === 'paper' && this.d.week > 0) this.renderPaper(this.d);
+    else if (this.d && this.view === 'news') this.renderNews(this.d);
     else if (this.d && this.view === 'off' && seasonOver(this.d)) this.renderOff(this.d);
     else if (this.d) this.renderSeason(this.d);
     else this.renderNew();
@@ -137,7 +138,7 @@ export class DynastyScreen {
     const d = this.d;
     const shown = this.view === 'off' && d && seasonOver(d) ? 'off' : this.view === 'paper' && d && d.week === 0 ? 'season' : this.view;
     if (!d || shown === 'off') return;
-    const tabs: [id: string, view: string, label: string][] = [['dyHome', 'season', 'Season'], ['dyProgram', 'program', 'Team']];
+    const tabs: [id: string, view: string, label: string][] = [['dyHome', 'season', 'Season'], ['dyProgram', 'program', 'Team'], ['dyNews', 'news', 'News']];
     if (d.week > 0) tabs.push(['dyPaper', 'paper', 'Paper']);
     tabs.push(['dyStats', 'stats', 'Stats'], ['dyRecords', 'records', 'Records'], ['dyAwards', 'awards', 'Awards']);
     const at = shown === 'book' ? 'season' : shown;
@@ -243,12 +244,13 @@ export class DynastyScreen {
     q('dyShuffle').addEventListener('click', () => { this.pickSeed = this.newSeed(); this.render(); });
     const quarter = this.root.querySelector<HTMLSelectElement>('#dyQuarter');
     if (quarter) {
-      quarter.value = String(this.pickQuarter ?? this.host.quarterMinutes());
+      // Eight-minute quarters are the suggestion for a dynasty: realistic enough scores in about a quarter of an hour.
+      quarter.value = String(this.pickQuarter ?? 8);
       quarter.addEventListener('change', () => { this.pickQuarter = Number(quarter.value) as GameSetup['quarterMinutes']; });
     }
     q('dyBack').addEventListener('click', () => this.host.back());
     this.root.querySelectorAll<HTMLElement>('[data-school]').forEach((el) => el.addEventListener('click', () => {
-      this.d = createDynasty(this.pickState, this.pickSeed, Number(el.dataset.school), { quarterMinutes: this.pickQuarter ?? this.host.quarterMinutes() });
+      this.d = createDynasty(this.pickState, this.pickSeed, Number(el.dataset.school), { quarterMinutes: this.pickQuarter ?? (this.host.quarterOptions ? 8 : this.host.quarterMinutes()) });
       this.host.save(this.d);
       this.render();
     }));
@@ -402,6 +404,15 @@ export class DynastyScreen {
     const when = (w: number): string => (w < 0 ? 'Fall camp' : `After ${weekName(w).toLowerCase()}`);
     const line = (n: LeagueNews, withSchool: boolean): string => `<div class="dy-game${n.school === d.user ? ' me' : ''}"><span>${withSchool ? `${esc(d.league.schools[n.school].name)}: ` : ''}${esc(n.text)}</span><span>${when(n.week)}</span></div>`;
     return `${mine.length ? `<h3>Team news</h3>${mine.map((n) => line(n, false)).join('')}` : ''}${around.length ? `<h3>Around the league</h3>${around.map((n) => line(n, true)).join('')}` : ''}`;
+  }
+
+  /** The news page: my team's news, the league's, records that have fallen, and the trophy case. */
+  private renderNews(d: Dynasty): void {
+    const schools = d.league.schools;
+    this.title.textContent = `${stateByCode(d.league.state).name} · Year ${d.year}`;
+    const past = d.history.length ? `<h3>Trophy case</h3>${[...d.history].reverse().slice(0, 12).map((h) => `<div class="dy-game${h.champion === d.user ? ' me' : ''}"><span>Year ${h.year}: ${esc(schools[h.champion].name)} beat ${esc(schools[h.runnerUp].name)}</span><span>${d.shared ? '' : `you ${h.record[0]}-${h.record[1]}${h.record[2] ? `-${h.record[2]}` : ''}`}</span></div>`).join('')}` : '';
+    const body = `${this.programNewsHtml(d)}${this.newsHtml(d)}${past}`;
+    this.root.innerHTML = body || '<p style="text-align:center">Nothing to report yet. Injuries, comings and goings, fallen records and past champions will show here.</p>';
   }
 
   private newsHtml(d: Dynasty): string {
@@ -607,20 +618,23 @@ export class DynastyScreen {
     }
 
     const upcoming = over ? '' : `<h3>${weekName(d.week)}</h3>${weekGames(d).map(([hm, aw]) => `<div class="dy-game${hm === d.user || aw === d.user ? ' me' : ''}"><span>${esc(schools[aw].name)} at ${esc(schools[hm].name)}</span><span>${WEATHER[gameSetup(d, d.week, hm, aw).weather].name}</span></div>`).join('')}`;
-    const past = d.history.length ? `<h3>Trophy case</h3>${[...d.history].reverse().slice(0, 8).map((h) => `<div class="dy-game${h.champion === d.user ? ' me' : ''}"><span>Year ${h.year}: ${esc(schools[h.champion].name)} beat ${esc(schools[h.runnerUp].name)}</span><span>${d.shared ? '' : `you ${h.record[0]}-${h.record[1]}${h.record[2] ? `-${h.record[2]}` : ''}`}</span></div>`).join('')}` : '';
+    // The latest thing worth knowing from my own team, with the rest on the News tab.
+    const top = leagueNews(d).filter((n) => n.school === d.user)[0];
+    const headline = top ? `<p class="dy-headline"><b>Team news:</b> ${esc(top.text)} <button class="seg mini" id="dyMore">All news</button></p>` : '';
 
     this.root.innerHTML = `<p>${dot(d.user)}Coach of the ${esc(me.name)} ${esc(me.mascot)}${c.seasons && !d.shared ? ` · career ${c.wins}-${c.losses}${c.ties ? `-${c.ties}` : ''} · ${c.championships} ${c.championships === 1 ? 'championship' : 'championships'}` : ''}</p>
       ${next}
+      ${headline}
       ${over && d.awards?.length && d.awards[d.awards.length - 1].year === d.year ? `<h3>${seasonYear(d.year)} awards</h3>${this.awardsHtml(d, d.awards[d.awards.length - 1], false)}` : ''}
       <div class="dy-cols"><div><h3>Standings</h3><table><tr><th>#</th><th>School</th><th>Record</th><th>PF</th><th>PA</th></tr>${rows}</table></div>
-      <div>${upcoming}${last.length ? `<h3>${weekName(lastWeek)} results</h3>${last.map(line).join('')}` : ''}${past}</div></div>
+      <div>${upcoming}${last.length ? `<h3>${weekName(lastWeek)} results</h3>${last.map(line).join('')}` : ''}</div></div>
       ${this.editing >= 0 ? schoolFormHtml(schools[this.editing]) : ''}
       <p class="dy-rivalline">Your rival: ${dot(rival)}${esc(schools[rival].name)} ${esc(schools[rival].mascot)}. You play for ${esc(myRivalry.trophy)} in week ${RIVALRY_WEEK + 1}; ${myRivalry.holder === d.user ? 'you hold it' : 'they hold it'} and ${seriesText}.</p>
       ${bracketHtml}
-      ${this.programNewsHtml(d)}
-      ${this.newsHtml(d)}
       <details class="dy-manage"><summary>Manage this dynasty</summary>
         ${this.editing >= 0 ? '' : `<div class="orow center dy-rename"><label class="pick">Rename a school <select id="dyEdit"><option value="">Choose\u2026</option>${schools.map((s, i) => `<option value="${i}">${esc(s.name)} ${esc(s.mascot)}</option>`).join('')}</select></label></div>`}
+        ${d.shared ? '' : `<div class="orow center"><label class="pick">Games <select id="dyLength"${d.week === 0 ? '' : ' disabled'}>${this.host.quarterOptions?.() ?? ''}</select></label></div>
+        <p class="sl-note" style="text-align:center">${d.week === 0 ? 'Quarter length can be changed now, before the first game. School records set in longer games stay in the book.' : 'Quarter length can be changed before the first game of next season.'}</p>`}
         <div class="orow center"><button class="seg" id="dyQuit">Abandon this dynasty</button></div></details>
       <div id="dyMsg" class="sl-note" role="status" aria-live="polite" style="text-align:center"></div>`;
     const q = (id: string): HTMLElement | null => this.root.querySelector(`#${id}`);
@@ -629,6 +643,16 @@ export class DynastyScreen {
       this.bookGame = last.find((g) => g.home === h && g.away === a) ?? null;
       if (this.bookGame) { this.view = 'book'; this.render(); }
     }));
+    q('dyMore')?.addEventListener('click', () => { this.view = 'news'; this.render(); });
+    const length = q('dyLength') as HTMLSelectElement | null;
+    if (length) {
+      length.value = String(d.setup.quarterMinutes);
+      length.addEventListener('change', () => {
+        this.d = setQuarterMinutes(d, Number(length.value));
+        this.host.save(this.d);
+        this.render();
+      });
+    }
     q('dyEdit')?.addEventListener('change', (e) => {
       const i = (e.target as HTMLSelectElement).value;
       if (i === '') return;

@@ -825,6 +825,16 @@ function cleanRivals(raw: unknown[]): RivalryLog[] {
   });
 }
 
+/**
+ * Changes how long the quarters are. Only before the first game of a year, so that every game of a season is
+ * played, and can be replayed for its game book, at one length.
+ */
+export function setQuarterMinutes(d: Dynasty, minutes: number): Dynasty {
+  if (d.shared) throw new Error('a league with friends keeps the quarter length it started with');
+  if (d.week !== 0) throw new Error('quarter length can only be changed before the first game of a season');
+  return { ...d, setup: cleanSetup({ ...d.setup, quarterMinutes: minutes }) };
+}
+
 export function loadDynasty(raw: unknown): Dynasty | null {
   try {
     const d = raw as Dynasty;

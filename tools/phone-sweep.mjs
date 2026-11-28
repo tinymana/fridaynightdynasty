@@ -32,7 +32,7 @@ await page.reload(); await sleep(500); await page.click('#title'); await sleep(1
 await page.click('#goExhibition'); await page.select('#quarterPick', '4'); await look('exhibition');
 await page.click('#mainMenu', { delay: 1 }).catch(() => {});
 await page.click('.page[data-page="exhibition"] [data-menu]');
-await page.click('#dynastyBtn'); await page.select('#dyState', 'OH'); await look('dynasty-new');
+await page.click('#dynastyBtn'); await page.select('#dyState', 'OH'); await sleep(80); await page.select('#dyQuarter', '4'); await look('dynasty-new');
 const job = await page.$eval('#dyBody .job [data-school]', (e) => e.dataset.school);
 await page.click(`#dyBody [data-school="${job}"]`); await look('dynasty-season');
 await page.click('#dySim'); for (let t = 0; t < 600 && (await st()).dynasty.week !== 1; t++) await sleep(100);
