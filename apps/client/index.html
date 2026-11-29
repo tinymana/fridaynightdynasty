@@ -173,9 +173,20 @@
   #bar .lbl { font-size: 11px; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; margin-right: 2px; }
   .seg { background: var(--panel); border: 2px solid var(--line); border-radius: 4px; padding: 5px 10px; font-size: 12px; }
   .seg.on { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+  /* The score, the clock, Menu and Sideline stay at the top of the screen however far the page is scrolled. */
+  #top { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-top: 4px; margin-top: -4px; }
+  #game.practice #top { position: static; }
   /* The game menu: everything that used to sit in the bar all the time. The game waits while it is open. */
-  #pause { position: absolute; inset: 0; background: rgba(8, 9, 20, 0.92); z-index: 6; display: flex; align-items: flex-start; justify-content: center; padding: 10px; overflow: auto; }
+  #pause { position: fixed; inset: 0; background: rgba(8, 9, 20, 0.92); z-index: 6; display: flex; align-items: flex-start; justify-content: center; padding: 10px; overflow: auto; }
   .pm-box { max-width: 520px; display: grid; gap: 8px; }
+  .set-row.mixer { grid-template-columns: 1fr; }
+  .mix { display: grid; gap: 10px; }
+  .mix-row { display: grid; grid-template-columns: 6.5em 1fr 2.2em; gap: 2px 10px; align-items: center; }
+  .mix-row b { font-size: 16px; font-weight: 400; }
+  .mix-row output { text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .mix-row small { grid-column: 1 / -1; color: var(--dim); font-size: 13px; }
+  .mix-row input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); }
+  .mix [data-mix-reset] { justify-self: start; }
   .pm-box .sl-head { margin-bottom: 2px; justify-content: space-between; }
   .pm-box .seg { min-height: 44px; font-size: 15px; }
   /* The call sheet takes the field's place between plays: the field steps aside without losing its size. */
@@ -714,6 +725,17 @@
   .story { text-align: left; border-left: 4px solid var(--accent); padding: 6px 10px; margin: 6px 0; background: rgba(0,0,0,.25); }
   .story b { display: block; font-weight: 400; font-size: 17px; color: var(--accent); }
   .dy-wx { text-align: left; margin: 4px 0; }
+  /* A phone held sideways: the score and the bar share one thin line, and the plays go six across with no small print. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    #top { display: flex; align-items: center; gap: 8px; }
+    #top #bug { flex: 1 1 55%; margin-bottom: 4px; }
+    #top #bar { flex: 1 1 45%; margin: 0 0 4px; }
+    #lastPlay { display: none; }
+    #game #panel { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    #panel .card { padding: 4px 4px 6px; gap: 2px; }
+    #panel .card .ds, #panel .card .form, #panel .card kbd { display: none; }
+    #panel .card .nm { font-size: 15px; }
+  }
 </style>
 </head>
 <body>
@@ -750,9 +772,9 @@
       <details><summary>At the line</summary><p>After you call a play your team lines up and you see the defensive front. Tap Snap it to run the play. If you do not like the look, tap Change the play and pick another from the same formation. An audible is noisy and makes a false start a little likelier.</p></details>
       <details><summary>Calling a defense</summary><p>Pick a front, then a call. More linemen and linebackers stop the run; more defensive backs stop the pass. Calls marked vs run, vs pass, pressure and balanced say what they are for. Guess right and the play goes nowhere; guess wrong and it can go a long way. On fourth down you can go for the block.</p></details>
       <details><summary>The clock</summary><p>Between plays the clock runs unless the last play stopped it. Timeout stops it; you get three a half. In the last three minutes of a half you can Hurry up (ten seconds run off instead of twenty-nine) or Spike it to stop the clock at the cost of a down. The clock also stops by itself once at two minutes in the second and fourth quarters.</p></details>
-      <details><summary>The game menu</summary><p>Menu pauses the game. It holds how fast plays run (Normal, Fast, or Skip straight to the result), sound, the announcer, the close or wide view of the field, and where the call sheet goes. The Escape key opens it too.</p></details>
+      <details><summary>The game menu</summary><p>Menu pauses the game. It holds how fast plays run (Normal, Fast, or Skip straight to the result), sound and four volume sliders (crowd, effects, announcer, music), the announcer, the close or wide view of the field, and where the call sheet goes. The Escape key opens it too.</p></details>
       <details><summary>The sideline</summary><p>The Sideline button opens three pages. Depth chart: who starts, how tired each player is, and his grades. Game plan: what your assistant calls if the play clock beats you, and when tired starters rest. Scouting: what the other team is good at and where to attack.</p></details>
-      <details><summary>Grades</summary><p>Every player has an overall grade and a grade for each ability that matters at his position, from A+ (green) down to F- (red). An average high school player is about a C+; an A is a star. Tap a grade to see the number behind it.</p></details>
+      <details><summary>Grades</summary><p>Every player has an overall grade and a grade for each ability that matters at his position, from A+ (green) down to F- (red). An average high school player is about a C+; an A is a star. Tap a grade to see the number behind it. On the field, a player graded A- or better gets a star over his head when he has the ball; everyone else gets the arrow.</p></details>
       <details><summary>Weather</summary><p>Rain makes the ball slippery: more drops and fumbles. Wind ruins deep throws and long kicks. Snow does a little of everything. Heat tires players half again as fast. The game card tells you what to do about it.</p></details>
       <details><summary>Dynasty</summary><p>You run one school season after season. Each week you can coach the game or let your assistant. Seniors graduate and freshmen arrive every year. On the Team tab you can call a young player up to the varsity. The boosters set four goals a season. After the season come the banquet, signing day, job offers, recruiting, spring practice and fall camp.</p></details>
       <details><summary>Playing a friend</summary><p>Both coaches sign in with a coach name and a PIN. One hosts a game and shares the game PIN or an invite link; the other joins. Neither coach sees the other's call until the snap. A league with friends runs a whole dynasty together, one school each.</p></details>
@@ -874,6 +896,7 @@
   </section>
 
   <section id="game" class="hidden">
+    <div id="top">
     <div id="bug">
       <div class="side" id="s0"><span class="chip"></span><div><div class="ab"></div><div class="to"></div></div><div class="sc">0</div></div>
       <div id="mid"><div class="clk"></div><div class="dd"></div></div>
@@ -887,6 +910,7 @@
       <button class="seg hidden" id="micBtn">Mute mic</button>
       <span id="prompt" role="status" aria-live="polite"></span>
       <span id="pclock" class="hidden" aria-label="Play clock"></span>
+    </div>
     </div>
     <div id="stage">
       <div id="phaser" role="img" aria-label="The football field. What happens on each play is read out below."></div>
@@ -911,7 +935,8 @@
           <button class="seg" data-speed="4">Fast</button>
           <button class="seg" data-speed="0">Skip</button>
         </div><small>How fast each play runs. Skip goes straight to the result.</small></div>
-        <div class="set-row"><b>Sound</b><div class="opts"><button class="seg" id="mute">Sound on</button></div><small>The crowd, the whistle and the hits.</small></div>
+        <div class="set-row"><b>Sound</b><div class="opts"><button class="seg" id="mute">Sound on</button></div><small>Everything you hear. The volumes below set how loud each part is.</small></div>
+        <div class="set-row mixer"><b>Volumes</b><div id="pmMixer" class="mix"></div></div>
         <div class="set-row"><b>Announcer</b><div class="opts"><button class="seg" id="pa">Announcer on</button></div><small>The stadium voice that calls the big plays.</small></div>
         <div class="set-row"><b>Field view</b><div class="opts"><button class="seg" id="zoomBtn">Wide view</button></div><small>Wide shows the whole field. Close follows the ball.</small></div>
         <div class="set-row"><b>Call sheet</b><div class="opts"><button class="seg" id="sheetBtn">Over the field</button></div><small>Over the field puts your plays where the field is, so there is no scrolling. Below keeps the field in view while you choose.</small></div>

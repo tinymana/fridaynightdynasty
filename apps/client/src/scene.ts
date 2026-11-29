@@ -45,6 +45,8 @@ export interface ViewPlayer {
   pose?: FrameName;
   /** Facing his own goal line for a moment: a quarterback turned to hand the ball off. */
   back?: boolean;
+  /** A star player with the ball: a star is drawn over him in place of the arrow. */
+  star?: boolean;
   /** Spinning out of a tackle: the sprite turns round and round. */
   spin?: boolean;
 }
@@ -381,7 +383,18 @@ export class FieldScene extends Phaser.Scene {
         this.carrier = { x: (x - this.camX) / this.vw, y: (y - this.camY) / this.vh };
         this.focusY = y - 8;
       }
-      if (p.hasBall) g.fillStyle(0xf2c14e).fillTriangle(x - 3, y - 26, x + 3, y - 26, x, y - 22);
+      if (p.hasBall && p.star) {
+        // A five-pointed star, with a dark edge so it reads against the crowd and the turf, bobbing a little.
+        const sy = y - 30 - (Math.floor(view.frame / 10) % 2);
+        const pts: Phaser.Math.Vector2[] = [];
+        for (let k = 0; k < 10; k++) {
+          const r = k % 2 === 0 ? 6 : 2.6;
+          const a = -Math.PI / 2 + (k * Math.PI) / 5;
+          pts.push(new Phaser.Math.Vector2(x + Math.cos(a) * r, sy + Math.sin(a) * r));
+        }
+        g.fillStyle(0xffe066).fillPoints(pts, true);
+        g.lineStyle(1, 0x3a2a00, 1).strokePoints(pts, true);
+      } else if (p.hasBall) g.fillStyle(0xf2c14e).fillTriangle(x - 3, y - 26, x + 3, y - 26, x, y - 22);
     });
 
     // The sticks stand at the start of the series and ten yards on; the box follows the ball.
