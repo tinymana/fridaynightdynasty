@@ -7,7 +7,7 @@ import {
 import { DEFAULT_PLAN, fieldGoalDistance } from '@fnd/football-ai';
 import { AutoCoach, COACH_SKILLS, type CoachSkill, Game, gameHash, tossWinner, type GameOptions, replayGame, simulateGame, summarize, type LoggedDecision, type MoveKind, type PlaySim, type ReturnSim } from '@fnd/match-sim';
 import { leagueTeams, type Career, type RoomView, type SaveMeta } from '@fnd/online';
-import { STATES, boxScore, cleanPick, matchupTeams, occasionFor, pickableSchools, type Occasion, type StatLine, type TeamPick } from '@fnd/league';
+import { REGULAR_WEEKS, STATES, boxScore, cleanPick, matchupTeams, occasionFor, pickableSchools, type Occasion, type StatLine, type TeamPick } from '@fnd/league';
 import { FIGHT_SONG_BEAT, chantFor, fightSong, halftimeShow, type CrowdInput, type Note } from './atmosphere';
 import { OnlineError, online } from './net/online';
 import { cutinFor, tossCutin } from './cutins';
@@ -30,7 +30,7 @@ import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
 import type { Player } from '@fnd/core';
 import { driveOf, driveText, lowerThird, lowerThirdHtml } from './broadcast';
-import { ambience, announce, band, call, callFresh, callTake, crowd, follow, hasTake, paIdleFor, storyWasCut, paStatus, resetPaGame, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
+import { ambience, announce, band, call, callFresh, callTake, chant as lettersChant, crowd, follow, onPaEnd, sequence, hasTake, paIdleFor, recordedLog, resumeStory, storyWaiting, storyWasCut, paStatus, resetPaGame, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -834,6 +834,7 @@ function commit(off: OffDecision, def: DefDecision): void {
   fillCount = 0;
   playsSinceAd++;
   playsSinceTale++;
+  sorePlays++;
   const s = game.state;
   const offTeam = s.possession;
   const los = s.phase === 'conversion' ? RULES.twoPointFrom : s.yardLine;
@@ -1254,17 +1255,23 @@ function atmosphereAfterPlay(e: PlayEvent | null, half: boolean): void {
       call(say, `Final score: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}. Drive home safely.`);
       if (dynastyGame?.rivalry && decided) follow(homeWon ? 'rival_win' : 'rival_loss');
       else if (homeWon && s.score[1] === 0) follow('shutout_home');
+      sayScore();
+      // The sign-off, and the last word is hers.
+      const bye = dynastyGame && hasRecording('dy_good_night') && Math.random() < 0.6 ? 'dy_good_night' : hasRecording('drive_safe') ? 'drive_safe' : '';
+      if (bye) sequence([bye]);
+      if (bye !== 'dy_good_night' && Math.random() < 0.7) sequence(['rach_close']);
     });
-    if (hasRecording('drive_safe')) later(6500, () => call('drive_safe', '', false));
   } else if (half) {
     later(900, () => band.play(fightTune, FIGHT_SONG_BEAT, 2));
     later(300, () => {
       call('halftime', `At the half: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}.`);
       follow(s.score[0] > s.score[1] ? 'half_lead_home' : s.score[0] < s.score[1] ? 'half_lead_visitors' : 'half_tied');
+      sayScore();
+      if (Math.random() < 0.6) sequence(['rach_half']);
     });
   } else if (!e || s.quarter !== paQuarter) {
     // The other breaks: the end of the first and third quarters, and the start of overtime.
-    if (s.quarter === 2 && paQuarter === 1) later(300, () => { call('end_q1', '', false); follow('start_q2'); });
+    if (s.quarter === 2 && paQuarter === 1) later(300, () => { call('end_q1', '', false); if (!sayScore()) follow('start_q2'); });
     else if (s.quarter === 4 && paQuarter === 3) later(300, () => { call('end_q3', '', false); follow('start_q4'); if (s.score[0] !== s.score[1] && Math.abs(s.score[0] - s.score[1]) <= 8) follow('one_score'); });
     else if (s.quarter === 5 && paQuarter === 4) later(300, () => call('overtime'));
   }
@@ -1287,7 +1294,90 @@ let paWorstDeficit = 0;
  * The public address call for a play. The announcer is the home team's (team 0): loud for it, polite about the
  * visitors. Each line is a recording when there is one; the few written here with words fall back to the device's voice.
  */
+
+/** Rachel, the other voice in the booth. She says little, and only after he has finished. */
+let rachelSaid = 0;
+let banterThisGame = 0;
+let playsSinceBanter = 3;
+let scoreRead = '';
+/** A number from 0 to 99, as the clip of him saying it. */
+const numTake = (n: number): [string, string] => ['num', `num_${n}`];
+/** "The score: home team, twenty one. Visitors, fourteen." */
+function sayScore(): boolean {
+  const [h, v] = game.state.score;
+  if (h > 99 || v > 99 || (h === 0 && v === 0)) return false;
+  scoreRead = `${h}-${v}`;
+  return sequence(['score_is', 'home_team', numTake(h), 'visitors', numTake(v)]);
+}
+const POS_WORD: Record<string, string> = { QB: 'qb', RB: 'rb', WR: 'wr', TE: 'te', OL: 'ol', DL: 'dl', LB: 'lb', CB: 'db', S: 'db', K: 'k', P: 'k' };
+/** "That is number twelve, the quarterback." Every player in every school has a number and a position, so this works for all of them. */
+function sayJersey(n: number, pos: string): boolean {
+  const word = POS_WORD[pos];
+  return n >= 0 && n <= 99 && !!word && sequence(['number', numTake(n), `pos_${word}`]);
+}
+/** Something about where the season stands, for a dynasty game: one line, the most telling one. */
+function dynastyLine(): string | null {
+  const d = dynasty.active;
+  const g = dynastyGame;
+  if (!d || !g) return null;
+  if (g.extra === 'national') return 'dy_national';
+  if (g.extra === 'showcase') return 'dy_showcase';
+  if (g.week >= REGULAR_WEEKS) return 'dy_playoffs';
+  const me = g.home;
+  const mine = d.results.filter((r) => r.week < REGULAR_WEEKS && (r.home === me || r.away === me)).sort((a, b) => a.week - b.week);
+  const outcome = mine.map((r) => Math.sign((r.home === me ? 1 : -1) * (r.score[0] - r.score[1])));
+  let streak = 0;
+  for (let i = outcome.length - 1; i >= 0 && outcome[i] === outcome[outcome.length - 1]; i--) streak++;
+  const last = outcome[outcome.length - 1] ?? 0;
+  const pick: string[] = [];
+  if (!mine.length) pick.push('dy_opener');
+  if (mine.length >= 3 && outcome.every((o) => o > 0)) pick.push('dy_unbeaten');
+  else if (last > 0 && streak >= 3) pick.push('dy_win_streak');
+  if (last < 0 && streak >= 3) pick.push('dy_lose_streak');
+  if (me === d.user && !d.shared && d.office && d.office.support <= 25) pick.push('dy_hot_seat');
+  if (g.week === REGULAR_WEEKS - 1) pick.push('dy_last_week');
+  if (d.history.length && d.history[d.history.length - 1]!.champion === me && mine.length <= 1) pick.push('dy_defending');
+  if (!pick.length) {
+    // An ordinary week: sometimes the boosters, the record book or a young starter.
+    const young = g.teams[0].roster.some((x) => x.year === 1 && overall(x) >= 60);
+    const r = Math.random();
+    if (me === d.user && !d.shared && d.office && r < 0.2) pick.push('dy_boosters');
+    else if (young && r < 0.45) pick.push('dy_freshman');
+    else if (d.stats && mine.length >= 3 && r < 0.6) pick.push('dy_record');
+  }
+  return pick.find((l) => hasRecording(l)) ?? null;
+}
+/** What she makes of a play. Rarely: she is not paid by the word. */
+function rachelAfter(e: PlayEvent): void {
+  const f = e.flags;
+  const mine = e.offense === 0;
+  rachelSaid++;
+  if (rachelSaid < 3 || Math.random() > [0.1, 0.16, 0.24][talk]!) return;
+  const line = f.touchdown && mine ? 'rach_td'
+    : mine && (f.interception || f.fumbleLost || f.sack || (e.type === 'penalty')) ? 'rach_bad'
+    : !mine && (f.interception || f.fumbleLost || f.sack || f.turnoverOnDowns || ((e.type === 'run' || e.type === 'pass') && e.down >= 3 && !f.firstDown && !f.touchdown)) ? 'rach_stop'
+    : mine && e.type === 'run' && e.yards >= 8 ? 'rach_run'
+    : mine && e.type === 'pass' && !f.incomplete && e.yards >= 12 ? 'rach_pass'
+    : !mine && (e.type === 'run' || e.type === 'pass') && e.yards >= 20 ? 'rach_bad' : '';
+  if (!line || !hasRecording(line)) return;
+  rachelSaid = 0;
+  follow(line);
+}
+/** He has finished a story, a joke or an advertisement. She answers that very one if she has an answer, or sighs. */
+onPaEnd((line, take) => {
+  if (!game || mode === 'menu' || quiet() || line.startsWith('rach_') || line.startsWith('re_') || line.startsWith('bant')) return;
+  if (!['tale', 'story', 'joke', 'ad', 'raquel', 'feud', 'bet'].includes(line)) return;
+  // Her own answer to that story, when it has been recorded.
+  if (hasTake(`re_${line}`, `re_${take}`)) { if (Math.random() < 0.8) callTake(`re_${line}`, `re_${take}`); return; }
+  const p = line === 'raquel' ? 0.7 : line === 'ad' ? 0.3 : 0.35;
+  if (Math.random() < p) callFresh(line === 'raquel' ? 'rach_raquel' : line === 'ad' ? 'rach_ad' : 'rach_story');
+});
 function paAfterPlay(e: PlayEvent): void {
+  playsSinceBanter++;
+  paCalls(e);
+  rachelAfter(e);
+}
+function paCalls(e: PlayEvent): void {
   const f = e.flags;
   const home = (t: 0 | 1): boolean => t === 0;
   const side = (t: 0 | 1): string => (home(t) ? 'home' : 'visitors');
@@ -1298,6 +1388,7 @@ function paAfterPlay(e: PlayEvent): void {
   const after = e.scoreAfter[0] - e.scoreAfter[1];
   const before = after - (e.points[0] - e.points[1]);
   paWorstDeficit = Math.max(paWorstDeficit, -after);
+  if (e.points[1] > 0 || (home(e.offense) && (f.interception || f.fumbleLost || f.turnoverOnDowns))) sorePlays = 0;
   /** What a score did to the game: the first points of the night, a lead taken, or a tie. */
   const swing = (): void => {
     if (e.points[0] + e.points[1] === 0) return;
@@ -1308,17 +1399,25 @@ function paAfterPlay(e: PlayEvent): void {
   if (e.injured) return call('injury', '', false);
   if (f.touchdown || f.defensiveTouchdown) {
     const scorer = f.defensiveTouchdown ? def : e.offense;
-    const line = f.defensiveTouchdown ? `td_defense_${side(scorer)}` : home(scorer) && e.yards >= 35 ? 'td_home_big' : `td_${side(scorer)}`;
+    // How loud he gets follows the moment: one more on the pile, a long one, the lead late, the title.
+    const late = game.state.quarter >= 4 && before <= 0 && after >= -2;
+    const big = occasion === 'championship' || dynastyGame?.extra === 'national';
+    const sized = !home(scorer) || f.defensiveTouchdown ? '' : late && big ? 'td_epic' : late ? 'td_unreal' : e.yards >= 35 ? (Math.random() < 0.5 ? 'td_wow' : 'td_home_big') : before >= 21 ? 'td_routine' : Math.random() < 0.2 ? 'td_strong' : '';
+    const line = f.defensiveTouchdown ? `td_defense_${side(scorer)}` : sized && hasRecording(sized) ? sized : home(scorer) && e.yards >= 35 ? 'td_home_big' : `td_${side(scorer)}`;
     call(line, home(scorer) ? `Touchdown, ${teams[0].mascot}!` : `Touchdown, ${teams[1].name}.`);
     const who = e.type === 'pass' ? e.receiver : e.rusher;
     const p = who && !f.defensiveTouchdown ? teams[scorer].roster.find((x) => x.id === who) : undefined;
+    swing();
     if (home(scorer) && p && isStar(p) && chance(0.6)) follow('star');
-    return swing();
+    else if (home(scorer) && p && chance(0.55)) sayJersey(p.number, p.pos);
+    // And the stands spell it out.
+    if (home(scorer) && Math.random() < 0.6) window.setTimeout(() => { if (!quiet() && mode !== 'menu') lettersChant(teams[0].abbr); }, 2600);
+    return;
   }
   if (f.safety) { call('safety'); return swing(); }
-  if (e.type === 'pat') { call(f.good ? 'pat_good' : 'pat_no_good', '', false); return swing(); }
-  if (e.type === 'twoPoint') { call(f.good ? 'two_good' : 'two_no_good'); return swing(); }
-  if (e.type === 'fieldGoal') { call(f.blocked ? 'fg_blocked' : f.good ? `fg_good_${side(e.offense)}` : 'fg_no_good', f.blocked && !home(e.offense) ? `${teams[0].mascot} ball!` : ''); return swing(); }
+  if (e.type === 'pat') { call(f.good ? 'pat_good' : 'pat_no_good', '', false); swing(); if (chance(0.6)) sayScore(); return; }
+  if (e.type === 'twoPoint') { call(f.good ? 'two_good' : 'two_no_good'); swing(); if (chance(0.6)) sayScore(); return; }
+  if (e.type === 'fieldGoal') { call(f.blocked ? 'fg_blocked' : f.good ? `fg_good_${side(e.offense)}` : 'fg_no_good', f.blocked && !home(e.offense) ? `${teams[0].mascot} ball!` : ''); swing(); if (f.good && chance(0.5)) sayScore(); return; }
   if (e.type === 'kneel') { if (chance(0.7)) call(game.state.quarter >= 4 && (home(e.offense) ? after > 0 : after < 0) && hasRecording('kneel_win') ? 'kneel_win' : 'kneel', '', false); return; }
   if (f.spike) return call('spike', '', false);
   if (f.interception) return call(`int_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
@@ -1911,21 +2010,26 @@ let fillTimer = 0;
 let fillCount = 0;
 let snapLine = '';
 let raquelThisGame = 0;
+const sagaTonight = new Set<string>();
 let adsThisGame = 0;
 let playsSinceAd = 4;
 let talesThisGame = 0;
 let playsSinceTale = 6;
+/** Plays since the home team gave the ball away or was scored on: while it is fresh, he keeps to the football. */
+let sorePlays = 9;
 function scheduleFill(delay: number): void {
   if (fillTimer) return;
   fillTimer = window.setTimeout(() => { fillTimer = 0; fillAir(); }, delay);
 }
-function fillLine(): string {
+function fillLine(sore = false): string {
   const s = game.state;
   const diff = s.score[0] - s.score[1];
   const close = s.quarter >= 3 && Math.abs(diff) <= 8;
   const r = Math.random();
   // Advertisements and jokes: a few a night, well apart, and not when the game is on the line.
-  if (adsThisGame < [2, 4, 7][talk]! && playsSinceAd >= 7 && !(close && s.quarter >= 4 && s.clock < 240) && r < 0.3) {
+  // A stoppage is the natural place for one: a kickoff to come, or the clock stopped.
+  const stopped = s.phase === 'kickoff' || !s.clockRunning;
+  if (!sore && adsThisGame < [2, 4, 7][talk]! && playsSinceAd >= 7 && !(close && s.quarter >= 4 && s.clock < 240) && r < (stopped ? 0.5 : 0.18)) {
     adsThisGame++;
     playsSinceAd = 0;
     return Math.random() < 0.5 ? 'ad' : 'joke';
@@ -1946,6 +2050,30 @@ function fillAir(): void {
   // He is speaking, or has only just stopped: look again shortly.
   if (paIdleFor() < 1600) return scheduleFill(1400);
   if (fillCount >= [1, 2, 3][talk]!) return;
+  // A story a play cut off comes first: he leads back in and picks it up from the last pause.
+  if (storyWaiting()) {
+    storyWasCut();
+    if (resumeStory()) { fillCount++; return scheduleFill(7000 + Math.random() * 3000); }
+  } else if (storyWasCut() && callFresh('back')) { fillCount++; return scheduleFill(6000 + Math.random() * 3000); }
+  // He reads the room: no jokes, stories or advertisements straight after the home team has been hurt.
+  const sore = sorePlays < 3;
+  // The score, if it has changed since he last read it out.
+  const now = `${game.state.score[0]}-${game.state.score[1]}`;
+  if (now !== scoreRead && game.state.phase === 'kickoff' && sayScore()) { fillCount++; return scheduleFill(7000 + Math.random() * 3000); }
+  // The two of them: he sets it up, she ends it.
+  if (!sore && banterThisGame < [1, 2, 4][talk]! && playsSinceBanter >= 6 && Math.random() < 0.3) {
+    const seen = store.get<number[]>('fnd.banter.v1', []);
+    const all = Array.from({ length: 18 }, (_, i) => i + 1).filter((n) => hasTake('bantr', `bantr_${n}`) && hasTake('bantd', `bantd_${n}`));
+    const left = all.filter((n) => !seen.includes(n));
+    const n = (left.length ? left : all)[Math.floor(Math.random() * (left.length ? left : all).length)];
+    if (n && sequence([['bantr', `bantr_${n}`], ['bantd', `bantd_${n}`]])) {
+      store.set('fnd.banter.v1', left.length ? [...seen, n] : [n]);
+      banterThisGame++; playsSinceBanter = 0; fillCount++;
+      return scheduleFill(9000 + Math.random() * 3000);
+    }
+  }
+  // The home letters from the stands, when things are going well.
+  if (game.state.score[0] > game.state.score[1] && Math.random() < 0.08) lettersChant(teams[0].abbr, 2);
   if (fillCount === 0 && Math.random() > [0.45, 0.7, 0.9][talk]!) {
     // He lets this one go by; the drum line keeps the stands awake.
     if (Math.random() < 0.5) band.cadence(FIGHT_SONG_BEAT);
@@ -1953,20 +2081,30 @@ function fillAir(): void {
     return;
   }
   // A coach who is taking his time gets a tall tale: a long one, once or twice a night. The play cuts it off.
-  const tale = talesThisGame < [2, 4, 6][talk]! && (fillCount >= 1 || Math.random() < 0.08) && playsSinceTale >= 6;
-  // A story a play cut off is owed a word before anything else.
-  if (storyWasCut() && callFresh('back')) { fillCount++; return scheduleFill(6000 + Math.random() * 3000); }
+  const tale = !sore && talesThisGame < [2, 4, 6][talk]! && (fillCount >= 1 || Math.random() < 0.08) && playsSinceTale >= 6;
   // The long ones: a tall tale, a story about the home team, or the next part of the divorce, told in order.
   if (tale) {
     const part = store.get<number>('fnd.raquel.v1', 1);
     const next = hasTake('raquel', `raquel_${part}`) ? part : hasTake('raquel', 'raquel_16') ? 1 : 0;
-    if (next && raquelThisGame < (talk === 0 ? 1 : 2) && Math.random() < 0.4 && callTake('raquel', `raquel_${next}`)) {
+    // Raquel comes up when the game is quiet, not when it is on the line.
+    const tense = game.state.quarter >= 4 && Math.abs(game.state.score[0] - game.state.score[1]) <= 8;
+    if (next && !tense && raquelThisGame < (talk === 0 ? 1 : 2) && Math.random() < 0.4 && callTake('raquel', `raquel_${next}`)) {
       store.set('fnd.raquel.v1', next + 1);
       raquelThisGame++; talesThisGame++; playsSinceTale = 0; fillCount++;
       return scheduleFill(7000 + Math.random() * 4000);
     }
+    // Gary in the other booth, and the nachos owed to the chain crew: each told in order, a part a night.
+    for (const [saga, key] of [['feud', 'fnd.feud.v1'], ['bet', 'fnd.bet.v1']] as const) {
+      const at = store.get<number>(key, 1);
+      const part = hasTake(saga, `${saga}_${at}`) ? at : hasTake(saga, `${saga}_1`) ? 1 : 0;
+      if (part && !sagaTonight.has(saga) && Math.random() < 0.2 && callTake(saga, `${saga}_${part}`)) {
+        store.set(key, part + 1);
+        sagaTonight.add(saga); talesThisGame++; playsSinceTale = 0; fillCount++;
+        return scheduleFill(7000 + Math.random() * 4000);
+      }
+    }
   }
-  const line = tale ? (Math.random() < 0.5 ? 'tale' : 'story') : fillLine();
+  const line = tale ? (Math.random() < 0.5 ? 'tale' : 'story') : fillLine(sore);
   if (callFresh(line) || (tale && callFresh(line === 'tale' ? 'story' : 'tale')) || (line !== 'fill' && callFresh('fill'))) {
     if (tale) { talesThisGame++; playsSinceTale = 0; }
     fillCount++;
@@ -2448,12 +2586,17 @@ function openingToss(opts: GameOptions): void {
       playsSinceAd = 4;
       talesThisGame = 0;
       playsSinceTale = 3;
+      sorePlays = 9;
       raquelThisGame = 0;
+      sagaTonight.clear();
       const night = occasion === 'championship' ? 'welcome_title' : dynastyGame?.rivalry ? 'welcome_rivalry' : occasion === 'homecoming' ? 'welcome_homecoming' : occasion === 'seniorNight' ? 'welcome_senior' : 'welcome';
       call(hasRecording(night) ? night : 'welcome');
       // And a word about the night itself.
-      follow(`wx_${game.setup.weather}`);
-      follow(tossWinner(seed) === 0 ? 'toss_home' : 'toss_visitors');
+      rachelSaid = 0; banterThisGame = 0; playsSinceBanter = 3; scoreRead = '';
+      if (Math.random() < 0.5) sequence(['rach_open']);
+      const season = dynastyLine();
+      if (season) sequence([season]); else sequence([`wx_${game.setup.weather}`]);
+      sequence([tossWinner(seed) === 0 ? 'toss_home' : 'toss_visitors']);
     }
     setPanelWaiting('Kickoff');
     const opening = showCutins && speed !== 0 ? cutinFor(null, 'opening', 0, { homecoming: occasion === 'homecoming', home: user === 0, rivalry: !!dynastyGame?.rivalry }) : null;
@@ -3618,7 +3761,8 @@ if (location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
   selftest: (s: number): string => gameHash(simulateGame(s, exhibitionTeams(s))),
   starAt: (n: number) => { starOverall = n; },
   replays: (on: boolean) => { replaysInChecks = on; },
-  state: () => ({ mode, returning: !!viewReturn, paPlayed: recordedPlays(), speed, ambience: ambience.playing, music: music.playing, calm, paLines: recordedLines(), league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
+  pa: { call, callTake, follow, resumeStory, storyWaiting, sequence, chant: lettersChant, score: () => sayScore(), jersey: (n: number, pos: string) => sayJersey(n, pos), dynastyLine: () => dynastyLine() },
+  state: () => ({ mode, returning: !!viewReturn, paLog: recordedLog(), paPlayed: recordedPlays(), speed, ambience: ambience.playing, music: music.playing, calm, paLines: recordedLines(), league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
     online: net ? { pin: net.pin, state: net.view.state, turn: net.view.turn, you: net.view.you, sync: net.sync, serverHash: net.view.hash, localHash: game ? gameHash(game) : '', queued: net.queue.length, serverScore: net.view.score, mine: !!net.view.mine, voice: voice.state, peer: voice.peerState(String(net.view.you === 0 ? 1 : 0)), voiceSeen: net.view.voice } : null }),
   setSpeed: (n: number) => { speed = n; },
   setTurbo: (on: boolean) => { turbo = on; },

@@ -1,0 +1,237 @@
+[
+ {
+  "clip": "re_tale_1",
+  "text": "The father was fine.",
+  "answers": "tale_1"
+ },
+ {
+  "clip": "re_tale_2",
+  "text": "It was July, Rich.",
+  "answers": "tale_2"
+ },
+ {
+  "clip": "re_tale_3",
+  "text": "They took a taxi.",
+  "answers": "tale_3"
+ },
+ {
+  "clip": "re_tale_4",
+  "text": "I was there. It is true.",
+  "answers": "tale_4"
+ },
+ {
+  "clip": "re_tale_5",
+  "text": "The seven was ours.",
+  "answers": "tale_5"
+ },
+ {
+  "clip": "re_tale_7",
+  "text": "Those are your shoes, Rich.",
+  "answers": "tale_7"
+ },
+ {
+  "clip": "re_tale_8",
+  "text": "You ate two pies.",
+  "answers": "tale_8"
+ },
+ {
+  "clip": "re_tale_9",
+  "text": "The goat had better hands.",
+  "answers": "tale_9"
+ },
+ {
+  "clip": "re_tale_10",
+  "text": "He is my brother in law.",
+  "answers": "tale_10"
+ },
+ {
+  "clip": "re_tale_11",
+  "text": "That was my sandwich.",
+  "answers": "tale_11"
+ },
+ {
+  "clip": "re_tale_12",
+  "text": "It was wide left.",
+  "answers": "tale_12"
+ },
+ {
+  "clip": "re_tale_13",
+  "text": "I cried. Tell no one.",
+  "answers": "tale_13"
+ },
+ {
+  "clip": "re_tale_15",
+  "text": "The creek is full, Rich.",
+  "answers": "tale_15"
+ },
+ {
+  "clip": "re_tale_16",
+  "text": "We ran out because of you.",
+  "answers": "tale_16"
+ },
+ {
+  "clip": "re_tale_17",
+  "text": "It was a false start.",
+  "answers": "tale_17"
+ },
+ {
+  "clip": "re_tale_19",
+  "text": "It is the onions.",
+  "answers": "tale_19"
+ },
+ {
+  "clip": "re_tale_20",
+  "text": "Good cake.",
+  "answers": "tale_20"
+ },
+ {
+  "clip": "re_tale_23",
+  "text": "He sends me postcards.",
+  "answers": "tale_23"
+ },
+ {
+  "clip": "re_tale_24",
+  "text": "That explains a great deal.",
+  "answers": "tale_24"
+ },
+ {
+  "clip": "re_raquel_1",
+  "text": "He is not fine.",
+  "answers": "raquel_1"
+ },
+ {
+  "clip": "re_raquel_2",
+  "text": "It is a nice house.",
+  "answers": "raquel_2"
+ },
+ {
+  "clip": "re_raquel_3",
+  "text": "That man is my husband.",
+  "answers": "raquel_3"
+ },
+ {
+  "clip": "re_raquel_4",
+  "text": "She could. I have seen it.",
+  "answers": "raquel_4"
+ },
+ {
+  "clip": "re_raquel_5",
+  "text": "Give her the dish, Rich.",
+  "answers": "raquel_5"
+ },
+ {
+  "clip": "re_raquel_6",
+  "text": "The dog is thriving.",
+  "answers": "raquel_6"
+ },
+ {
+  "clip": "re_raquel_7",
+  "text": "I have seen the receipts.",
+  "answers": "raquel_7"
+ },
+ {
+  "clip": "re_raquel_9",
+  "text": "It is a tall ladder.",
+  "answers": "raquel_9"
+ },
+ {
+  "clip": "re_raquel_10",
+  "text": "It is under your chair.",
+  "answers": "raquel_10"
+ },
+ {
+  "clip": "re_raquel_11",
+  "text": "She beat me too.",
+  "answers": "raquel_11"
+ },
+ {
+  "clip": "re_raquel_13",
+  "text": "It is a pull chain, Rich.",
+  "answers": "raquel_13"
+ },
+ {
+  "clip": "re_raquel_15",
+  "text": "Do not stop the game.",
+  "answers": "raquel_15"
+ },
+ {
+  "clip": "re_raquel_16",
+  "text": "Finally.",
+  "answers": "raquel_16"
+ },
+ {
+  "clip": "re_story_1",
+  "text": "And one announcer.",
+  "answers": "story_1"
+ },
+ {
+  "clip": "re_story_2",
+  "text": "I found it.",
+  "answers": "story_2"
+ },
+ {
+  "clip": "re_story_13",
+  "text": "You did it last week.",
+  "answers": "story_13"
+ },
+ {
+  "clip": "re_story_14",
+  "text": "Good dog.",
+  "answers": "story_14"
+ },
+ {
+  "clip": "re_story_15",
+  "text": "My father built those.",
+  "answers": "story_15"
+ },
+ {
+  "clip": "re_joke_3",
+  "text": "That is Raquel's dish.",
+  "answers": "joke_3"
+ },
+ {
+  "clip": "re_joke_7",
+  "text": "It was me.",
+  "answers": "joke_7"
+ },
+ {
+  "clip": "re_joke_11",
+  "text": "Ex wife, Rich.",
+  "answers": "joke_11"
+ },
+ {
+  "clip": "re_joke_13",
+  "text": "It is behind you.",
+  "answers": "joke_13"
+ },
+ {
+  "clip": "re_joke_14",
+  "text": "That is my thermos.",
+  "answers": "joke_14"
+ },
+ {
+  "clip": "re_joke_26",
+  "text": "It was my wallet.",
+  "answers": "joke_26"
+ },
+ {
+  "clip": "re_joke_30",
+  "text": "That is my car.",
+  "answers": "joke_30"
+ },
+ {
+  "clip": "re_ad_1",
+  "text": "There is no salad bar.",
+  "answers": "ad_1"
+ },
+ {
+  "clip": "re_ad_4",
+  "text": "It is not fine.",
+  "answers": "ad_4"
+ },
+ {
+  "clip": "re_ad_23",
+  "text": "It is still broken, Al.",
+  "answers": "ad_23"
+ }
+]
