@@ -2,6 +2,29 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.51.0",
+      "date": "2026-11-29",
+      "title": "A clock that runs, a ball you can see",
+      "items": [
+        {
+          "tag": "fixed",
+          "text": "The clock counts down. The scoreboard clock used to jump between plays; now it ticks a second at a time while you choose a play and while the play runs, and stops when the clock is stopped."
+        },
+        {
+          "tag": "fixed",
+          "text": "Replays show the whole play. A replay of an interception or a fumble used to end at the catch or the tackle; now it runs on through the return."
+        },
+        {
+          "tag": "improved",
+          "text": "You can see the football. It is bigger, has a white edge, and is drawn in the runner's hands all the way, not only when it is in the air. It spins on a pass or a kick and lies on the turf when the play is over."
+        },
+        {
+          "tag": "new",
+          "text": "Fumbles are shown. When the ball is lost it pops out, bounces away from the runner, and FUMBLE! goes up over the field."
+        }
+      ]
+    },
+    {
       "version": "0.50.1",
       "date": "2026-11-29",
       "title": "The rest of the stories",

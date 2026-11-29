@@ -182,6 +182,8 @@ let replaysInChecks = false;
 /** A big play waiting for its slow-motion replay once the result has been read, and the field lines it was run on. */
 let replayDue: { marks: { los: number; toGain: number } | null; spot: { x: number; y: number } } | null = null;
 let slowReplay = false;
+/** The run back that followed the play being replayed, still to be shown. */
+let replayReturn: Game['lastReturn'] = null;
 /**
  * Anonymous play counts: when the game is opened and when a game starts or ends, the server adds one to a tally.
  * Nothing about the player goes with it. Off in Settings, and never from an automated browser or a local file.
@@ -332,6 +334,17 @@ function startReturn(then: () => void): void {
 
 const MOVE_WORDS: Record<MoveKind, string> = { stiffArm: 'STIFF ARM!', truck: 'TRUCKED!', juke: 'JUKE!', spin: 'SPIN!', dive: 'DIVES!' };
 const movesShown = new WeakMap<object, number>();
+/** The play whose fumble is being shown, and the frame the ball came out. */
+let fumbleSim: object | null = null;
+let fumbleFrame = 0;
+/** Puts a word up over the field for a moment, the way a broken tackle is called. */
+function showTag(text: string): void {
+  if (speed === 0) return;
+  const el = $('moveTag');
+  el.textContent = text;
+  el.classList.remove('hidden');
+  moveTimer = 1100;
+}
 let moveTimer = 0;
 
 /** Calls out a broken tackle or a dive as it happens. */
@@ -396,7 +409,7 @@ function buildView(): FieldView {
       return { team: p.side === 0 ? other(side) : side, x, y, moving: p.x !== p.px || p.y !== p.py, down: p.idx === 0 && sim.done && !sim.result?.touchdown, hasBall: p.idx === 0, star: p.idx === 0 && isStar(p.player), pose: (p.idx === 0 ? movePose(p.player) : undefined) ?? (fending ? (frame % 12 < 6 ? 'arm0' : 'arm1') : undefined), spin: p.idx === 0 && (spinUntil.get(p.player) ?? 0) > frame };
     });
     const c = players[0];
-    return { players, ball: { x: c.x, y: c.y, z: 0, visible: false }, los: null, toGain: null, focusX: c.x, frame };
+    return { players, ball: { x: c.x, y: c.y, z: 0, visible: !(sim.done && !sim.result?.touchdown), held: true }, los: null, toGain: null, focusX: c.x, frame };
   }
   if (viewSim) {
     const sim = viewSim;
@@ -467,9 +480,21 @@ function buildView(): FieldView {
       });
       if (best >= 0) players[best] = { ...players[best], pose: 'catch' };
     }
-    const [bx, by] = abs(off, b.x / U, b.y / U);
-    const z = b.state === 'air' && b.T > 0 ? Math.round(4 * Math.min(16, b.T * 0.3) * (b.t / b.T) * (1 - b.t / b.T)) : 0;
-    return { players, ball: { x: bx, y: by, z, visible: b.state !== 'held' || mode === 'presnap' }, los: marks?.los ?? null, toGain: marks?.toGain ?? null, focusX: bx, frame, down: (game as Game | undefined)?.state.phase === 'scrimmage' ? game.state.down : 1, official: mode === 'post' ? official : null, cheering: mode === 'post' ? cheerTeam : null };
+    let [bx, by] = abs(off, b.x / U, b.y / U);
+    let z = b.state === 'air' && b.T > 0 ? Math.round(4 * Math.min(16, b.T * 0.3) * (b.t / b.T) * (1 - b.t / b.T)) : 0;
+    // A fumble: the ball comes out when he is hit, bounces away from him and lies on the turf.
+    let loose = false;
+    if (sim.done && sim.result?.turnover === 'fumble') {
+      if (fumbleSim !== sim) { fumbleSim = sim; fumbleFrame = frame; showTag('FUMBLE!'); }
+      const t = Math.min(1, (frame - fumbleFrame) / 45);
+      bx += (off === 0 ? -1 : 1) * 2.4 * t;
+      by += 1.1 * t * ((sim.players.length + Math.round(b.x)) % 2 ? 1 : -1);
+      z = Math.round(9 * Math.abs(Math.sin(t * Math.PI * 2.5)) * (1 - t));
+      loose = true;
+    }
+    // In a runner's hands the ball is drawn on him; once he is down and the play is over it goes with him.
+    const held = !loose && b.state === 'held';
+    return { players, ball: { x: bx, y: by, z, visible: true, held: held && mode !== 'presnap' && !sim.done }, los: marks?.los ?? null, toGain: marks?.toGain ?? null, focusX: bx, frame, down: (game as Game | undefined)?.state.phase === 'scrimmage' ? game.state.down : 1, official: mode === 'post' ? official : null, cheering: mode === 'post' ? cheerTeam : null };
   }
   if (kick) {
     const k = kick;
@@ -528,6 +553,7 @@ function buildView(): FieldView {
 function step(dt: number): FieldView | null {
   // The game menu stops the clock and the play, except in a game against a friend, which cannot wait.
   if (pauseOpen && !net) dt = 0;
+  tickClock(Math.min(dt, 100));
   if (practiceRun) return stepPractice(Math.min(dt, 100));
   if (mode === 'menu' || !game) return null;
   dt = Math.min(dt, 100);
@@ -603,16 +629,25 @@ function step(dt: number): FieldView | null {
     case 'replay': {
       // A replay of a play already seen runs at half speed, and holds on the last frame for a moment.
       acc += slowReplay ? dt * 0.5 : dt;
-      for (let n = 0; acc >= 16.667 && n < 4 && viewSim && !viewSim.done; n++) {
+      // The play, and then the run back if there was one: an interception is not over when it is caught.
+      const part = viewReturn?.sim ?? viewSim;
+      for (let n = 0; acc >= 16.667 && n < 4 && part && !part.done; n++) {
         acc -= 16.667;
         frame++;
-        viewSim.step();
+        part.step();
       }
+      if (viewSim?.done && !viewReturn && replayReturn) {
+        viewReturn = { sim: replayReturn.make(), frame: replayReturn.frame, then: null, hold: 0 };
+        replayReturn = null;
+        break;
+      }
+      const over = !viewSim || (viewSim.done && (!viewReturn || viewReturn.sim.done));
       if (slowReplay) {
-        if (!viewSim || viewSim.done) timer -= dt;
+        if (over) timer -= dt;
         if (!viewSim || timer <= 0) endSlowReplay();
-      } else if (!viewSim || viewSim.done) {
+      } else if (over) {
         $('tag').classList.add('hidden');
+        viewReturn = null;
         showResult(pendingEvent);
       }
       break;
@@ -840,6 +875,11 @@ function commit(off: OffDecision, def: DefDecision): void {
     setPanelWaiting(`${checked ? 'Audible! ' : ''}${play?.name ?? ''} against ${defName}`);
     if (checked) sfx.select();
     updateBug();
+    // While the play runs, the scoreboard clock runs with it, for the few seconds any play takes, so the true time afterwards is never later than what was shown.
+    liveClock = game.state.phase !== 'conversion' && !game.overtime;
+    const st = game.state;
+    const warned = (st.quarter === 2 || st.quarter === RULES.quarters) && st.clock > RULES.warningSeconds ? RULES.warningSeconds : 0;
+    clockFloor = liveClock ? Math.max(0, warned, st.clock - 4) : st.clock;
     mode = 'presnap';
     timer = speed === 0 ? 0 : speed === 1 ? 650 : 300;
     return;
@@ -936,6 +976,7 @@ function startSlowReplay(): boolean {
   if (!r) return false;
   viewSim = r.sim;
   viewReturn = null;
+  replayReturn = game.lastReturn;
   viewOffense = r.offense;
   viewRun = pendingEvent?.type === 'run';
   marks = due.marks;
@@ -957,6 +998,8 @@ function startSlowReplay(): boolean {
 function endSlowReplay(): void {
   slowReplay = false;
   viewSim = null;
+  viewReturn = null;
+  replayReturn = null;
   $('tag').classList.add('hidden');
   next();
 }
@@ -972,6 +1015,7 @@ function playOver(e: PlayEvent | null): void {
     if (r) {
       viewSim = r.sim;
       viewReturn = null;
+      replayReturn = game.lastReturn;
       viewOffense = r.offense;
       viewRun = e?.type === 'run';
       acc = 0;
@@ -1451,6 +1495,30 @@ function setStaticIfIdle(): void {
 
 // ----------------------------------------------------------------- score bug
 
+/**
+ * The running clock on the scoreboard. The game only moves its clock when a play starts and when it ends; in between,
+ * the scoreboard counts down a second at a time so it looks like a clock. It never runs past what the game will take
+ * off, and the next true time from the game replaces it.
+ */
+let shownClock = 0;
+let clockFloor = 0;
+let clockPainted = -1;
+function tickClock(dt: number): void {
+  if (!game || net || game.overtime || mode === 'menu' || mode === 'final') return;
+  const s = game.state;
+  if (s.phase === 'final') return;
+  const live = mode === 'live' && liveClock;
+  const waiting = (mode === 'choose' || mode === 'presnap') && s.phase === 'scrimmage' && s.clockRunning;
+  if (!live && !waiting) return;
+  shownClock = Math.max(clockFloor, shownClock - (dt / 1000) * (live && speed > 1 ? speed : 1));
+  const whole = Math.ceil(shownClock);
+  if (whole === clockPainted) return;
+  clockPainted = whole;
+  $('mid').querySelector('.clk')!.textContent = `Q${s.quarter}  ${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+/** Whether the clock runs during the play being shown: not on a try after a touchdown. */
+let liveClock = false;
+
 function updateBug(): void {
   const s = game.state;
   ([0, 1] as const).forEach((t) => {
@@ -1462,6 +1530,12 @@ function updateBug(): void {
     el.querySelector('.to')!.textContent = '■'.repeat(s.timeouts[t]) + '□'.repeat(RULES.timeoutsPerHalf - s.timeouts[t]);
     el.classList.toggle('poss', s.phase !== 'final' && (s.phase === 'kickoff' ? other(s.kicking) : s.possession) === t);
   });
+  // The clock on the scoreboard starts from the true time and is then ticked down by `tickClock` until the game says otherwise.
+  shownClock = s.clock;
+  const late = (s.quarter === 2 || s.quarter >= 4) && s.clock <= 180;
+  const warn = (s.quarter === 2 || s.quarter === RULES.quarters) && s.clock > RULES.warningSeconds ? RULES.warningSeconds : 0;
+  // Between plays it runs for as long as the least the next snap can take off: a spike late in a half, a full run-off otherwise.
+  clockFloor = s.clockRunning && s.phase === 'scrimmage' ? Math.max(0, warn, s.clock - (late ? RULES.spikeSeconds : RULES.runoffSeconds)) : s.clock;
   const m = Math.floor(s.clock / 60);
   const sec = String(s.clock % 60).padStart(2, '0');
   const otName = game.overtime > 1 ? `${game.overtime}OT` : 'OT';
@@ -3544,7 +3618,7 @@ if (location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
   selftest: (s: number): string => gameHash(simulateGame(s, exhibitionTeams(s))),
   starAt: (n: number) => { starOverall = n; },
   replays: (on: boolean) => { replaysInChecks = on; },
-  state: () => ({ mode, paPlayed: recordedPlays(), speed, ambience: ambience.playing, music: music.playing, calm, paLines: recordedLines(), league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
+  state: () => ({ mode, returning: !!viewReturn, paPlayed: recordedPlays(), speed, ambience: ambience.playing, music: music.playing, calm, paLines: recordedLines(), league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
     online: net ? { pin: net.pin, state: net.view.state, turn: net.view.turn, you: net.view.you, sync: net.sync, serverHash: net.view.hash, localHash: game ? gameHash(game) : '', queued: net.queue.length, serverScore: net.view.score, mine: !!net.view.mine, voice: voice.state, peer: voice.peerState(String(net.view.you === 0 ? 1 : 0)), voiceSeen: net.view.voice } : null }),
   setSpeed: (n: number) => { speed = n; },
   setTurbo: (on: boolean) => { turbo = on; },

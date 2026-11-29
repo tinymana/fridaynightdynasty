@@ -16,7 +16,12 @@ let thirdText = '';
 for (let i = 0; i < 7000 && !(seen.third && seen.replay > 1 && seen.drive); i++) {
   const s = await page.evaluate(() => ({ mode: window.__fnd.state().mode, l3: document.querySelector('#banner:not(.hidden) .l3')?.textContent ?? '', small: document.querySelector('#banner:not(.hidden) small')?.textContent ?? '', tag: !document.getElementById('tag').classList.contains('hidden') }));
   if (s.mode === 'final') break;
-  if (s.mode === 'choose') { if (!(await click('#panel [data-act="snap"]'))) await click('#panel .card[data-act], #panel [data-act]'); }
+  if (s.mode === 'choose') {
+    // Snap at the line; otherwise a kick, the third play on the sheet, or a defensive call. A front on its own calls nothing.
+    const acts = await page.$$eval('#panel [data-act]', (els) => els.map((e) => e.dataset.act));
+    const pick = acts.includes('snap') ? 'snap' : acts.find((a) => a.startsWith('k:')) ?? acts.filter((a) => a.startsWith('p:'))[2] ?? acts.find((a) => a.startsWith('d:')) ?? acts[0];
+    if (pick) await page.evaluate((a) => document.querySelector(`#panel [data-act="${a}"]`)?.click(), pick);
+  }
   if (s.l3 && !seen.third) { seen.third = 1; thirdText = s.l3; await page.screenshot({ path: '/tmp/fnd-shots/bc-third.png' }); }
   if (/Drive: /.test(s.small) && !seen.drive) { seen.drive = 1; seen.driveText = s.small; }
   if (s.mode === 'replay' && s.tag) {
