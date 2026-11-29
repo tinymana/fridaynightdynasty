@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.49.0 — 2026-11-29
+
+Client and site only.
+
+### Added
+- 99 filler clips (`fill*`, `ad`, `joke`) cut from one recording by Whisper phrase matching (`tools/announcer/filler.py`,
+  `cutm.py`); 527 clips in all. Takes may now be numbered past 9.
+- `fillAir` in `main.ts`: filler while a call is being chosen and the announcer is idle; ads and jokes capped per game.
+  `callFresh`, `paIdleFor`, `resetPaGame` in `audio.ts`. `tools/fill-check.mjs`.
+- How much he talks (`fnd.talk.v1`): scales every chance and the filler caps.
+
+### Changed
+- Higher call rates in `paAfterPlay`; routine post-play hold 1700 → 1300 ms, pre-snap 900 → 650 ms.
+
 ## 0.48.4 — 2026-11-28
 
 Site only.
