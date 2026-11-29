@@ -29,6 +29,7 @@ import { openDefenseDesigner, openOffenseDesigner, practiceTeams, type DesignerH
 import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
 import type { Player } from '@fnd/core';
+import { driveOf, driveText, lowerThird, lowerThirdHtml } from './broadcast';
 import { ambience, announce, band, call, crowd, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
@@ -175,6 +176,12 @@ let bookDraft: string[] = [];
 let dynastyGame: DynastyGame | null = null;
 /** Cut-in artwork after big plays. Off in tests that only want the football. */
 let showCutins = store.get<boolean>('fnd.cutins.v1', true);
+/** The broadcast touches: slow-motion replays of the big plays, player lines and drive summaries. */
+let broadcastOn = store.get<boolean>('fnd.broadcast.v1', true);
+let replaysInChecks = false;
+/** A big play waiting for its slow-motion replay once the result has been read, and the field lines it was run on. */
+let replayDue: { marks: { los: number; toGain: number } | null; spot: { x: number; y: number } } | null = null;
+let slowReplay = false;
 /**
  * Anonymous play counts: when the game is opened and when a game starts or ends, the server adds one to a tally.
  * Nothing about the player goes with it. Off in Settings, and never from an automated browser or a local file.
@@ -591,13 +598,17 @@ function step(dt: number): FieldView | null {
       break;
     }
     case 'replay': {
-      acc += dt;
+      // A replay of a play already seen runs at half speed, and holds on the last frame for a moment.
+      acc += slowReplay ? dt * 0.5 : dt;
       for (let n = 0; acc >= 16.667 && n < 4 && viewSim && !viewSim.done; n++) {
         acc -= 16.667;
         frame++;
         viewSim.step();
       }
-      if (!viewSim || viewSim.done) {
+      if (slowReplay) {
+        if (!viewSim || viewSim.done) timer -= dt;
+        if (!viewSim || timer <= 0) endSlowReplay();
+      } else if (!viewSim || viewSim.done) {
         $('tag').classList.add('hidden');
         showResult(pendingEvent);
       }
@@ -618,7 +629,7 @@ function step(dt: number): FieldView | null {
       break;
     case 'post':
       timer -= dt;
-      if (timer <= 0) next();
+      if (timer <= 0) { if (!startSlowReplay()) next(); }
       break;
     default:
       break;
@@ -896,9 +907,45 @@ function startKick(team: 0 | 1, from: number, to: number, toY: number, e: PlayEv
   sfx.kick();
 }
 
+/** After the result of a big play has been read: the same play again, slowly. False if there is none to show. */
+function startSlowReplay(): boolean {
+  const due = replayDue;
+  replayDue = null;
+  if (!due || game.state.phase === 'final') return false;
+  const r = game.replayLast();
+  if (!r) return false;
+  viewSim = r.sim;
+  viewReturn = null;
+  viewOffense = r.offense;
+  viewRun = pendingEvent?.type === 'run';
+  marks = due.marks;
+  spot = due.spot;
+  cheerTeam = null;
+  official = null;
+  acc = 0;
+  timer = 700;
+  slowReplay = true;
+  $('tag').classList.remove('hidden');
+  $('cutin').classList.add('hidden');
+  // The result steps aside so the play can be seen; it is written under the field instead.
+  $('banner').classList.add('hidden');
+  setPanelWaiting(`Replay: ${pendingEvent?.text ?? ''} Tap the field to skip.`);
+  mode = 'replay';
+  return true;
+}
+
+function endSlowReplay(): void {
+  slowReplay = false;
+  viewSim = null;
+  $('tag').classList.add('hidden');
+  next();
+}
+
 function playOver(e: PlayEvent | null): void {
   pendingEvent = e;
   const big = !!e && (e.flags.touchdown || e.flags.blocked || e.flags.recovered || e.flags.interception || e.flags.fumbleLost || e.flags.safety || (e.type === 'twoPoint' && e.flags.good));
+  // At normal speed the big scrimmage plays come back in slow motion once the result has been read.
+  replayDue = big && speed === 1 && broadcastOn && !net && !turbo && !calm && (!navigator.webdriver || replaysInChecks) && (e!.type === 'run' || e!.type === 'pass') ? { marks, spot } : null;
   // Scoring plays and turnovers are always shown at normal speed: replay them if they were fast-forwarded.
   if (big && speed !== 1) {
     const r = game.replayLast();
@@ -1233,7 +1280,12 @@ function showResult(e: PlayEvent | null): void {
   banner.className = big ? 'big' : e?.type === 'penalty' ? 'flag' : '';
   const half = s.phase !== 'final' && s.quarter !== lastQuarterWas && lastQuarterWas === 2;
   const show = half && speed !== 0 ? halftimeShow(game.seed, occasion, teams[0], teams[1]) : null;
-  banner.innerHTML = `${e ? e.text : 'Time runs out.'}<small>${period}${situationText()}</small>`
+  // The broadcast touches: the drive that ended in points, and the player the camera finds.
+  const scored = !!e && ((e.flags.touchdown && !e.flags.defensiveTouchdown) || (e.type === 'fieldGoal' && !!e.flags.good));
+  const drive = broadcastOn && scored && speed !== 0 ? driveOf(e!, game.events, game.setup.quarterMinutes * 60) : null;
+  const third = broadcastOn && e && speed !== 0 ? lowerThird(e, game.events, teams) : null;
+  banner.innerHTML = `${e ? e.text : 'Time runs out.'}<small>${period}${situationText()}${drive ? ` · ${driveText(drive)}` : ''}</small>`
+    + (third ? lowerThirdHtml(third, css(teams[third.team].colors.jersey)) : '')
     + (show ? `<div class="show"><b>${show.title}</b>${show.lines.map((l) => `<span>${l}</span>`).join('')}</div>` : '');
   $('lastPlay').textContent = e ? `Last play: ${e.text}` : '';
   $('lastPlay').classList.toggle('hidden', !e);
@@ -3045,6 +3097,8 @@ $('pause').addEventListener('click', (ev) => { if (ev.target === ev.currentTarge
 $('peekBtn').addEventListener('click', () => { peeking = !peeking; syncSheet(); });
 $('sheetBtn').addEventListener('click', () => { sheetOver = !sheetOver; store.set('fnd.sheet.v1', sheetOver); peeking = false; syncSheet(); });
 new MutationObserver(syncSheet).observe($('panel'), { childList: true });
+// A tap on the field skips a slow-motion replay.
+$('stage').addEventListener('click', () => { if (mode === 'replay' && slowReplay) endSlowReplay(); });
 window.addEventListener('resize', () => { if (!$('game').classList.contains('sheet')) syncSheet(); });
 document.querySelectorAll<HTMLElement>('[data-speed]').forEach((el) => el.addEventListener('click', () => {
   speed = Number(el.dataset.speed);
@@ -3140,6 +3194,7 @@ function renderSettings(): void {
     + row('Announcer', sw('pa', paOn), 'The stadium voice that calls the big plays.')
     + row('Vibration', sw('buzz', buzzOn), 'A buzz on touchdowns, turnovers and sacks. Android phones only.')
     + row('Cut-in scenes', sw('cutins', showCutins), 'The full-screen pictures on big plays and at the breaks.')
+    + row('Broadcast', sw('broadcast', broadcastOn), 'Slow-motion replays of touchdowns and turnovers, the player\'s line for the night after a big play, and a drive summary after a score.')
     + row('Reduce motion', sw('calm', calm), 'No falling flags, crowd pictures or pop-in animations. Starts from your device setting.')
     + row('Close view', sw('close', closeView), 'Shows the field nearer and follows the ball. Best on a phone.')
     + row('Play clock', sw('clock', useClock), 'Twenty seconds to call each play. When it runs out your assistant calls it.')
@@ -3150,6 +3205,7 @@ function renderSettings(): void {
     sound: setSound, pa: setAnnouncer, close: setCloseView, clock: setClock, tips: setTips,
     buzz: (on) => { buzzOn = on; store.set('fnd.buzz.v1', on); if (on) { try { navigator.vibrate?.(60); } catch { /* not allowed here */ } } },
     cutins: (on) => { showCutins = on; store.set('fnd.cutins.v1', on); },
+    broadcast: (on) => { broadcastOn = on; store.set('fnd.broadcast.v1', on); },
     tally: (on) => { tallyOn = on; store.set('fnd.tally.v1', on); },
     music: (on) => { musicWanted = on; store.set('fnd.music.v1', on); music.setOn(on); if (on) music.start(); },
     calm: (on) => { calm = on; store.set('fnd.calm.v1', on); document.documentElement.classList.toggle('calm', on); },
@@ -3263,6 +3319,7 @@ if (location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
   view: () => (game && mode !== 'menu' ? buildView().players.map((p) => ({ team: p.team, x: p.x, y: p.y, pose: p.pose ?? null, back: !!p.back, ball: p.hasBall, star: !!p.star })) : null),
   selftest: (s: number): string => gameHash(simulateGame(s, exhibitionTeams(s))),
   starAt: (n: number) => { starOverall = n; },
+  replays: (on: boolean) => { replaysInChecks = on; },
   state: () => ({ mode, ambience: ambience.playing, music: music.playing, calm, paLines: recordedLines(), league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
     online: net ? { pin: net.pin, state: net.view.state, turn: net.view.turn, you: net.view.you, sync: net.sync, serverHash: net.view.hash, localHash: game ? gameHash(game) : '', queued: net.queue.length, serverScore: net.view.score, mine: !!net.view.mine, voice: voice.state, peer: voice.peerState(String(net.view.you === 0 ? 1 : 0)), voiceSeen: net.view.voice } : null }),
   setSpeed: (n: number) => { speed = n; },
