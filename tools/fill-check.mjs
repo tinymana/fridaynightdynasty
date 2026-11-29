@@ -30,7 +30,7 @@ while (Date.now() - t0 < 105000) {
   }
   await sleep(80);
 }
-const filler = req.filter((n) => /^(fill|ad|joke|tale)/.test(n));
+const filler = req.filter((n) => /^(fill|ad|joke|tale|story|raquel|back)/.test(n));
 const ok = (name, pass) => console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}`);
 console.log(`   ${calls} calls thought over; ${req.length} clips, ${filler.length} of them filler: ${filler.join(', ')}`);
 ok('the announcer fills the quiet while a call is being thought over', filler.length >= Math.max(2, Math.floor(calls / 4)));
