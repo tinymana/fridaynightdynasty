@@ -30,7 +30,7 @@ import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
 import type { Player } from '@fnd/core';
 import { driveOf, driveText, lowerThird, lowerThirdHtml } from './broadcast';
-import { ambience, announce, band, call, crowd, follow, paStatus, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
+import { ambience, announce, band, call, callFresh, crowd, follow, paIdleFor, paStatus, resetPaGame, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -793,6 +793,8 @@ function playClockExpired(): void {
 }
 
 function commit(off: OffDecision, def: DefDecision): void {
+  fillCount = 0;
+  playsSinceAd++;
   const s = game.state;
   const offTeam = s.possession;
   const los = s.phase === 'conversion' ? RULES.twoPointFrom : s.yardLine;
@@ -805,6 +807,7 @@ function commit(off: OffDecision, def: DefDecision): void {
     // The last one a team has is worth saying so.
     const none = game.state.timeouts[tb] === 0 && hasRecording(tb === 0 ? 'last_timeout_home' : 'last_timeout_visitors');
     call(none ? (tb === 0 ? 'last_timeout_home' : 'last_timeout_visitors') : tb === 0 ? 'timeout_home' : 'timeout_visitors', '', false);
+    if (Math.random() < 0.5 * TALK[talk]!) follow('fill_timeout');
   }
   // Fourth down and the offense is staying out there.
   else if (off.kind === 'play' && s.phase === 'scrimmage' && s.down === 4 && !quiet() && game.live) call('go_for_it', '', false);
@@ -827,7 +830,7 @@ function commit(off: OffDecision, def: DefDecision): void {
     if (checked) sfx.select();
     updateBug();
     mode = 'presnap';
-    timer = speed === 0 ? 0 : speed === 1 ? 900 : 300;
+    timer = speed === 0 ? 0 : speed === 1 ? 650 : 300;
     return;
   }
   game.tick();
@@ -1234,7 +1237,8 @@ function paAfterPlay(e: PlayEvent): void {
   const home = (t: 0 | 1): boolean => t === 0;
   const side = (t: 0 | 1): string => (home(t) ? 'home' : 'visitors');
   const def = other(e.offense);
-  const chance = (p: number): boolean => Math.random() < p;
+  // How often he speaks follows the coach's setting.
+  const chance = (p: number): boolean => Math.random() < p * TALK[talk]!;
   // The score before and after, as the home crowd sees it.
   const after = e.scoreAfter[0] - e.scoreAfter[1];
   const before = after - (e.points[0] - e.points[1]);
@@ -1281,7 +1285,7 @@ function paAfterPlay(e: PlayEvent): void {
     if (f.onside) { call('onside'); follow(f.recovered ? 'onside_got' : 'onside_lost'); }
     else if (ret >= 35) call(`return_big_${side(def)}`, '', false);
     else if (f.touchback) call('touchback', '', false);
-    else if (ret > 0 && chance(0.3)) call('return', '', false);
+    else if (ret > 0 && chance(0.5)) call('return', '', false);
     return;
   }
   if (e.type === 'penalty') return call(f.foul === 'falseStart' ? 'false_start' : f.foul === 'offside' ? 'offside' : f.foul === 'holding' ? 'holding' : f.foul === 'interference' ? 'interference' : 'flag', '', false);
@@ -1307,7 +1311,7 @@ function paAfterPlay(e: PlayEvent): void {
       call(`first_${side(e.offense)}`, home(e.offense) ? `First down, ${teams[0].mascot}.` : '', false);
       if (goal && home(e.offense)) follow('first_goal');
     } else if (goal && home(e.offense)) call('first_goal', '', false);
-    else if (chance(0.15)) call('first_ten', '', false);
+    else if (chance(0.35)) call('first_ten', '', false);
     return;
   }
   if (s.phase !== 'scrimmage') return;
@@ -1318,18 +1322,18 @@ function paAfterPlay(e: PlayEvent): void {
   if (s.possession !== 1 || s.yardLine < 80) paRedZoneAway = false;
   // What the play was, some of the time: how far it went, a catch, a stop behind the line.
   let said = false;
-  const talk = (line: string): void => { if (!said && hasRecording(line)) { call(line, '', false); said = true; } };
-  if (f.incomplete) { if (chance(0.3)) talk('incomplete'); }
-  else if (e.yards < 0) { if (chance(0.6)) talk(home(def) ? 'loss_home' : 'loss_visitors'); }
-  else if (e.yards === 0) { if (chance(0.5)) talk('no_gain'); }
-  else if (e.type === 'pass' && f.complete && chance(0.3)) { talk(`complete_${side(e.offense)}`); if (e.yards <= 20 && chance(0.6)) follow(`gain_${e.yards}`); }
-  else if (e.yards <= 2 && chance(0.25)) talk('gain_short');
-  else if (e.yards <= 20 && chance(0.3)) talk(`gain_${e.yards}`);
+  const say = (line: string): void => { if (!said && hasRecording(line)) { call(line, '', false); said = true; } };
+  if (f.incomplete) { if (chance(0.5)) say('incomplete'); }
+  else if (e.yards < 0) { if (chance(0.75)) say(home(def) ? 'loss_home' : 'loss_visitors'); }
+  else if (e.yards === 0) { if (chance(0.7)) say('no_gain'); }
+  else if (e.type === 'pass' && f.complete && chance(0.5)) { say(`complete_${side(e.offense)}`); if (e.yards <= 20 && chance(0.7)) follow(`gain_${e.yards}`); }
+  else if (e.yards <= 2 && chance(0.4)) say('gain_short');
+  else if (e.yards <= 20 && chance(0.6)) say(`gain_${e.yards}`);
   // Then the down it leaves: fourth down always, third down often, second down now and then.
   const next = s.down === 4 ? (s.distance <= 2 ? 'fourth_short' : s.distance >= 8 ? 'fourth_long' : 'fourth_down')
     : s.down === 3 ? (s.distance <= 2 ? 'third_short' : s.distance >= 8 ? 'third_long' : 'third_down')
     : s.down === 2 ? (s.distance <= 3 ? 'second_short' : s.distance >= 9 ? 'second_long' : '') : '';
-  const want = s.down === 4 ? 1 : s.down === 3 ? 0.5 : 0.2;
+  const want = s.down === 4 ? 2 : s.down === 3 ? 0.8 : 0.45;
   if (next && chance(want)) {
     const line = hasRecording(next) ? next : s.down === 4 ? 'fourth_down' : s.down === 3 ? 'third_down' : '';
     if (line) { if (said) follow(line); else call(line, '', false); said = true; }
@@ -1413,7 +1417,8 @@ function showResult(e: PlayEvent | null): void {
     else if (e.flags.incomplete || e.type === 'punt' || e.type === 'kickoff' || e.type === 'kneel' || e.type === 'penalty') sfx.whistle();
     else sfx.tackle();
   }
-  const base = show ? 7000 : recordCalls ? 4500 : cut ? 3000 : big || period ? 2600 : e?.type === 'kneel' ? 1000 : 1700;
+  // A routine play does not hold the screen for long: the next call is what the coach is waiting for.
+  const base = show ? 7000 : recordCalls ? 4500 : cut ? 3000 : big || period ? 2600 : e?.type === 'kneel' ? 900 : 1300;
   timer = turbo ? 40 : speed === 0 ? Math.min(base, 900) : speed === 1 ? base : Math.round(base * 0.5);
   mode = 'post';
 }
@@ -1806,6 +1811,67 @@ function openSideline(): void {
 }
 
 declare const __FND_VERSION__: string;
+/**
+ * No dead air. While the coach is choosing a play and the announcer has nothing to say, he fills the gap: a line about
+ * the game as it stands, and a few times a night an advertisement for a made-up sponsor or a joke. How often is the
+ * coach's choice: less, normal or more.
+ */
+let talk = Math.max(0, Math.min(2, store.get<number>('fnd.talk.v1', 1)));
+const TALK = [0.5, 1, 1.5] as const;
+let fillTimer = 0;
+let fillCount = 0;
+let adsThisGame = 0;
+let playsSinceAd = 4;
+function scheduleFill(delay: number): void {
+  if (fillTimer) return;
+  fillTimer = window.setTimeout(() => { fillTimer = 0; fillAir(); }, delay);
+}
+function fillLine(): string {
+  const s = game.state;
+  const diff = s.score[0] - s.score[1];
+  const close = s.quarter >= 3 && Math.abs(diff) <= 8;
+  const r = Math.random();
+  // Advertisements and jokes: a few a night, well apart, and not when the game is on the line.
+  if (adsThisGame < [2, 4, 7][talk]! && playsSinceAd >= 7 && !(close && s.quarter >= 4 && s.clock < 240) && r < 0.3) {
+    adsThisGame++;
+    playsSinceAd = 0;
+    return Math.random() < 0.5 ? 'ad' : 'joke';
+  }
+  if (s.phase !== 'scrimmage') return 'fill';
+  let drive = 0;
+  for (let k = game.events.length - 1; k >= 0 && game.events[k]!.offense === s.possession && (game.events[k]!.type === 'run' || game.events[k]!.type === 'pass'); k--) drive++;
+  const q = Math.random();
+  if (drive >= 8 && q < 0.4) return 'fill_long_drive';
+  if (close && q < 0.35) return 'fill_close';
+  if (diff >= 17 && q < 0.3) return 'fill_ahead';
+  if (diff <= -17 && q < 0.3) return 'fill_behind';
+  if (q < 0.6 && Math.random() < 0.5) return s.possession === 0 ? 'fill_home_ball' : 'fill_home_defense';
+  return 'fill';
+}
+function fillAir(): void {
+  if (!game || mode !== 'choose' || quiet() || pauseOpen || sidelineOpen || practiceRun || game.state.phase === 'final') return;
+  // He is speaking, or has only just stopped: look again shortly.
+  if (paIdleFor() < 1600) return scheduleFill(1400);
+  if (fillCount >= [1, 2, 3][talk]!) return;
+  if (fillCount === 0 && Math.random() > [0.45, 0.7, 0.9][talk]!) {
+    // He lets this one go by; the drum line keeps the stands awake.
+    if (Math.random() < 0.5) band.cadence(FIGHT_SONG_BEAT);
+    fillCount = 9;
+    return;
+  }
+  const line = fillLine();
+  if (callFresh(line) || (line !== 'fill' && callFresh('fill'))) {
+    fillCount++;
+    // Still thinking? He will find something else to say in a while.
+    scheduleFill(7000 + Math.random() * 4000);
+  }
+}
+function setTalk(n: number): void {
+  talk = Math.max(0, Math.min(2, n));
+  store.set('fnd.talk.v1', talk);
+  document.querySelectorAll<HTMLElement>('[data-talk]').forEach((el) => el.classList.toggle('on', Number(el.dataset.talk) === talk));
+}
+
 /** The announcer check in the game menu: what the announcer has to work with, in words a coach can read out. */
 function showPaInfo(): void {
   const p = paStatus();
@@ -1838,6 +1904,8 @@ function syncSheet(): void {
   const g = $('game');
   const p = $('panel');
   const calling = !!p.querySelector('[data-act]') && !p.querySelector('.line') && !practiceRun && mode !== 'menu' && mode !== 'final';
+  // A call to make: if the announcer has nothing to say about the last play, he fills the air.
+  if (p.querySelector('[data-act]') && mode !== 'menu') scheduleFill(1800 + Math.random() * 1200);
   if (!calling) peeking = false;
   const stage = $('stage');
   if (!g.classList.contains('sheet') && stage.offsetHeight > 0) g.style.setProperty('--stage-h', `${stage.offsetHeight}px`);
@@ -2267,6 +2335,9 @@ function openingToss(opts: GameOptions): void {
       paRedZone = false;
       paRedZoneAway = false;
       paWorstDeficit = 0;
+      resetPaGame();
+      adsThisGame = 0;
+      playsSinceAd = 4;
       const night = occasion === 'championship' ? 'welcome_title' : dynastyGame?.rivalry ? 'welcome_rivalry' : occasion === 'homecoming' ? 'welcome_homecoming' : occasion === 'seniorNight' ? 'welcome_senior' : 'welcome';
       call(hasRecording(night) ? night : 'welcome');
       // And a word about the night itself.
@@ -3200,6 +3271,8 @@ $('sidelineBtn').addEventListener('click', openSideline);
 $('slClose').addEventListener('click', closeSideline);
 $('menuBtn').addEventListener('click', openPause);
 $('pmClose').addEventListener('click', closePause);
+document.querySelectorAll<HTMLElement>('[data-talk]').forEach((el) => el.addEventListener('click', () => setTalk(Number(el.dataset.talk))));
+setTalk(talk);
 $('paTest').addEventListener('click', () => { testAnnouncer(); showPaInfo(); window.setTimeout(showPaInfo, 1500); window.setTimeout(showPaInfo, 4000); });
 $('pause').addEventListener('click', (ev) => { if (ev.target === ev.currentTarget) closePause(); });
 $('peekBtn').addEventListener('click', () => { peeking = !peeking; syncSheet(); });

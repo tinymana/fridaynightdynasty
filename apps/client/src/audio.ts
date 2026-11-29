@@ -474,8 +474,8 @@ export function loadRecordedPa(): void {
     if (!Array.isArray(names)) throw new Error('the list of lines is not a list');
     paTakes.clear();
     for (const n of names) {
-      if (typeof n !== 'string' || !/^[a-z0-9_]+_[0-9]$/.test(n)) continue;
-      const line = n.replace(/_[0-9]$/, '');
+      if (typeof n !== 'string' || !/^[a-z0-9_]+_[0-9]+$/.test(n)) continue;
+      const line = n.replace(/_[0-9]+$/, '');
       paTakes.set(line, [...(paTakes.get(line) ?? []), n]);
     }
     paIndex = 'ok';
@@ -552,13 +552,14 @@ function clip(take: string): Promise<AudioBuffer | null> {
   return c;
 }
 
-function say(line: string, urgent: boolean): void {
+function say(line: string, urgent: boolean, only?: string): void {
   const takes = paTakes.get(line);
   if (!takes?.length) return;
   // Never the take that was used last time for this line.
   const pool = takes.length > 1 ? takes.filter((t) => t !== paLast.get(line)) : takes;
-  const take = pool[Math.floor(Math.random() * pool.length)]!;
+  const take = only ?? pool[Math.floor(Math.random() * pool.length)]!;
   paLast.set(line, take);
+  paUsed.add(take);
   unlockAudio();
   if (!ctx) { paLastClip = `${take}: the sound system has not started`; return; }
   try { window.speechSynthesis?.cancel(); } catch { /* no speech here */ }
@@ -570,7 +571,7 @@ function say(line: string, urgent: boolean): void {
     if (turn !== paTurn) return;
     paSource = null;
     const n = paQueue.shift();
-    if (n) say(n, urgent); else paBusy = false;
+    if (n) say(n, urgent); else { paBusy = false; paIdleSince = performance.now(); }
   };
   void clip(take).then((buf) => {
     if (turn !== paTurn) return;
@@ -598,6 +599,26 @@ function stopSource(): void {
   if (s) { s.onended = null; try { s.stop(); } catch { /* already stopped */ } }
 }
 
+/** The takes used in this game, so a joke or an advertisement is not heard twice in one night. */
+const paUsed = new Set<string>();
+let paIdleSince = 0;
+/** A new game: every line is fresh again. */
+export function resetPaGame(): void { paUsed.clear(); }
+/** How long the announcer has been quiet, in milliseconds. Zero while he is speaking. */
+export const paIdleFor = (): number => (paBusy ? 0 : performance.now() - paIdleSince);
+/**
+ * Says a take of this line that has not been heard in this game, if the announcer is free and there is one left.
+ * For filler, advertisements and jokes: never over another line, never the same one twice in a night.
+ */
+export function callFresh(line: string): boolean {
+  if (muted || !paOn || paBusy) return false;
+  const fresh = (paTakes.get(line) ?? []).filter((t) => !paUsed.has(t));
+  if (!fresh.length) return false;
+  paQueue = [];
+  say(line, false, fresh[Math.floor(Math.random() * fresh.length)]!);
+  return true;
+}
+
 /**
  * A second line, said after the one being spoken now, or at once if the announcer is quiet. It is dropped if there is
  * no recording of it, and a new `call` clears whatever is waiting.
@@ -615,6 +636,7 @@ export function follow(line: string): void {
 export function hushRecordedPa(): void {
   paQueue = [];
   paTurn++;
+  if (paBusy) paIdleSince = performance.now();
   paBusy = false;
   stopSource();
 }

@@ -2,6 +2,37 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.49.0",
+      "date": "2026-11-29",
+      "title": "No dead air",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The announcer fills the quiet. While you are choosing a play and he has nothing to say about the last one, he talks: 65 new lines about the game as it stands, picked for who has the ball, a long drive, a close second half or a lopsided score."
+        },
+        {
+          "tag": "new",
+          "text": "Advertisements and jokes. A few times a game he reads an ad for one of the made-up sponsors on the field wall or tells a joke. None is heard twice in one game, and he keeps them out of the last minutes of a close one."
+        },
+        {
+          "tag": "new",
+          "text": "How much he talks. A new setting in the game menu: Less, Normal or More."
+        },
+        {
+          "tag": "improved",
+          "text": "He calls more plays. Yardage, catches, stops and the down and distance are now said most of the time, not a third of the time."
+        },
+        {
+          "tag": "improved",
+          "text": "Less waiting. A routine play holds the screen for 1.3 seconds, down from 1.7, and the pause before the snap is shorter. Touchdowns and turnovers keep their time."
+        },
+        {
+          "tag": "improved",
+          "text": "When he lets a gap go by, the drum line sometimes plays a cadence."
+        }
+      ]
+    },
+    {
       "version": "0.48.4",
       "date": "2026-11-28",
       "title": "Website brought up to date",
