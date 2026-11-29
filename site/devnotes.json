@@ -2,6 +2,29 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.45.0",
+      "date": "2026-11-28",
+      "title": "Friday night broadcast",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Slow-motion replays. At normal speed, a touchdown or a turnover on a run or pass comes back once at half speed after you have read the result. Tap the field to skip it."
+        },
+        {
+          "tag": "new",
+          "text": "Player lines. After a touchdown, an interception, a sack, a long run or catch, or a made field goal, the player's number, name, position and class come up on his team's colour with his line for the night: \"8 of 11, 124 yards, 2 TD\"."
+        },
+        {
+          "tag": "new",
+          "text": "Drive summaries. A score shows the drive behind it: plays, yards and time."
+        },
+        {
+          "tag": "note",
+          "text": "Broadcast in the settings turns all three off. Replays do not run in games against a friend, at Fast or Skip speed, or with Reduce motion on."
+        }
+      ]
+    },
+    {
       "version": "0.44.0",
       "date": "2026-11-28",
       "title": "The league office",
@@ -1690,9 +1713,9 @@
       "text": "More states, showcase games, rankings and a fictional national championship."
     },
     {
-      "status": "planned",
+      "status": "testing",
       "title": "Friday night broadcast",
-      "text": "High-school broadcast look: score bug, lower-third graphics, player and stat overlays, replays worth watching. The AI-run football has to be sharp and fun to watch."
+      "text": "Slow-motion replays of touchdowns and turnovers, the player's name and line for the night after a big play, and a drive summary after a score. Playable now."
     }
   ]
 }

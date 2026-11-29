@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.45.0 — 2026-11-28
+
+Client only: no function redeploy.
+
+### Added
+- `apps/client/src/broadcast.ts`: `lowerThird`, `statLine`, `driveOf`, `driveText`, read from the play-by-play.
+- Slow-motion replay after the result of a big run or pass at normal speed (`startSlowReplay`), skippable with a tap.
+- Broadcast setting (`fnd.broadcast.v1`). `tools/broadcast-shot.mjs`, `tests/broadcast.test.ts`.
+
 ## 0.44.0 — 2026-11-28
 
 Online code changed: the Edge Function is redeployed.
