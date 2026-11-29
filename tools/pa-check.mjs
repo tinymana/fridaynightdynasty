@@ -5,7 +5,7 @@ const PORT = 8811;
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--directory', 'site'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 await sleep(700);
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];
 const check = (name, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) errors.push(name); };
 try {
@@ -41,6 +41,8 @@ try {
   check('the welcome and the toss are read out', lines.some((l) => l.startsWith('welcome')) && lines.some((l) => l.startsWith('toss_')));
   check('plays on the field get a call', lines.filter((l) => !l.startsWith('welcome') && !l.startsWith('toss_')).length >= 4);
   check('every clip asked for exists', missing.length === 0);
+  // No autoplay flag: the clips have to be audible with nothing but the clicks a player makes.
+  check('the clips actually start playing, without any autoplay allowance', (await st()).paPlayed >= 4);
   check('takes rotate: the same take is not played twice running', played.every((p, i) => i === 0 || p !== played[i - 1]));
   if (missing.length) console.log('   missing:', missing.slice(0, 5));
 } finally {

@@ -43,7 +43,7 @@ export function setLevel(b: Bus, v: number): void {
   mix[b] = Math.max(0, Math.min(1, v));
   if (b === 'crowd' || b === 'fx') { const n = busNode[b]; if (n && ctx) n.gain.setTargetAtTime(busGain(b), ctx.currentTime, 0.03); }
   if (b === 'music' && musicGain && ctx) musicGain.gain.setTargetAtTime(MUSIC_GAIN * mix.music / MIX_DEFAULT.music, ctx.currentTime, 0.03);
-  if (b === 'pa' && paNow) try { paNow.volume = PA_VOLUME * mix.pa; } catch { /* nothing playing */ }
+  if (b === 'pa' && paGainNode && ctx) paGainNode.gain.setTargetAtTime(PA_VOLUME * mix.pa, ctx.currentTime, 0.03);
 }
 export const levelOf = (b: Bus): number => mix[b];
 /** Runs a sound builder with its tones and noise sent to the crowd's volume. */
@@ -459,7 +459,6 @@ const PA_DIR = 'pa/';
 /** The takes on hand for each line: 'td_home' → ['td_home_1', 'td_home_2', 'td_home_3']. */
 const paTakes = new Map<string, string[]>();
 const paLast = new Map<string, string>();
-let paNow: HTMLAudioElement | null = null;
 let paUrgent = false;
 
 /** Finds out which lines have been recorded. Safe to call anywhere: with no clips beside the page nothing changes. */
@@ -490,13 +489,44 @@ export function call(line: string, fallback = '', urgent = true): void {
     if (fallback) announce(fallback);
     return;
   }
-  if (paNow && !paNow.ended && !paNow.paused && paUrgent && !urgent) return;
+  if (paBusy && paUrgent && !urgent) return;
   paQueue = [];
   say(line, urgent);
 }
 
 /** Lines waiting for the one being spoken to finish: "Touchdown!" and then "The home team takes the lead!". */
 let paQueue: string[] = [];
+/**
+ * The recorded clips are played through Web Audio, the same way as the whistle and the crowd, and not as <audio>
+ * elements. A phone only lets an <audio> element start inside a tap; Web Audio keeps working once the first tap has
+ * unlocked it, which is the only way a line can be spoken when a play ends by itself.
+ */
+const paClips = new Map<string, Promise<AudioBuffer | null>>();
+let paSource: AudioBufferSourceNode | null = null;
+let paGainNode: GainNode | null = null;
+/** True from the moment a line is asked for until it and everything queued behind it has been spoken. */
+let paBusy = false;
+/** Goes up every time the announcer starts or stops a line, so a clip that arrives late knows it is no longer wanted. */
+let paTurn = 0;
+let paStarted = 0;
+/** How many recorded clips have actually started playing: for the checks. */
+export const recordedPlays = (): number => paStarted;
+
+function clip(take: string): Promise<AudioBuffer | null> {
+  let c = paClips.get(take);
+  if (!c) {
+    c = fetch(`${PA_DIR}${take}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      // The callback form, which every browser has.
+      .then((b) => (b && ctx ? new Promise<AudioBuffer | null>((done) => { ctx!.decodeAudioData(b, done, () => done(null)); }) : null))
+      .catch(() => null);
+    // Keep the clips already heard; forget the oldest when there are a lot of them.
+    if (paClips.size >= 120) paClips.delete(paClips.keys().next().value as string);
+    paClips.set(take, c);
+  }
+  return c;
+}
+
 function say(line: string, urgent: boolean): void {
   const takes = paTakes.get(line);
   if (!takes?.length) return;
@@ -504,23 +534,42 @@ function say(line: string, urgent: boolean): void {
   const pool = takes.length > 1 ? takes.filter((t) => t !== paLast.get(line)) : takes;
   const take = pool[Math.floor(Math.random() * pool.length)]!;
   paLast.set(line, take);
-  try {
-    paNow?.pause();
-    window.speechSynthesis?.cancel();
-    const a = new Audio(`${PA_DIR}${take}.mp3`);
-    a.volume = PA_VOLUME * mix.pa;
-    paNow = a;
-    paUrgent = urgent;
-    const next = (): void => {
-      if (paNow !== a) return;
-      const n = paQueue.shift();
-      // A clip that will not load is skipped in silence: the announcer never changes voice in the middle of a game.
-      if (n) say(n, urgent); else paNow = null;
-    };
-    a.addEventListener('ended', next);
-    a.addEventListener('error', next);
-    void a.play().catch(() => undefined);
-  } catch { /* no audio here */ }
+  unlockAudio();
+  if (!ctx) return;
+  try { window.speechSynthesis?.cancel(); } catch { /* no speech here */ }
+  stopSource();
+  const turn = ++paTurn;
+  paBusy = true;
+  paUrgent = urgent;
+  const next = (): void => {
+    if (turn !== paTurn) return;
+    paSource = null;
+    const n = paQueue.shift();
+    if (n) say(n, urgent); else paBusy = false;
+  };
+  void clip(take).then((buf) => {
+    if (turn !== paTurn) return;
+    // A clip that will not load is skipped in silence: the announcer never changes voice in the middle of a game.
+    if (!buf || !ctx || muted || !paOn) return next();
+    if (!paGainNode) {
+      paGainNode = ctx.createGain();
+      paGainNode.connect(ctx.destination);
+    }
+    paGainNode.gain.value = PA_VOLUME * mix.pa;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(paGainNode);
+    src.onended = next;
+    paSource = src;
+    paStarted++;
+    src.start();
+  });
+}
+
+function stopSource(): void {
+  const s = paSource;
+  paSource = null;
+  if (s) { s.onended = null; try { s.stop(); } catch { /* already stopped */ } }
 }
 
 /**
@@ -529,7 +578,7 @@ function say(line: string, urgent: boolean): void {
  */
 export function follow(line: string): void {
   if (muted || !paOn || !paTakes.get(line)?.length) return;
-  if (paNow && !paNow.ended && !paNow.paused) {
+  if (paBusy) {
     if (paQueue.length < 2) paQueue.push(line);
     return;
   }
@@ -539,8 +588,9 @@ export function follow(line: string): void {
 /** Stops the announcer in mid-line. */
 export function hushRecordedPa(): void {
   paQueue = [];
-  try { paNow?.pause(); } catch { /* nothing playing */ }
-  paNow = null;
+  paTurn++;
+  paBusy = false;
+  stopSource();
 }
 
 // The claps, stomps and drums of the crowd and the band follow the crowd volume, not the effects volume.
