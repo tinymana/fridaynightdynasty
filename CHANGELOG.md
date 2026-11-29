@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.49.1 — 2026-11-29
+
+### Added
+- 24 tall-tale clips (`tale_*`, `tools/announcer/talltales.py`); 551 clips in all. `fillAir` tells one when a call is being thought over for a while, capped per game.
+
 ## 0.49.0 — 2026-11-29
 
 Client and site only.

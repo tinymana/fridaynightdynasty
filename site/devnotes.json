@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.49.1",
+      "date": "2026-11-29",
+      "title": "Tall tales",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Tall tales. Take your time over a call and the announcer may tell one of 24 over-the-top stories: the goat that led both teams in rushing, the mascot elected to a school board, the referee who never took the whistle out of his mouth. One or two a game, never the same one twice in a night. The next play cuts him off."
+        }
+      ]
+    },
+    {
       "version": "0.49.0",
       "date": "2026-11-29",
       "title": "No dead air",
