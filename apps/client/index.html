@@ -343,6 +343,28 @@
   .off-steps span.on { border-color: var(--accent); color: var(--accent); }
   .off-steps span.done { color: var(--ink); }
   .off-body { max-width: 860px; margin: 0 auto; }
+  /* The rafters: championship banners hanging in the gym, in the school's colours. */
+  .rafters { position: relative; margin: 8px 0 18px; padding: 0 10px 0; border: 3px solid var(--line); border-radius: 6px; background: linear-gradient(#070818 0 62%, #15183a 62% 100%); overflow: hidden; }
+  .rafters .beam { height: 12px; margin: 14px -10px 0; background: repeating-linear-gradient(90deg, #4a4f7a 0 22px, #2f335c 22px 26px); border-top: 2px solid #6a70a8; border-bottom: 2px solid #1c1f44; }
+  .rafters .hang { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; padding: 0 4px 26px; min-height: 120px; }
+  .rafters .stands { height: 22px; margin: 0 -10px; background: repeating-linear-gradient(90deg, #23264d 0 10px, #1a1d40 10px 12px); border-top: 3px solid #3a3f70; }
+  .rafters .bare { align-self: center; color: var(--dim); font-size: 15px; max-width: 460px; text-align: center; margin: 26px 0 0; }
+  .banner { width: 112px; padding: 10px 6px 22px; text-align: center; color: #fff; background: var(--b1); border: 3px solid var(--b2); border-top: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 16px), 0 100%); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25); transform-origin: top center; animation: sway 6s ease-in-out infinite alternate; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+  .banner:nth-child(even) { animation-delay: -3s; }
+  .banner small { display: block; font-size: 11px; opacity: 0.9; line-height: 1.2; }
+  .banner b { display: block; font-size: 15px; line-height: 1.15; margin: 5px 0; text-transform: uppercase; }
+  .banner i { display: block; font-style: normal; font-size: 20px; font-family: var(--disp, inherit); }
+  .banner.national { width: 132px; background: linear-gradient(var(--b1), #000 160%); border-color: var(--gold-hi, #ffd75e); }
+  .banner.national b { color: var(--gold-hi, #ffd75e); }
+  .banner.league, .banner.unbeaten { width: 98px; }
+  @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+  .calm .banner { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .banner { animation: none; } }
+  table.poll { width: 100%; max-width: 640px; margin: 0 auto 14px; }
+  table.poll tr.me td { color: var(--gold-hi, var(--accent)); font-weight: 700; }
+  table.poll tr.ours td { color: var(--accent); }
+  .dy-next.extra { border-style: dashed; }
+  .dy-next.extra.done { padding: 8px 12px; }
   /* The office: booster money, the town's support, facilities and assistants. */
   .support { margin: 12px 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 4px; text-align: left; }
   .support-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 17px; }
@@ -802,6 +824,7 @@
       <details><summary>The clock</summary><p>Between plays the clock runs unless the last play stopped it. Timeout stops it; you get three a half. In the last three minutes of a half you can Hurry up (ten seconds run off instead of twenty-nine) or Spike it to stop the clock at the cost of a down. The clock also stops by itself once at two minutes in the second and fourth quarters.</p></details>
       <details><summary>Replays and player lines</summary><p>At normal speed, touchdowns and turnovers come back once in slow motion; tap the field to skip one. After a big play the player's name and his line for the night come up under the result, and a score shows the drive that led to it. Broadcast in the settings turns all three off.</p></details>
       <details><summary>The boosters and your job</summary><p>In a solo dynasty the boosters meet after every season. What they give depends on your wins, the playoffs and the goals you met, and it buys three facilities and three assistant coaches, which open the next season. The town keeps a support meter: every goal met raises it and every goal missed lowers it. End two seasons in a row at the bottom and the board lets you go; you then take a job at one of the schools that will have you.</p></details>
+      <details><summary>Beyond the state</summary><p>A solo dynasty season opens with a showcase game against a strong school from another state. It does not count in the standings, but the national top 25 on the News tab is watching. Win your state without a loss and you are invited to the national championship. Every title hangs a banner in the rafters, at the top of the News tab. The schools, the poll and the national title are all invented.</p></details>
       <details><summary>The game menu</summary><p>Menu pauses the game. It holds how fast plays run (Normal, Fast, or Skip straight to the result), sound and four volume sliders (crowd, effects, announcer, music), the announcer, the close or wide view of the field, and where the call sheet goes. The Escape key opens it too.</p></details>
       <details><summary>The sideline</summary><p>The Sideline button opens three pages. Depth chart: who starts, how tired each player is, and his grades. Game plan: what your assistant calls if the play clock beats you, and when tired starters rest. Scouting: what the other team is good at and where to attack.</p></details>
       <details><summary>Grades</summary><p>Every player has an overall grade and a grade for each ability that matters at his position, from A+ (green) down to F- (red). An average high school player is about a C+; an A is a star. Tap a grade to see the number behind it. On the field, a player graded A- or better gets a star over his head when he has the ball; everyone else gets the arrow.</p></details>

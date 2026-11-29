@@ -2,6 +2,33 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.47.0",
+      "date": "2026-11-28",
+      "title": "Beyond the state, and banners",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Banners. The News tab opens on the rafters of your gym. A national championship, a state championship, an undefeated season and a first-place regular season each hang a banner in your school's colours with the year on it. Banners stay with the school, so a new job starts with bare rafters."
+        },
+        {
+          "tag": "new",
+          "text": "The showcase. Each solo dynasty season opens with one game against a strong school from another state, at home one year and away the next. Coach it or let your assistant; it does not count in the standings."
+        },
+        {
+          "tag": "new",
+          "text": "National top 25. An invented poll on the News tab follows the two strongest programs in every other state alongside your league. Your school is always shown, in the top 25 or not."
+        },
+        {
+          "tag": "new",
+          "text": "The national championship. Win your state without a loss or a tie and you are invited to play the best team from the rest of the country on a neutral field. The winner finishes number one."
+        },
+        {
+          "tag": "note",
+          "text": "Schools in other states are not simulated play by play; they win and lose by how strong their program is. The game you play against one of them is a full game."
+        }
+      ]
+    },
+    {
       "version": "0.46.0",
       "date": "2026-11-28",
       "title": "Run the program",
@@ -1739,14 +1766,19 @@
       "text": "Rename schools and pick colors, let the AI finish a week, remove a coach, hand the league to another coach, and let a new coach join after the season has started. Playable now."
     },
     {
-      "status": "planned",
+      "status": "testing",
       "title": "Regional and national",
-      "text": "More states, showcase games, rankings and a fictional national championship."
+      "text": "A showcase game against another state each season, an invented national top 25, and a national championship game for an unbeaten state champion. Playable now in solo dynasty."
     },
     {
       "status": "testing",
       "title": "Friday night broadcast",
       "text": "Slow-motion replays of touchdowns and turnovers, the player's name and line for the night after a big play, and a drive summary after a score. Playable now."
+    },
+    {
+      "status": "testing",
+      "title": "Banners",
+      "text": "Every title hangs a banner in your school's colours in the rafters. Playable now in solo dynasty."
     }
   ]
 }

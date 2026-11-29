@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.47.0 — 2026-11-28
+
+League package changed: the Edge Function is redeployed (shared leagues have no extra games and play as before).
+
+### Added
+- `packages/league/src/national.ts`: `ExtraGame`, `showcaseOf`, `nationalOf`, `extraMatch`, `recordExtra`, `simulateExtra`,
+  `nationalPoll`, `banners`, `cleanExtras`. `Dynasty.extras`; `SeasonRecord.showcase` and `.national`.
+- `playWeek` plays an unplayed showcase at week 0 of a solo dynasty; `nextSeason` plays an untaken national invitation
+  and writes both into the season's line.
+- Client: showcase and national championship cards on the season page (`DynastyGame.extra`), the rafters and the top 25
+  on the News tab. `tests/national.test.ts`.
+
 ## 0.46.0 — 2026-11-28
 
 League package changed: the Edge Function is redeployed (shared leagues have no office and play as before).

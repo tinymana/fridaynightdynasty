@@ -37,6 +37,10 @@ try {
   let s = await st();
   check('the dynasty starts in year 1, week 1', s.dynasty && s.dynasty.year === 1 && s.dynasty.week === 0 && s.dynasty.user === Number(job));
   check('standings list all eight schools', (await page.$$('#dyBody table tr')).length === 9);
+  // The showcase: one game against another state before the league season.
+  check('the season opens with a showcase against a school from another state', (await text('#dyBody .dy-next.extra')).includes('Showcase:') && (await page.$('#dyBody [data-extra="showcase:play"]')) !== null);
+  await page.click('#dyBody [data-extra="showcase:sim"]'); await sleep(1500);
+  check('an assistant can coach it, and the score is written on the season page', /Showcase: (beat|lost to|tied) .*\d+–\d+/.test(await text('#dyBody .dy-next.extra.done')) && (await page.$('#dyBody [data-extra]')) === null);
   await page.screenshot({ path: `${out}/dynasty-week1.png` });
 
   // Rename my school and change its colours.
@@ -184,6 +188,23 @@ try {
   await page.click('#offNext'); await sleep(80);
   await page.click('#dyNext');
   await sleep(150);
+  s = await st();
+  await page.click('#dyNews'); await sleep(100);
+  check('the news page has the rafters and a national top 25 with my school placed', (await page.$('#dyBody .rafters')) !== null && (await page.$$('#dyBody table.poll tr')).length >= 26 && (await page.$('#dyBody table.poll tr.me')) !== null);
+  // Hang some banners: make last year a perfect one in the save and look again.
+  await page.evaluate(() => {
+    localStorage.setItem('check.orig', localStorage.getItem('fnd.dynasty.v1'));
+    const d = JSON.parse(localStorage.getItem('fnd.dynasty.v1'));
+    d.history[0] = { ...d.history[0], champion: d.user, school: d.user, record: [9, 0, 0], place: 1, national: 'w' };
+    d.history.unshift({ ...d.history[0], year: 0, national: undefined, record: [7, 2, 0], place: 1, champion: (d.user + 1) % 8 });
+    localStorage.setItem('fnd.dynasty.v1', JSON.stringify(d));
+  });
+  await page.reload(); await sleep(400); await page.click('#title'); await sleep(150); await page.click('#dynastyBtn'); await sleep(200);
+  await page.click('#dyNews'); await sleep(150);
+  check('a national title, a state title and an unbeaten season each hang a banner', (await page.$$('#dyBody .banner')).length === 4 && (await page.$('#dyBody .banner.national')) !== null);
+  await page.screenshot({ path: `${out}/dynasty-rafters.png`, fullPage: true });
+  await page.evaluate(() => { localStorage.setItem('fnd.dynasty.v1', localStorage.getItem('check.orig')); localStorage.removeItem('check.orig'); });
+  await page.reload(); await sleep(400); await page.click('#title'); await sleep(150); await page.click('#dynastyBtn'); await sleep(200);
   s = await st();
   await page.click('#dyNews'); await sleep(100);
   check('year 2 starts fresh with the trophy case kept', s.dynasty.year === 2 && s.dynasty.week === 0 && s.dynasty.results === 0 && (await text('#dyBody')).includes('Trophy case'));
