@@ -2,6 +2,21 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.50.1",
+      "date": "2026-11-29",
+      "title": "The rest of the stories",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Raquel, parts eleven to sixteen: the story now runs to its ending, then starts over."
+        },
+        {
+          "tag": "new",
+          "text": "25 more lines for any gap, 10 more advertisements and 12 more jokes. The announcer now has 704 recorded takes."
+        }
+      ]
+    },
+    {
       "version": "0.50.0",
       "date": "2026-11-29",
       "title": "Play-by-play, colour and stories",

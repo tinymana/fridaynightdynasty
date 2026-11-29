@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.50.1 — 2026-11-29
+
+### Added
+- 53 clips: `raquel_11..16`, `fill_31..55`, `ad_17..26`, `joke_19..30`. 704 clips in all.
+
 ## 0.50.0 — 2026-11-29
 
 Client and site only.
