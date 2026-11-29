@@ -176,6 +176,9 @@
   /* The score, the clock, Menu and Sideline stay at the top of the screen however far the page is scrolled. */
   #top { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-top: 4px; margin-top: -4px; }
   #game.practice #top { position: static; }
+  .sh-office { margin-top: 14px; border: 2px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .sh-office summary { cursor: pointer; font-size: 16px; }
+  .sh-office .sl-job { margin-top: 8px; }
   /* The game menu: everything that used to sit in the bar all the time. The game waits while it is open. */
   #pause { position: fixed; inset: 0; background: rgba(8, 9, 20, 0.92); z-index: 6; display: flex; align-items: flex-start; justify-content: center; padding: 10px; overflow: auto; }
   .pm-box { max-width: 520px; display: grid; gap: 8px; }

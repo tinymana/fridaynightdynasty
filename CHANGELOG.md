@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.44.0 — 2026-11-28
+
+Online code changed: the Edge Function is redeployed.
+
+### Added
+- `claimSchool` after the season has started: a coach without a school takes over an AI school that is not in a game.
+- `leaveLeague`, `removeCoach`, `handOverLeague` (actions `leagueLeave`, `leagueRemove`, `leagueHandOver`). A vacated
+  school loses its open room, its coach's choices for next year and his call-ups.
+- League office on the league page, with a second press to confirm; a Join this league panel for a coach without a school.
+
 ## 0.43.0 — 2026-11-28
 
 Client only: no function redeploy.

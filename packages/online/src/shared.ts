@@ -103,14 +103,61 @@ export function editLeagueSchool(l: SharedLeague, coachId: string, school: unkno
 
 export const schoolOf = (l: SharedLeague, coachId: string): number => l.coaches.findIndex((c) => c?.id === coachId);
 
-/** Takes a school, or moves to another one, while the league is still gathering. */
+/** True while one of this week's games involving the school is being played in a room. */
+const inGame = (l: SharedLeague, school: number): boolean => Object.keys(l.rooms).some((k) => k.split('-').map(Number).includes(school));
+
+/** The school goes back to the AI: its coach's choices for next year go with him, and nobody is left to make his call-ups. */
+function vacate(l: SharedLeague, school: number): void {
+  l.coaches[school] = null;
+  for (const k of Object.keys(l.rooms)) if (k.split('-').map(Number).includes(school)) delete l.rooms[k];
+  if (l.nextFocus) { const { [school]: _f, ...rest } = l.nextFocus; l.nextFocus = rest; }
+  if (l.nextRecruits) { const { [school]: _r, ...rest } = l.nextRecruits; l.nextRecruits = rest; }
+  if (l.dynasty.plans) l.dynasty = { ...l.dynasty, plans: l.dynasty.plans.map((p, i) => (p && i === school ? { ...p, callUps: [] } : p)) };
+}
+
+/**
+ * Takes a school. While the league is gathering a coach may also move to another one. Once the season has started a
+ * coach without a school may still join: he takes over a school the AI was running, with its record so far.
+ */
 export function claimSchool(l: SharedLeague, coach: Coach, school: unknown, now: number): void {
-  if (l.state !== 'lobby') throw new RoomError('in_progress', 'The season has started. Schools are set.');
   if (typeof school !== 'number' || !Number.isInteger(school) || school < 0 || school >= LEAGUE_SIZE) throw new RoomError('bad_request', 'Choose a school.');
   if (l.coaches[school] && l.coaches[school]!.id !== coach.id) throw new RoomError('taken', 'Another coach already has that school.');
+  if (l.state !== 'lobby') {
+    if (schoolOf(l, coach.id) >= 0) throw new RoomError('in_progress', 'You already coach a school. Schools change hands between seasons.');
+    if (inGame(l, school)) throw new RoomError('in_progress', 'That school is in the middle of a game. Try again when it ends.');
+    l.coaches[school] = coach;
+    l.updatedAt = now;
+    return;
+  }
   const had = schoolOf(l, coach.id);
   if (had >= 0) l.coaches[had] = null;
   l.coaches[school] = coach;
+  l.updatedAt = now;
+}
+
+/** A coach gives up his school. The AI runs it from here; his games so far stand. */
+export function leaveLeague(l: SharedLeague, coachId: string, now: number): void {
+  const school = schoolOf(l, coachId);
+  if (school < 0) throw new RoomError('bad_request', 'You do not coach a school in this league.');
+  vacate(l, school);
+  l.updatedAt = now;
+}
+
+/** Commissioner only: takes a school away from its coach and gives it to the AI. */
+export function removeCoach(l: SharedLeague, coachId: string, school: unknown, now: number): void {
+  if (l.commissioner.id !== coachId) throw new RoomError('not_host', 'Only the commissioner can remove a coach.', 403);
+  if (typeof school !== 'number' || !Number.isInteger(school) || school < 0 || school >= LEAGUE_SIZE || !l.coaches[school]) throw new RoomError('bad_request', 'No coach has that school.');
+  if (l.coaches[school]!.id === coachId) throw new RoomError('bad_request', 'To give up your own school, leave the league.');
+  vacate(l, school);
+  l.updatedAt = now;
+}
+
+/** Commissioner only: hands the league to the coach of another school. */
+export function handOverLeague(l: SharedLeague, coachId: string, school: unknown, now: number): void {
+  if (l.commissioner.id !== coachId) throw new RoomError('not_host', 'Only the commissioner can hand the league over.', 403);
+  const to = typeof school === 'number' && Number.isInteger(school) ? l.coaches[school] ?? null : null;
+  if (!to || to.id === coachId) throw new RoomError('bad_request', 'Choose another coach in the league.');
+  l.commissioner = { ...to };
   l.updatedAt = now;
 }
 
