@@ -84,6 +84,75 @@ describe('gathering a league', () => {
   });
 });
 
+describe('the league office', () => {
+  it('a coach can join after the season starts by taking over a school the AI runs', async () => {
+    const { w, a, c, code } = await league();
+    await w.call({ action: 'leagueStart', token: a, code });
+    const d = await w.enter('COACH D');
+    const e = await w.enter('COACH E');
+    const before = (await w.call({ action: 'league', token: d, code })).league!;
+    expect(before.you).toBe(-1);
+    const free = before.schools.findIndex((s) => !s.coach);
+    const joined = (await w.call({ action: 'leagueClaim', token: d, code, school: free })).league!;
+    expect(joined.you).toBe(free);
+    expect(joined.schools[free].coach).toBe('COACH D');
+    // One school each, and nobody takes a school that has a coach.
+    expect((await w.call({ action: 'leagueClaim', token: d, code, school: joined.schools.findIndex((s) => !s.coach) })).error!.code).toBe('in_progress');
+    expect((await w.call({ action: 'leagueClaim', token: e, code, school: free })).error!.code).toBe('taken');
+    // He plays this week's game unless the AI had already played it before he arrived.
+    const sat = await w.call({ action: 'leaguePlay', token: d, code });
+    const played = joined.games.find((g) => g.home === free || g.away === free)!.score !== null;
+    if (played) expect(sat.error!.code).toBe('bad_request'); else expect(sat.room).toBeTruthy();
+    // A school in the middle of a game cannot be taken until the game ends.
+    const mine = joined.games.find((g) => g.home === joined.schools.findIndex((s) => s.coach === 'COACH C') || g.away === joined.schools.findIndex((s) => s.coach === 'COACH C'))!;
+    const cSchool = joined.schools.findIndex((s) => s.coach === 'COACH C');
+    const opp = mine.home === cSchool ? mine.away : mine.home;
+    if (!joined.schools[opp].coach) {
+      await w.call({ action: 'leaguePlay', token: c, code });
+      expect((await w.call({ action: 'leagueClaim', token: e, code, school: opp })).error!.code).toBe('in_progress');
+    }
+  });
+
+  it('a coach can leave, and the commissioner can remove a coach; the AI takes the school', async () => {
+    const { w, a, b, c, code } = await league();
+    await w.call({ action: 'leagueStart', token: a, code });
+    const v = (await w.call({ action: 'league', token: a, code })).league!;
+    const bSchool = v.schools.findIndex((s) => s.coach === 'COACH B');
+    const cSchool = v.schools.findIndex((s) => s.coach === 'COACH C');
+    expect((await w.call({ action: 'leagueRemove', token: b, code, school: cSchool })).error!.code).toBe('not_host');
+    expect((await w.call({ action: 'leagueRemove', token: a, code, school: v.you })).error!.code).toBe('bad_request');
+    expect((await w.call({ action: 'leagueRemove', token: a, code, school: v.schools.findIndex((s) => !s.coach) })).error!.code).toBe('bad_request');
+    // The commissioner is waiting in a game for a coach who never comes: removing him frees the game.
+    expect((await w.call({ action: 'leaguePlay', token: a, code })).room!.state).toBe('lobby');
+    const after = (await w.call({ action: 'leagueRemove', token: a, code, school: bSchool })).league!;
+    expect(after.schools[bSchool].coach).toBeNull();
+    const game = after.games.find((g) => g.home === v.you || g.away === v.you)!;
+    expect(game.open).toBe(false);
+    expect(game.human.filter(Boolean).length).toBe(1);
+    expect((await w.call({ action: 'leaguePlay', token: a, code })).room!.state).not.toBe('lobby');
+    expect((await w.call({ action: 'league', token: b, code })).league!.you).toBe(-1);
+    // Leaving is the coach's own choice, once.
+    expect((await w.call({ action: 'leagueLeave', token: c, code })).league!.schools[cSchool].coach).toBeNull();
+    expect((await w.call({ action: 'leagueLeave', token: c, code })).error!.code).toBe('bad_request');
+    // A removed coach can come back to a school the AI is running.
+    expect((await w.call({ action: 'leagueClaim', token: b, code, school: cSchool })).league!.you).toBe(cSchool);
+  });
+
+  it('the commissioner can hand the league to another coach', async () => {
+    const { w, a, b, code } = await league();
+    const v = (await w.call({ action: 'league', token: a, code })).league!;
+    const bSchool = v.schools.findIndex((s) => s.coach === 'COACH B');
+    expect((await w.call({ action: 'leagueHandOver', token: b, code, school: v.you })).error!.code).toBe('not_host');
+    expect((await w.call({ action: 'leagueHandOver', token: a, code, school: v.schools.findIndex((s) => !s.coach) })).error!.code).toBe('bad_request');
+    expect((await w.call({ action: 'leagueHandOver', token: a, code, school: v.you })).error!.code).toBe('bad_request');
+    const handed = (await w.call({ action: 'leagueHandOver', token: a, code, school: bSchool })).league!;
+    expect(handed.isCommissioner).toBe(false);
+    expect(handed.commissioner).toBe('COACH B');
+    expect((await w.call({ action: 'leagueStart', token: a, code })).error!.code).toBe('not_host');
+    expect((await w.call({ action: 'leagueStart', token: b, code })).league!.state).toBe('season');
+  });
+});
+
 describe('a week with coaches in it', () => {
   it('a game between two coaches starts only when both sit down, and its result goes in the league and both careers', async () => {
     const { w, a, b, code } = await league();

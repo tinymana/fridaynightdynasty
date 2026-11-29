@@ -20,7 +20,7 @@ export const REGULAR_WEEKS = LEAGUE_SIZE - 1;
 export const FINAL_WEEK = REGULAR_WEEKS + 1;
 /**
  * The last week with a game in it. A season with a bracket has semifinals and a final; a season without (a dynasty
- * saved before brackets, until its next season starts, and leagues with friends) ends with first against second.
+ * saved before brackets, until its next season starts) ends with first against second.
  */
 export const lastWeek = (d: { bracket?: boolean }): number => (d.bracket ? FINAL_WEEK : REGULAR_WEEKS);
 /** True once the champion is crowned. */

@@ -4,7 +4,7 @@ import {
   type Coach, type GameResult, type Room,
 } from './room';
 import {
-  LEAGUE_CODE, claimSchool, createShared, editLeagueSchool, forceWeek, gameOf, leagueBook, setLeagueCallUp, setLeagueFocus, setLeagueRecruits, takeLeagueJob, nextSharedSeason, recordGame, roomKey, roomLeague, startSeason, stepLeague, viewLeague,
+  LEAGUE_CODE, claimSchool, handOverLeague, leaveLeague, removeCoach, createShared, editLeagueSchool, forceWeek, gameOf, leagueBook, setLeagueCallUp, setLeagueFocus, setLeagueRecruits, takeLeagueJob, nextSharedSeason, recordGame, roomKey, roomLeague, startSeason, stepLeague, viewLeague,
   type SharedLeague,
 } from './shared';
 import { checkSave, type SaveMeta, type StoredSave } from './save';
@@ -302,6 +302,33 @@ export function createApi(store: Store, now: () => number = Date.now): (body: un
       const me = await auth(body);
       return store.withLeague(codeOf(body), (l) => {
         takeLeagueJob(l, me, body['school'], now());
+        return { league: viewLeague(l, me.id) };
+      });
+    },
+
+    /** A coach gives up his school; the AI takes it. */
+    async leagueLeave(body) {
+      const me = await auth(body);
+      return store.withLeague(codeOf(body), (l) => {
+        leaveLeague(l, me.id, now());
+        return { league: viewLeague(l, me.id) };
+      });
+    },
+
+    /** Commissioner only: remove the coach of a school. */
+    async leagueRemove(body) {
+      const me = await auth(body);
+      return store.withLeague(codeOf(body), (l) => {
+        removeCoach(l, me.id, body['school'], now());
+        return { league: viewLeague(l, me.id) };
+      });
+    },
+
+    /** Commissioner only: make the coach of a school the commissioner. */
+    async leagueHandOver(body) {
+      const me = await auth(body);
+      return store.withLeague(codeOf(body), (l) => {
+        handOverLeague(l, me.id, body['school'], now());
         return { league: viewLeague(l, me.id) };
       });
     },

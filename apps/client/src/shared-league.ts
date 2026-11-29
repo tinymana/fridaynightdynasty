@@ -14,6 +14,12 @@ export interface SharedApi {
   create(state: string, setup: GameSetup): Promise<LeagueView>;
   get(code: string): Promise<LeagueView>;
   claim(code: string, school: number): Promise<LeagueView>;
+  /** Gives up my school; the AI runs it from here. */
+  leave(code: string): Promise<LeagueView>;
+  /** Commissioner: takes a school away from its coach. */
+  remove(code: string, school: number): Promise<LeagueView>;
+  /** Commissioner: makes the coach of a school the commissioner. */
+  handOver(code: string, school: number): Promise<LeagueView>;
   start(code: string): Promise<LeagueView>;
   force(code: string): Promise<LeagueView>;
   next(code: string): Promise<LeagueView>;
@@ -66,6 +72,8 @@ export class SharedLeagueScreen {
   private inviteMsg = '';
   /** The commissioner has pressed the force button once and is being asked to confirm. Kept here so a redraw does not lose it. */
   private forceArmed = false;
+  /** A league-office button pressed once and waiting for the second press: 'leave', 'remove:3' or 'hand:3'. */
+  private armed = '';
   private lastWeek = -1;
 
   constructor(private readonly root: HTMLElement, private readonly title: HTMLElement, private readonly host: SharedHost) {}
@@ -154,7 +162,7 @@ export class SharedLeagueScreen {
     // Only redraw when something changed, so a button is never replaced under the coach's finger.
     if (v.week !== this.lastWeek) this.forceArmed = false;
     this.lastWeek = v.week;
-    const stamp = JSON.stringify(v) + this.message + this.editing + this.forceArmed;
+    const stamp = JSON.stringify(v) + this.message + this.editing + this.forceArmed + this.armed;
     if (stamp === this.drawn || (this.editing >= 0 && this.root.querySelector('#sf'))) return;
     this.drawn = stamp;
     const state = stateByCode(v.stateCode);
@@ -166,7 +174,17 @@ export class SharedLeagueScreen {
       ? (this.editing >= 0 ? schoolFormHtml(v.schools[this.editing]) : `<div class="orow center" style="margin-top:12px"><label class="pick">Commissioner: rename a school <select id="shEdit"><option value="">Choose\u2026</option>${v.schools.map((s, i) => `<option value="${i}">${esc(s.name)} ${esc(s.mascot)}</option>`).join('')}</select></label></div>`)
       : '';
     BRACKET = v.bracket;
-    const foot = `${editor}<div class="orow center" style="margin-top:14px">${v.state === 'season' ? '<button class="seg on" id="shBook">League book: stats, records, awards, the paper</button>' : ''}<button class="seg" id="shBack">Main menu</button></div><div id="shMsg" class="sl-note" role="status" aria-live="polite" style="text-align:center">${esc(this.message)}</div>`;
+    // The league office: leaving, and the commissioner's tools for coaches who have gone quiet.
+    const others = v.schools.map((s, i) => ({ s, i })).filter(({ s, i }) => s.coach && i !== v.you);
+    const sure = (id: string, label: string, ask: string): string => `<button class="seg mini${this.armed === id ? ' on' : ''}" data-office="${id}">${this.armed === id ? ask : label}</button>`;
+    const officeRows = [
+      v.you >= 0 ? `<div class="sl-job"><span>You coach ${esc(v.schools[v.you].name)}. If you leave, the AI runs the school and your games so far stand.</span>${sure('leave', 'Give up my school', 'Really leave?')}</div>` : '',
+      ...(v.isCommissioner ? others.map(({ s, i }) => `<div class="sl-job"><span><b>${esc(s.coach!)}</b>, ${esc(s.name)}</span><span class="orow">${sure(`remove:${i}`, 'Remove', 'Really remove?')}${sure(`hand:${i}`, 'Make commissioner', 'Really hand over?')}</span></div>`) : []),
+    ].filter(Boolean);
+    const office = officeRows.length ? `<details class="sh-office"${this.armed ? ' open' : ''}><summary>League office</summary>${v.isCommissioner && others.length ? '<p class="sl-note">Removing a coach gives his school to the AI. A new coach can take it over with the league code.</p>' : ''}${officeRows.join('')}</details>` : '';
+    const join = v.state === 'season' && v.you < 0 && v.schools.some((s) => !s.coach)
+      ? `<div class="dy-next"><div class="big">Join this league</div><div>Take over a school the AI is running. You get its record so far and play from this week on.</div><div class="orow">${v.schools.map((s, i) => (s.coach ? '' : `<button class="seg" data-take="${i}">${esc(s.name)} ${esc(s.mascot)}</button>`)).join('')}</div></div>` : '';
+    const foot = `${office}${editor}<div class="orow center" style="margin-top:14px">${v.state === 'season' ? '<button class="seg on" id="shBook">League book: stats, records, awards, the paper</button>' : ''}<button class="seg" id="shBack">Main menu</button></div><div id="shMsg" class="sl-note" role="status" aria-live="polite" style="text-align:center">${esc(this.message)}</div>`;
 
     if (v.state === 'lobby') {
       const coaches = v.schools.filter((s) => s.coach).length;
@@ -206,7 +224,7 @@ export class SharedLeagueScreen {
       const past = v.history.length ? `<h3>Champions</h3>${[...v.history].reverse().slice(0, 8).map((h) => `<div class="dy-game${h.champion === v.you ? ' me' : ''}"><span>Year ${h.year}: ${esc(v.schools[h.champion].name)}${who(h.champion)}</span><span>beat ${esc(v.schools[h.runnerUp].name)}</span></div>`).join('')}` : '';
       const force = v.isCommissioner && !v.over && v.games.some((g) => !g.score && (g.human[0] || g.human[1]))
         ? `<div class="orow center" style="margin-top:10px"><button class="seg" id="shForce">${v.forced ? 'Moving the week on…' : this.forceArmed ? 'Really? Coaches who have not played get an AI result' : 'Commissioner: let the AI finish this week'}</button></div>` : '';
-      this.root.innerHTML = `${head}${next}<div class="dy-cols"><div><h3>Standings</h3><table><tr><th>#</th><th>School</th><th>Record</th><th>PF</th><th>PA</th></tr>${rows}</table></div><div>${games}${last}${past}</div></div>${force}${foot}`;
+      this.root.innerHTML = `${head}${join}${next}<div class="dy-cols"><div><h3>Standings</h3><table><tr><th>#</th><th>School</th><th>Record</th><th>PF</th><th>PA</th></tr>${rows}</table></div><div>${games}${last}${past}</div></div>${force}${foot}`;
       this.root.querySelector('#shNext')?.addEventListener('click', () => void this.act(() => this.host.api.next(v.code)));
       this.root.querySelectorAll<HTMLElement>('[data-recruit]').forEach((el) => el.addEventListener('click', () => void this.act(() => this.host.api.recruit(v.code, toggleRecruit(v.plan.recruits, el.dataset.recruit as RecruitId)))));
       this.root.querySelectorAll<HTMLElement>('[data-job]').forEach((el) => el.addEventListener('click', () => void this.act(() => this.host.api.job(v.code, Number(el.dataset.job)))));
@@ -239,6 +257,15 @@ export class SharedLeagueScreen {
       });
     }
     this.root.querySelector('#shBack')!.addEventListener('click', () => { this.close(); this.host.back(); });
+    this.root.querySelectorAll<HTMLElement>('[data-take]').forEach((el) => el.addEventListener('click', () => void this.act(() => this.host.api.claim(v.code, Number(el.dataset.take)))));
+    this.root.querySelectorAll<HTMLElement>('[data-office]').forEach((el) => el.addEventListener('click', () => {
+      const id = el.dataset.office!;
+      // The first press asks; the second does it.
+      if (this.armed !== id) { this.armed = id; this.render(); return; }
+      this.armed = '';
+      const [what, n] = id.split(':');
+      void this.act(() => (what === 'leave' ? this.host.api.leave(v.code) : what === 'remove' ? this.host.api.remove(v.code, Number(n)) : this.host.api.handOver(v.code, Number(n))));
+    }));
     this.root.querySelector('#shInvite')?.addEventListener('click', () => { void this.host.invite?.(v.code).then((msg) => { this.inviteMsg = msg; this.render(); }); });
     this.root.querySelector('#shBook')?.addEventListener('click', () => { this.close(); this.host.openBook(v.code); });
     this.root.querySelector('#shEdit')?.addEventListener('change', (e) => {

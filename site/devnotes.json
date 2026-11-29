@@ -2,6 +2,33 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.44.0",
+      "date": "2026-11-28",
+      "title": "The league office",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Join a league late. After the season has started, a coach with the league code can take over any school the AI is running, with its record so far."
+        },
+        {
+          "tag": "new",
+          "text": "Leave a league. Give up your school from the League office at the bottom of the league page; the AI runs it from there and your games stand."
+        },
+        {
+          "tag": "new",
+          "text": "Commissioner: remove a coach. His school goes to the AI, and a game that was waiting on him is freed up so the other coach can play."
+        },
+        {
+          "tag": "new",
+          "text": "Commissioner: hand the league to another coach."
+        },
+        {
+          "tag": "note",
+          "text": "Leagues with friends already end with semifinals and a final. The roadmap said otherwise and has been corrected."
+        }
+      ]
+    },
+    {
       "version": "0.43.0",
       "date": "2026-11-28",
       "title": "Stadium sound, a mixer and stars",
@@ -1648,14 +1675,14 @@
       "text": "The recorded stadium voice is in. Next: one voice for every line, and new lines for down and distance, yardage, lead changes and the weather."
     },
     {
-      "status": "next",
+      "status": "testing",
       "title": "Playoffs with friends",
-      "text": "Still to come: a bracket in leagues with friends, which today end with first place against second."
+      "text": "Leagues with friends end with semifinals and a state final, the same as solo dynasty. Playable now."
     },
     {
-      "status": "next",
+      "status": "testing",
       "title": "Commissioner tools",
-      "text": "Renaming schools and picking colors is in. Still to come: joining late, handing over a school and removing a coach."
+      "text": "Rename schools and pick colors, let the AI finish a week, remove a coach, hand the league to another coach, and let a new coach join after the season has started. Playable now."
     },
     {
       "status": "planned",

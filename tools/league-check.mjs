@@ -135,6 +135,35 @@ try {
   await sleep(300);
   check('the menu remembers the league', (await text(a, '#lgMine')).includes(code));
   check('a game between two coaches counts in the career record', /career record/.test(await text(a, '#oCareer')));
+  // The league office: a late joiner, a removal and a hand-over.
+  const toLeague = async (p) => {
+    if (await p.$eval('#shared', (e) => !e.classList.contains('hidden'))) return;
+    await p.$eval('#lgCode', (e) => { e.value = ''; });
+    await p.type('#lgCode', code);
+    await p.click('#lgJoin');
+    await p.waitForSelector('#shared:not(.hidden) #shBack', { timeout: 15000 });
+  };
+  const twice = async (p, sel) => { await p.$eval('.sh-office', (e) => { e.open = true; }); await p.click(sel); await sleep(200); await p.click(sel); };
+  const c = await open('late');
+  await signIn(c, 'Coach Cy', '3333');
+  await toLeague(c);
+  await c.waitForSelector('#shBody [data-take]', { timeout: 15000 });
+  check('a coach who arrives after the season started is offered the AI schools', (await text(c, '#shBody')).includes('Join this league') && (await c.$$('#shBody [data-take]')).length === 6);
+  const took = await c.$eval('#shBody [data-take]', (e) => e.dataset.take);
+  await c.click('#shBody [data-take]');
+  check('he takes one over and is in the standings as its coach', await until(async () => (await c.$('#shBody [data-take]')) === null && (await text(c, '#shBody')).includes('COACH CY')));
+  await toLeague(a); await toLeague(b);
+  await until(async () => (await text(a, '#shBody')).includes('COACH CY'));
+  check('a coach has only the leave button in the league office', (await b.$('#shBody [data-office="leave"]')) !== null && (await b.$('#shBody [data-office^="remove:"]')) === null);
+  check('the commissioner can remove or promote each other coach', (await a.$$('#shBody [data-office^="remove:"]')).length === 2 && (await a.$$('#shBody [data-office^="hand:"]')).length === 2);
+  await a.$eval('.sh-office', (e) => { e.open = true; });
+  await a.click(`#shBody [data-office="remove:${took}"]`); await sleep(200);
+  check('the first press only asks', (await text(a, `#shBody [data-office="remove:${took}"]`)).includes('Really') && (await text(a, '#shBody')).includes('COACH CY'));
+  await a.screenshot({ path: `${out}/league-office.png`, fullPage: true });
+  await a.click(`#shBody [data-office="remove:${took}"]`);
+  check('the second removes him, and he is offered the schools again', await until(async () => !(await text(a, '#shBody')).includes('COACH CY')) && await until(async () => (await c.$('#shBody [data-take]')) !== null));
+  await twice(a, '#shBody [data-office="hand:7"]');
+  check('handing the league over moves the commissioner tools to the other coach', await until(async () => (await b.$('#shEdit')) !== null && (await a.$('#shEdit')) === null));
   console.log('final score', fa.score, 'league', JSON.stringify((await st(b)).league));
 } catch (e) {
   errors.push(String(e));
