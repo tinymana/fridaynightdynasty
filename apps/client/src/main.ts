@@ -795,6 +795,7 @@ function playClockExpired(): void {
 function commit(off: OffDecision, def: DefDecision): void {
   fillCount = 0;
   playsSinceAd++;
+  playsSinceTale++;
   const s = game.state;
   const offTeam = s.possession;
   const los = s.phase === 'conversion' ? RULES.twoPointFrom : s.yardLine;
@@ -1822,6 +1823,8 @@ let fillTimer = 0;
 let fillCount = 0;
 let adsThisGame = 0;
 let playsSinceAd = 4;
+let talesThisGame = 0;
+let playsSinceTale = 6;
 function scheduleFill(delay: number): void {
   if (fillTimer) return;
   fillTimer = window.setTimeout(() => { fillTimer = 0; fillAir(); }, delay);
@@ -1859,8 +1862,11 @@ function fillAir(): void {
     fillCount = 9;
     return;
   }
-  const line = fillLine();
+  // A coach who is taking his time gets a tall tale: a long one, once or twice a night. The play cuts it off.
+  const tale = talesThisGame < [1, 2, 4][talk]! && (fillCount >= 1 || Math.random() < 0.08) && playsSinceTale >= 6;
+  const line = tale ? 'tale' : fillLine();
   if (callFresh(line) || (line !== 'fill' && callFresh('fill'))) {
+    if (tale) { talesThisGame++; playsSinceTale = 0; }
     fillCount++;
     // Still thinking? He will find something else to say in a while.
     scheduleFill(7000 + Math.random() * 4000);
@@ -2338,6 +2344,8 @@ function openingToss(opts: GameOptions): void {
       resetPaGame();
       adsThisGame = 0;
       playsSinceAd = 4;
+      talesThisGame = 0;
+      playsSinceTale = 3;
       const night = occasion === 'championship' ? 'welcome_title' : dynastyGame?.rivalry ? 'welcome_rivalry' : occasion === 'homecoming' ? 'welcome_homecoming' : occasion === 'seniorNight' ? 'welcome_senior' : 'welcome';
       call(hasRecording(night) ? night : 'welcome');
       // And a word about the night itself.

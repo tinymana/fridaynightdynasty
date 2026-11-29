@@ -1,0 +1,614 @@
+[
+ {
+  "clip": "snap_pass_1",
+  "text": "Back to pass."
+ },
+ {
+  "clip": "snap_pass_2",
+  "text": "He drops back."
+ },
+ {
+  "clip": "snap_pass_3",
+  "text": "The quarterback takes the snap and looks downfield."
+ },
+ {
+  "clip": "snap_pass_4",
+  "text": "He is going to throw it."
+ },
+ {
+  "clip": "snap_pass_5",
+  "text": "Play action. He is looking deep."
+ },
+ {
+  "clip": "snap_pass_6",
+  "text": "Three step drop."
+ },
+ {
+  "clip": "snap_pass_7",
+  "text": "He has time. He is looking, looking."
+ },
+ {
+  "clip": "snap_pass_8",
+  "text": "Here comes the rush."
+ },
+ {
+  "clip": "snap_run_1",
+  "text": "Handoff."
+ },
+ {
+  "clip": "snap_run_2",
+  "text": "They give it to the back."
+ },
+ {
+  "clip": "snap_run_3",
+  "text": "He takes the handoff and looks for a hole."
+ },
+ {
+  "clip": "snap_run_4",
+  "text": "They are running it."
+ },
+ {
+  "clip": "snap_run_5",
+  "text": "Here comes the run."
+ },
+ {
+  "clip": "snap_run_6",
+  "text": "A handoff up the middle."
+ },
+ {
+  "clip": "snap_run_7",
+  "text": "He takes it wide."
+ },
+ {
+  "clip": "snap_run_8",
+  "text": "They pound it inside."
+ },
+ {
+  "clip": "snap_1",
+  "text": "Here is the snap."
+ },
+ {
+  "clip": "snap_2",
+  "text": "The ball is snapped."
+ },
+ {
+  "clip": "snap_3",
+  "text": "And they are under way."
+ },
+ {
+  "clip": "snap_4",
+  "text": "Set. Hut."
+ },
+ {
+  "clip": "snap_5",
+  "text": "Here we go."
+ },
+ {
+  "clip": "snap_6",
+  "text": "The center snaps it."
+ },
+ {
+  "clip": "form_singleback_1",
+  "text": "One back behind the quarterback."
+ },
+ {
+  "clip": "form_singleback_2",
+  "text": "A single back set."
+ },
+ {
+  "clip": "form_singleback_3",
+  "text": "Balanced look. They could run or throw from this."
+ },
+ {
+  "clip": "form_iform_1",
+  "text": "They line up in the I formation."
+ },
+ {
+  "clip": "form_iform_2",
+  "text": "Two backs lined up behind the quarterback. That is old school football."
+ },
+ {
+  "clip": "form_iform_3",
+  "text": "The fullback is in. Somebody is about to get blocked."
+ },
+ {
+  "clip": "form_shotgun_1",
+  "text": "The quarterback is back in the shotgun."
+ },
+ {
+  "clip": "form_shotgun_2",
+  "text": "Shotgun formation. Look for the pass."
+ },
+ {
+  "clip": "form_shotgun_3",
+  "text": "He is five yards deep. They want to throw it."
+ },
+ {
+  "clip": "form_spread_1",
+  "text": "They spread the field with four receivers."
+ },
+ {
+  "clip": "form_spread_2",
+  "text": "Receivers everywhere. Good luck covering all of them."
+ },
+ {
+  "clip": "form_spread_3",
+  "text": "A wide open look. The defense has to cover sideline to sideline."
+ },
+ {
+  "clip": "form_heavy_1",
+  "text": "They bring in the big fellas."
+ },
+ {
+  "clip": "form_heavy_2",
+  "text": "A heavy set. Everybody in the stadium knows what is coming."
+ },
+ {
+  "clip": "form_heavy_3",
+  "text": "Extra linemen in the game. They are going to run it right at them."
+ },
+ {
+  "clip": "color_run_good_1",
+  "text": "Good push up front on that one."
+ },
+ {
+  "clip": "color_run_good_2",
+  "text": "The line opened a hole you could drive a school bus through."
+ },
+ {
+  "clip": "color_run_good_3",
+  "text": "He ran through that tackle like it owed him money."
+ },
+ {
+  "clip": "color_run_good_4",
+  "text": "That is how you run the football."
+ },
+ {
+  "clip": "color_run_good_5",
+  "text": "Nice vision by the running back."
+ },
+ {
+  "clip": "color_run_good_6",
+  "text": "He kept his legs moving. Coaches love that."
+ },
+ {
+  "clip": "color_run_bad_1",
+  "text": "Nowhere to run on that one."
+ },
+ {
+  "clip": "color_run_bad_2",
+  "text": "The defense was waiting for him."
+ },
+ {
+  "clip": "color_run_bad_3",
+  "text": "They saw that coming from the parking lot."
+ },
+ {
+  "clip": "color_run_bad_4",
+  "text": "He ran into a wall of jerseys."
+ },
+ {
+  "clip": "color_run_bad_5",
+  "text": "That one was over before it started."
+ },
+ {
+  "clip": "color_pass_good_1",
+  "text": "A nice throw and catch."
+ },
+ {
+  "clip": "color_pass_good_2",
+  "text": "He put that one right on the numbers."
+ },
+ {
+  "clip": "color_pass_good_3",
+  "text": "Soft hands on that young man."
+ },
+ {
+  "clip": "color_pass_good_4",
+  "text": "The quarterback had all day back there."
+ },
+ {
+  "clip": "color_pass_good_5",
+  "text": "That is a throw you can frame and hang on the wall."
+ },
+ {
+  "clip": "color_pass_good_6",
+  "text": "Pitch and catch. Just like in the back yard."
+ },
+ {
+  "clip": "color_pass_bad_1",
+  "text": "Just out of reach."
+ },
+ {
+  "clip": "color_pass_bad_2",
+  "text": "A little too much on that one."
+ },
+ {
+  "clip": "color_pass_bad_3",
+  "text": "He will want that one back."
+ },
+ {
+  "clip": "color_pass_bad_4",
+  "text": "Good coverage on the play."
+ },
+ {
+  "clip": "color_pass_bad_5",
+  "text": "That ball had a family. It is going home to them now."
+ },
+ {
+  "clip": "color_pass_bad_6",
+  "text": "Nobody within ten yards of it. I do not know who that was for."
+ },
+ {
+  "clip": "color_defense_1",
+  "text": "What a stick by the defense!"
+ },
+ {
+  "clip": "color_defense_2",
+  "text": "He wrapped him up and put him down."
+ },
+ {
+  "clip": "color_defense_3",
+  "text": "That is textbook tackling, folks."
+ },
+ {
+  "clip": "color_defense_4",
+  "text": "The defense came to play tonight."
+ },
+ {
+  "clip": "color_defense_5",
+  "text": "Somebody is going to feel that one in the morning."
+ },
+ {
+  "clip": "color_defense_6",
+  "text": "He met him at the line and that was that."
+ },
+ {
+  "clip": "back_1",
+  "text": "Anyway."
+ },
+ {
+  "clip": "back_2",
+  "text": "Where was I? Never mind."
+ },
+ {
+  "clip": "back_3",
+  "text": "I will finish that story later."
+ },
+ {
+  "clip": "back_4",
+  "text": "As I was saying before the football interrupted me."
+ },
+ {
+  "clip": "back_5",
+  "text": "Hold that thought."
+ },
+ {
+  "clip": "back_6",
+  "text": "Remind me to finish that one."
+ },
+ {
+  "clip": "back_7",
+  "text": "Well. That is not important right now."
+ },
+ {
+  "clip": "back_8",
+  "text": "Sorry, folks. I got carried away."
+ },
+ {
+  "clip": "story_1",
+  "text": "You know, I have been calling games in this stadium for thirty years. The press box has had the same chair the whole time. I am not saying it is uncomfortable. I am saying it has outlasted four head coaches."
+ },
+ {
+  "clip": "story_2",
+  "text": "Back in ninety four, the home team won a game on this very field in a snowstorm so thick the officials lost the ball twice. We found it in the spring."
+ },
+ {
+  "clip": "story_3",
+  "text": "The old timers will tell you about the team of eighty seven. Undefeated, they say. I was there. They lost two games. But do not tell the old timers."
+ },
+ {
+  "clip": "story_4",
+  "text": "This field used to be a cow pasture. Some folks say the cows were better at holding the line. I would never say that. Out loud."
+ },
+ {
+  "clip": "story_5",
+  "text": "I remember a quarterback here, years ago, who threw the ball so far it landed in the visiting team's bus. They kept it. We are still upset."
+ },
+ {
+  "clip": "story_6",
+  "text": "The home team once played a game here with eleven players. Not eleven on the field. Eleven total. They won. I do not know how. Neither do they."
+ },
+ {
+  "clip": "story_7",
+  "text": "The scoreboard was donated in nineteen seventy nine. It has been wrong ever since. Tonight it is only a little wrong, which we consider a victory."
+ },
+ {
+  "clip": "story_8",
+  "text": "There is a tradition here that the seniors touch the goalpost before every home game. Nobody remembers why. Somebody's grandfather started it, and now here we are."
+ },
+ {
+  "clip": "story_9",
+  "text": "The year the home team went to state, the whole town closed up and drove four hours to watch. Somebody left the diner unlocked. Nothing was taken. Somebody did do the dishes."
+ },
+ {
+  "clip": "story_10",
+  "text": "Coach used to tell the boys that football is ninety percent mental and the other half is physical. He taught math, too. Explains a lot about this town."
+ },
+ {
+  "clip": "story_11",
+  "text": "I once saw a kicker here make a field goal from so far out that the band stopped playing to watch. Then he missed the extra point. That is football for you."
+ },
+ {
+  "clip": "story_12",
+  "text": "The home crowd here has a reputation. Friendly before the game, friendly after the game, and in between, well. We do not talk about in between."
+ },
+ {
+  "clip": "story_13",
+  "text": "My first game in this booth, I called the wrong team the whole first half. Nobody corrected me. I think about that a lot."
+ },
+ {
+  "clip": "story_14",
+  "text": "There was a dog that used to run onto this field every home game. Never missed one. Faster than half the secondary. We retired his leash. It hangs in the trophy case."
+ },
+ {
+  "clip": "story_15",
+  "text": "The bleachers on the home side were built by the class of sixty two. You can tell, because they lean. So did the class of sixty two."
+ },
+ {
+  "clip": "story_16",
+  "text": "They say you never forget your first Friday night under these lights. I have forgotten most of mine, but I remember the smell of the popcorn, and that counts for something."
+ },
+ {
+  "clip": "raquel_1",
+  "text": "Folks, I want to apologize if I seem distracted tonight. My wife Raquel and I are getting a divorce. It is fine. I am fine. Here comes the next play."
+ },
+ {
+  "clip": "raquel_2",
+  "text": "Raquel got the house. I got the recliner. I think we both know who won that one. It was her. She got a house."
+ },
+ {
+  "clip": "raquel_3",
+  "text": "You know, Raquel never missed a home game in twenty two years. She sat right there, third row. That seat is empty tonight. Well, no, there is a man in it. But it feels empty."
+ },
+ {
+  "clip": "raquel_4",
+  "text": "Raquel could throw a football farther than I could. I am not ashamed. She could also lift the couch by herself. A strong woman. A tall woman. I miss her."
+ },
+ {
+  "clip": "raquel_5",
+  "text": "The lawyer says I am not supposed to talk about the divorce on the public address system. So I will just say this. Raquel, if you are listening, I still have your casserole dish."
+ },
+ {
+  "clip": "raquel_6",
+  "text": "Raquel took the dog. I understand. The dog liked her better. Everybody liked her better. I liked her better."
+ },
+ {
+  "clip": "raquel_7",
+  "text": "I have been eating at Burger Barn every night since Raquel left. They know my order now. They have started to look worried."
+ },
+ {
+  "clip": "raquel_8",
+  "text": "Raquel used to say I talk too much. Twenty two years she said that. And now there is nobody to say it. So I am just going to keep talking."
+ },
+ {
+  "clip": "raquel_9",
+  "text": "I saw Raquel at the hardware store on Tuesday. She was buying a ladder. She does not need me to hold the ladder anymore. She never did. She let me think so."
+ },
+ {
+  "clip": "raquel_10",
+  "text": "A reminder that the lost and found is located behind the concession stand. If anyone has found my will to go on, it is brown, about this big. I am kidding. Mostly."
+ },
+ {
+  "clip": "raquel_11",
+  "text": "Raquel arm wrestled the offensive line at the booster picnic one year. Beat all five. Coach asked if she had any eligibility left."
+ },
+ {
+  "clip": "raquel_12",
+  "text": "People ask me, are you doing all right? And I say, I have football, I have this microphone, and I have a recliner. Two out of three of those do not talk back."
+ },
+ {
+  "clip": "raquel_13",
+  "text": "Raquel, if you are out there tonight, the porch light is still on. Mostly because I cannot reach the switch. You always did that."
+ },
+ {
+  "clip": "raquel_14",
+  "text": "Somebody told me Raquel has started bowling on Friday nights. On Friday nights. During football. I did not know her at all."
+ },
+ {
+  "clip": "raquel_15",
+  "text": "I am not saying I want her back. I am saying if she walked into this press box right now, I would stop the game. I do not have the authority to stop the game. But I would try."
+ },
+ {
+  "clip": "raquel_16",
+  "text": "Well, folks, Raquel called this morning. She wanted her casserole dish. We talked for an hour. About the dish. It was the best hour I have had since August."
+ },
+ {
+  "clip": "fill_31",
+  "text": "I will tell you what, this is a football game."
+ },
+ {
+  "clip": "fill_32",
+  "text": "You hate to see anybody lose a game like this. Somebody will, though."
+ },
+ {
+  "clip": "fill_33",
+  "text": "The officials are having a conversation. I am sure it is a good one."
+ },
+ {
+  "clip": "fill_34",
+  "text": "There is a lot of talent on this field tonight."
+ },
+ {
+  "clip": "fill_35",
+  "text": "If you just got here, you picked a good time."
+ },
+ {
+  "clip": "fill_36",
+  "text": "Look at that student section. They have not sat down all night."
+ },
+ {
+  "clip": "fill_37",
+  "text": "I can smell the popcorn from here. That is not a complaint."
+ },
+ {
+  "clip": "fill_38",
+  "text": "The chain crew is earning their hot dogs tonight."
+ },
+ {
+  "clip": "fill_39",
+  "text": "These two teams do not like each other. In a friendly way."
+ },
+ {
+  "clip": "fill_40",
+  "text": "Somebody get that young man some water."
+ },
+ {
+  "clip": "fill_41",
+  "text": "That is the kind of effort you cannot coach."
+ },
+ {
+  "clip": "fill_42",
+  "text": "We have a ball game on our hands."
+ },
+ {
+  "clip": "fill_43",
+  "text": "I have seen a lot of football, and I still do not know what is going to happen next."
+ },
+ {
+  "clip": "fill_44",
+  "text": "The moths are out in force under the lights tonight."
+ },
+ {
+  "clip": "fill_45",
+  "text": "Both coaches are pacing. One of them is pacing faster."
+ },
+ {
+  "clip": "fill_46",
+  "text": "Football. There is nothing else like it. I checked."
+ },
+ {
+  "clip": "fill_47",
+  "text": "The line judge has the best seat in the house, and he is not even sitting."
+ },
+ {
+  "clip": "fill_48",
+  "text": "The cheerleaders have not stopped since kickoff. Somebody give them a hand."
+ },
+ {
+  "clip": "fill_49",
+  "text": "You can hear the pads popping from up here."
+ },
+ {
+  "clip": "fill_50",
+  "text": "Whatever they are paying these coaches, it is not enough. It is not much."
+ },
+ {
+  "clip": "fill_51",
+  "text": "That sideline is fired up."
+ },
+ {
+  "clip": "fill_52",
+  "text": "Take a look at that scoreboard. Then look again, in case it changed its mind."
+ },
+ {
+  "clip": "fill_53",
+  "text": "This is the part of the game where I usually spill my coffee."
+ },
+ {
+  "clip": "fill_54",
+  "text": "Stay in your seats, folks. You do not want to miss this."
+ },
+ {
+  "clip": "fill_55",
+  "text": "Everybody in the stadium is standing. I am sitting. I have a chair."
+ },
+ {
+  "clip": "ad_17",
+  "text": "Tonight's injury report is brought to you by Doctor Pruitt, family dentistry. He is not that kind of doctor, but he is here if you need him."
+ },
+ {
+  "clip": "ad_18",
+  "text": "Burger Barn would like to remind you that a milkshake counts as a drink and a dessert. That is just good value."
+ },
+ {
+  "clip": "ad_19",
+  "text": "Need a new roof? Call Hollis and Sons. The sons do the work. Hollis mostly points."
+ },
+ {
+  "clip": "ad_20",
+  "text": "Lakeview Pizza. There is no lake, and there is no view. The pizza is real."
+ },
+ {
+  "clip": "ad_21",
+  "text": "This quarter is brought to you by Greer's Bait and Tackle. Different kind of tackle. Same enthusiasm."
+ },
+ {
+  "clip": "ad_22",
+  "text": "Stop by the Sunny Side Diner after the game. Ask for the coach's special. It is meatloaf. It has always been meatloaf."
+ },
+ {
+  "clip": "ad_23",
+  "text": "Al's Auto Service. Al has been promising to fix the team bus heater since October. This message is for Al."
+ },
+ {
+  "clip": "ad_24",
+  "text": "City Bank reminds you that it is never too early to start saving for college. Looking at some of these tackles, a few of these boys may not need to."
+ },
+ {
+  "clip": "ad_25",
+  "text": "Oakwood Hardware: now with two kinds of hammers."
+ },
+ {
+  "clip": "ad_26",
+  "text": "Tonight's coin toss was sponsored by City Bank, who would like their coin back."
+ },
+ {
+  "clip": "joke_19",
+  "text": "Attention in the parking lot. Your car is fine. I just wanted to see who would look."
+ },
+ {
+  "clip": "joke_20",
+  "text": "The band will perform at halftime. They have asked me to say that they have practiced. I am passing that along."
+ },
+ {
+  "clip": "joke_21",
+  "text": "Please do not feed the mascot. He has had enough."
+ },
+ {
+  "clip": "joke_22",
+  "text": "We have a lost child at the concession stand. He says he is not lost. He says he is exactly where he wants to be."
+ },
+ {
+  "clip": "joke_23",
+  "text": "I have been told to stop reading the scores of other games. Apparently they are not real. I was making them up."
+ },
+ {
+  "clip": "joke_24",
+  "text": "If you are sitting in the wrong seat, do not worry about it. Nobody here has sat in the right seat since nineteen ninety."
+ },
+ {
+  "clip": "joke_25",
+  "text": "The fire marshal would like to remind you not to stand on the bleachers. The bleachers would like to remind you of the same thing."
+ },
+ {
+  "clip": "joke_26",
+  "text": "A wallet has been turned in at the press box. It is empty. It was empty when we got it. Please stop asking."
+ },
+ {
+  "clip": "joke_27",
+  "text": "For those keeping score at home: why are you at home? Come to the game."
+ },
+ {
+  "clip": "joke_28",
+  "text": "Tonight's officials are from out of town. Please keep that in mind before you say anything they will have to drive home thinking about."
+ },
+ {
+  "clip": "joke_29",
+  "text": "I would like to thank my producer. I do not have a producer. I would like one."
+ },
+ {
+  "clip": "joke_30",
+  "text": "There is a blue sedan in the lot with its windows down. It is not going to rain. I just think you should know that I noticed."
+ }
+]
