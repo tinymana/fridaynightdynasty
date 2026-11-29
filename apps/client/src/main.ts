@@ -30,7 +30,7 @@ import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
 import type { Player } from '@fnd/core';
 import { driveOf, driveText, lowerThird, lowerThirdHtml } from './broadcast';
-import { ambience, announce, band, call, crowd, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
+import { ambience, announce, band, call, crowd, follow, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -801,9 +801,15 @@ function commit(off: OffDecision, def: DefDecision): void {
   $('pclock').classList.add('hidden');
   game.begin(off, def);
   const tb = game.lastTimeoutBy;
-  if (tb !== null && !quiet()) call(tb === 0 ? 'timeout_home' : 'timeout_visitors', '', false);
+  if (tb !== null && !quiet()) {
+    // The last one a team has is worth saying so.
+    const none = game.state.timeouts[tb] === 0 && hasRecording(tb === 0 ? 'last_timeout_home' : 'last_timeout_visitors');
+    call(none ? (tb === 0 ? 'last_timeout_home' : 'last_timeout_visitors') : tb === 0 ? 'timeout_home' : 'timeout_visitors', '', false);
+  }
   // Fourth down and the offense is staying out there.
   else if (off.kind === 'play' && s.phase === 'scrimmage' && s.down === 4 && !quiet() && game.live) call('go_for_it', '', false);
+  // The kicker comes on: a long one is worth saying so.
+  else if (off.kind === 'fieldGoal' && !quiet() && Math.random() < 0.7) call(100 - los + 17 >= 42 && hasRecording('fg_long') ? 'fg_long' : 'fg_try', '', false);
   if (game.live) {
     viewSim = game.live;
     viewOffense = offTeam;
@@ -1181,19 +1187,31 @@ function atmosphereAfterPlay(e: PlayEvent | null, half: boolean): void {
     const title = occasion === 'championship';
     const line = s.score[0] === s.score[1] ? 'final_tie' : s.score[0] > s.score[1] ? (title ? 'final_title_home' : 'final_home_win') : title ? 'final_title_visitors' : 'final_visitors_win';
     const plain = s.score[0] === s.score[1] ? 'final_tie' : s.score[0] > s.score[1] ? 'final_home_win' : 'final_visitors_win';
-    later(1500, () => call(hasRecording(line) ? line : plain, `Final score: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}. Drive home safely.`));
+    // How it ended matters more than that it ended: overtime, a comeback, the rivalry trophy, a shutout.
+    const homeWon = s.score[0] > s.score[1];
+    const decided = s.score[0] !== s.score[1];
+    const special = title || !decided ? null : s.quarter > 4 ? (homeWon ? 'final_ot_home' : 'final_ot_visitors') : homeWon && paWorstDeficit >= 14 ? 'comeback_home' : null;
+    const say = special && hasRecording(special) ? special : hasRecording(line) ? line : plain;
+    later(1500, () => {
+      call(say, `Final score: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}. Drive home safely.`);
+      if (dynastyGame?.rivalry && decided) follow(homeWon ? 'rival_win' : 'rival_loss');
+      else if (homeWon && s.score[1] === 0) follow('shutout_home');
+    });
     if (hasRecording('drive_safe')) later(6500, () => call('drive_safe', '', false));
   } else if (half) {
     later(900, () => band.play(fightTune, FIGHT_SONG_BEAT, 2));
-    later(300, () => call('halftime', `At the half: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}.`));
+    later(300, () => {
+      call('halftime', `At the half: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}.`);
+      follow(s.score[0] > s.score[1] ? 'half_lead_home' : s.score[0] < s.score[1] ? 'half_lead_visitors' : 'half_tied');
+    });
   } else if (!e || s.quarter !== paQuarter) {
     // The other breaks: the end of the first and third quarters, and the start of overtime.
-    if (s.quarter === 2 && paQuarter === 1) later(300, () => call('end_q1', '', false));
-    else if (s.quarter === 4 && paQuarter === 3) later(300, () => call('end_q3', '', false));
+    if (s.quarter === 2 && paQuarter === 1) later(300, () => { call('end_q1', '', false); follow('start_q2'); });
+    else if (s.quarter === 4 && paQuarter === 3) later(300, () => { call('end_q3', '', false); follow('start_q4'); if (s.score[0] !== s.score[1] && Math.abs(s.score[0] - s.score[1]) <= 8) follow('one_score'); });
     else if (s.quarter === 5 && paQuarter === 4) later(300, () => call('overtime'));
   }
   // Two minutes to go in a half, said once as the clock passes it.
-  if (s.phase !== 'final' && (s.quarter === 2 || s.quarter === 4) && s.quarter === paQuarter && s.clock <= 120 && paClock > 120) later(1800, () => call(s.quarter === 2 ? 'two_minutes_half' : 'two_minutes_game', '', false));
+  if (s.phase !== 'final' && (s.quarter === 2 || s.quarter === 4) && s.quarter === paQuarter && s.clock <= 120 && paClock > 120) later(1800, () => call(game.warning && hasRecording('warning') ? 'warning' : s.quarter === 2 ? 'two_minutes_half' : 'two_minutes_game', '', false));
   paQuarter = s.quarter;
   paClock = s.clock;
 }
@@ -1203,6 +1221,9 @@ let paQuarter = 1;
 let paClock = 9999;
 /** Whether the home team's drive has already been called inside the twenty. */
 let paRedZone = false;
+let paRedZoneAway = false;
+/** The most the home team has trailed by tonight, for the comeback call. */
+let paWorstDeficit = 0;
 
 /**
  * The public address call for a play. The announcer is the home team's (team 0): loud for it, polite about the
@@ -1213,38 +1234,110 @@ function paAfterPlay(e: PlayEvent): void {
   const home = (t: 0 | 1): boolean => t === 0;
   const side = (t: 0 | 1): string => (home(t) ? 'home' : 'visitors');
   const def = other(e.offense);
+  const chance = (p: number): boolean => Math.random() < p;
+  // The score before and after, as the home crowd sees it.
+  const after = e.scoreAfter[0] - e.scoreAfter[1];
+  const before = after - (e.points[0] - e.points[1]);
+  paWorstDeficit = Math.max(paWorstDeficit, -after);
+  /** What a score did to the game: the first points of the night, a lead taken, or a tie. */
+  const swing = (): void => {
+    if (e.points[0] + e.points[1] === 0) return;
+    const first = e.scoreAfter[0] + e.scoreAfter[1] === e.points[0] + e.points[1];
+    if (after === 0) follow('tied');
+    else if (Math.sign(after) !== Math.sign(before) || before === 0) follow(first ? (after > 0 ? 'first_points_home' : 'first_points_visitors') : after > 0 ? 'lead_home' : 'lead_visitors');
+  };
   if (e.injured) return call('injury', '', false);
   if (f.touchdown || f.defensiveTouchdown) {
     const scorer = f.defensiveTouchdown ? def : e.offense;
     const line = f.defensiveTouchdown ? `td_defense_${side(scorer)}` : home(scorer) && e.yards >= 35 ? 'td_home_big' : `td_${side(scorer)}`;
-    return call(line, home(scorer) ? `Touchdown, ${teams[0].mascot}!` : `Touchdown, ${teams[1].name}.`);
+    call(line, home(scorer) ? `Touchdown, ${teams[0].mascot}!` : `Touchdown, ${teams[1].name}.`);
+    const who = e.type === 'pass' ? e.receiver : e.rusher;
+    const p = who && !f.defensiveTouchdown ? teams[scorer].roster.find((x) => x.id === who) : undefined;
+    if (home(scorer) && p && isStar(p) && chance(0.6)) follow('star');
+    return swing();
   }
-  if (f.safety) return call('safety');
-  if (e.type === 'pat') return call(f.good ? 'pat_good' : 'pat_no_good', '', false);
-  if (e.type === 'twoPoint') return call(f.good ? 'two_good' : 'two_no_good');
-  if (e.type === 'fieldGoal') return call(f.blocked ? 'fg_blocked' : f.good ? `fg_good_${side(e.offense)}` : 'fg_no_good', f.blocked && !home(e.offense) ? `${teams[0].mascot} ball!` : '');
+  if (f.safety) { call('safety'); return swing(); }
+  if (e.type === 'pat') { call(f.good ? 'pat_good' : 'pat_no_good', '', false); return swing(); }
+  if (e.type === 'twoPoint') { call(f.good ? 'two_good' : 'two_no_good'); return swing(); }
+  if (e.type === 'fieldGoal') { call(f.blocked ? 'fg_blocked' : f.good ? `fg_good_${side(e.offense)}` : 'fg_no_good', f.blocked && !home(e.offense) ? `${teams[0].mascot} ball!` : ''); return swing(); }
+  if (e.type === 'kneel') { if (chance(0.7)) call(game.state.quarter >= 4 && (home(e.offense) ? after > 0 : after < 0) && hasRecording('kneel_win') ? 'kneel_win' : 'kneel', '', false); return; }
+  if (f.spike) return call('spike', '', false);
   if (f.interception) return call(`int_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
   if (f.fumbleLost) return call(`fumble_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
-  if (e.type === 'punt') return call(f.blocked ? 'punt_blocked' : f.touchback ? 'touchback' : 'punt', f.blocked && home(def) ? `${teams[0].mascot} ball!` : '', !!f.blocked);
-  if (e.type === 'kickoff') { if (f.onside) call('onside'); else if (f.touchback) call('touchback', '', false); return; }
-  if (e.type === 'penalty') return call(f.foul === 'falseStart' ? 'false_start' : f.foul === 'offside' ? 'offside' : f.foul === 'holding' ? 'holding' : f.foul === 'interference' ? 'interference' : 'flag', '', false);
-  if (f.turnoverOnDowns) return call(`downs_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
-  if (f.sack) return call(`sack_${side(def)}`, '', false);
-  if (e.type !== 'run' && e.type !== 'pass') return;
-  if (e.yards >= 20) return call(`big_${side(e.offense)}`, '', false);
-  if (f.firstDown) {
-    // Every home first down would wear thin: about one in three, and fewer for the visitors.
-    if (home(e.offense) ? firstDowns % 3 === 1 : Math.random() < 0.25) call(`first_${side(e.offense)}`, home(e.offense) ? `First down, ${teams[0].mascot}.` : '', false);
+  // A long run back is its own call, whoever kicked.
+  const ret = (e.type === 'punt' || e.type === 'kickoff') && !f.blocked && !f.onside ? e.returnYards ?? 0 : 0;
+  if (e.type === 'punt') {
+    // Three plays and a punt: the drive never got a first down.
+    const ev = game.events;
+    const i = ev.lastIndexOf(e);
+    const drive: PlayEvent[] = [];
+    for (let k = i - 1; k >= 0 && ev[k]!.offense === e.offense && (ev[k]!.type === 'run' || ev[k]!.type === 'pass'); k--) drive.push(ev[k]!);
+    const threeOut = !f.blocked && drive.length === 3 && !drive.some((p) => p.flags.firstDown);
+    call(f.blocked ? 'punt_blocked' : threeOut && hasRecording(`three_out_${side(def)}`) && chance(0.8) ? `three_out_${side(def)}` : f.touchback ? 'touchback' : 'punt', f.blocked && home(def) ? `${teams[0].mascot} ball!` : '', !!f.blocked);
+    if (ret >= 25) follow(`return_big_${side(def)}`);
     return;
   }
+  if (e.type === 'kickoff') {
+    if (f.onside) { call('onside'); follow(f.recovered ? 'onside_got' : 'onside_lost'); }
+    else if (ret >= 35) call(`return_big_${side(def)}`, '', false);
+    else if (f.touchback) call('touchback', '', false);
+    else if (ret > 0 && chance(0.3)) call('return', '', false);
+    return;
+  }
+  if (e.type === 'penalty') return call(f.foul === 'falseStart' ? 'false_start' : f.foul === 'offside' ? 'offside' : f.foul === 'holding' ? 'holding' : f.foul === 'interference' ? 'interference' : 'flag', '', false);
+  // Stopped on fourth down inside the five with the home defense on the field: a goal line stand.
+  if (f.turnoverOnDowns) return call(home(def) && e.yardLine >= 95 && hasRecording('stand_home') ? 'stand_home' : `downs_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
+  if (f.sack) return call(`sack_${side(def)}`, '', false);
+  if (e.type !== 'run' && e.type !== 'pass') return;
   const s = game.state;
+  const goal = s.phase === 'scrimmage' && s.yardLine + s.distance >= 100;
+  if (e.yards >= 20) {
+    call(`big_${side(e.offense)}`, '', false);
+    const who = e.type === 'pass' ? e.receiver : e.rusher;
+    const p = who ? teams[e.offense].roster.find((x) => x.id === who) : undefined;
+    if (home(e.offense) && p && isStar(p) && chance(0.5)) follow('star');
+    else if (goal && home(e.offense)) follow('first_goal');
+    return;
+  }
+  if (f.firstDown) {
+    // Made on fourth down: the drive was a play from over.
+    if (e.down === 4 && hasRecording(`fourth_got_${side(e.offense)}`)) return call(`fourth_got_${side(e.offense)}`, '', false);
+    // Every home first down would wear thin: about one in three, and fewer for the visitors.
+    if (home(e.offense) ? firstDowns % 3 === 1 : chance(0.25)) {
+      call(`first_${side(e.offense)}`, home(e.offense) ? `First down, ${teams[0].mascot}.` : '', false);
+      if (goal && home(e.offense)) follow('first_goal');
+    } else if (goal && home(e.offense)) call('first_goal', '', false);
+    else if (chance(0.15)) call('first_ten', '', false);
+    return;
+  }
   if (s.phase !== 'scrimmage') return;
-  // The home team gets inside the twenty: said once a drive.
+  // Inside the twenty: said once a drive, for either side.
   if (s.possession === 0 && s.yardLine >= 80 && !paRedZone) { paRedZone = true; return call('red_zone', '', false); }
   if (s.possession !== 0 || s.yardLine < 80) paRedZone = false;
-  if (s.down === 4) return call('fourth_down', '', false);
-  if (s.down === 3 && s.possession === 1 && s.distance >= 4 && Math.random() < 0.5) return call('third_down', '', false);
-  if (f.incomplete && Math.random() < 0.3) call('incomplete', '', false);
+  if (s.possession === 1 && s.yardLine >= 80 && !paRedZoneAway && hasRecording('red_zone_visitors')) { paRedZoneAway = true; return call('red_zone_visitors', '', false); }
+  if (s.possession !== 1 || s.yardLine < 80) paRedZoneAway = false;
+  // What the play was, some of the time: how far it went, a catch, a stop behind the line.
+  let said = false;
+  const talk = (line: string): void => { if (!said && hasRecording(line)) { call(line, '', false); said = true; } };
+  if (f.incomplete) { if (chance(0.3)) talk('incomplete'); }
+  else if (e.yards < 0) { if (chance(0.6)) talk(home(def) ? 'loss_home' : 'loss_visitors'); }
+  else if (e.yards === 0) { if (chance(0.5)) talk('no_gain'); }
+  else if (e.type === 'pass' && f.complete && chance(0.3)) { talk(`complete_${side(e.offense)}`); if (e.yards <= 20 && chance(0.6)) follow(`gain_${e.yards}`); }
+  else if (e.yards <= 2 && chance(0.25)) talk('gain_short');
+  else if (e.yards <= 20 && chance(0.3)) talk(`gain_${e.yards}`);
+  // Then the down it leaves: fourth down always, third down often, second down now and then.
+  const next = s.down === 4 ? (s.distance <= 2 ? 'fourth_short' : s.distance >= 8 ? 'fourth_long' : 'fourth_down')
+    : s.down === 3 ? (s.distance <= 2 ? 'third_short' : s.distance >= 8 ? 'third_long' : 'third_down')
+    : s.down === 2 ? (s.distance <= 3 ? 'second_short' : s.distance >= 9 ? 'second_long' : '') : '';
+  const want = s.down === 4 ? 1 : s.down === 3 ? 0.5 : 0.2;
+  if (next && chance(want)) {
+    const line = hasRecording(next) ? next : s.down === 4 ? 'fourth_down' : s.down === 3 ? 'third_down' : '';
+    if (line) { if (said) follow(line); else call(line, '', false); said = true; }
+    // The visitors face a long third down in our stadium.
+    if (s.down === 3 && s.possession === 1 && s.distance >= 6 && chance(0.35)) follow('get_loud');
+  }
+  // A quiet moment in the middle quarters: the stadium has announcements to make.
+  if (!said && (s.quarter === 2 || s.quarter === 3) && chance(0.04)) call(`stands_${1 + Math.floor(Math.random() * 3)}`, '', false);
 }
 
 function showResult(e: PlayEvent | null): void {
@@ -2163,9 +2256,13 @@ function openingToss(opts: GameOptions): void {
       paQuarter = 1;
       paClock = 9999;
       paRedZone = false;
+      paRedZoneAway = false;
+      paWorstDeficit = 0;
       const night = occasion === 'championship' ? 'welcome_title' : dynastyGame?.rivalry ? 'welcome_rivalry' : occasion === 'homecoming' ? 'welcome_homecoming' : occasion === 'seniorNight' ? 'welcome_senior' : 'welcome';
       call(hasRecording(night) ? night : 'welcome');
-      window.setTimeout(() => { if (mode !== 'menu' && !quiet()) call(tossWinner(seed) === 0 ? 'toss_home' : 'toss_visitors', '', false); }, 4200);
+      // And a word about the night itself.
+      follow(`wx_${game.setup.weather}`);
+      follow(tossWinner(seed) === 0 ? 'toss_home' : 'toss_visitors');
     }
     setPanelWaiting('Kickoff');
     const opening = showCutins && speed !== 0 ? cutinFor(null, 'opening', 0, { homecoming: occasion === 'homecoming', home: user === 0, rivalry: !!dynastyGame?.rivalry }) : null;

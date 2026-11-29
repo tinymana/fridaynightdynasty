@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.48.0 — 2026-11-28
+
+Client and site only: no function redeploy.
+
+### Added
+- 428 announcer clips in one v4 voice (`site/play/pa`), cut by forced alignment from three recordings
+  (`tools/announcer/align4.py`, `cut4.py`, `verify4.py`), each levelled to -19 dBFS RMS.
+- `follow(line)` in `audio.ts`: a queue of up to two lines said after the current one.
+- New calls in `paAfterPlay`: yardage, catches, losses, down and distance, three-and-out, fourth-down conversion, goal line
+  stand, returns, onside result, kneel, spike, lead changes, first points, red zone for the visitors, star players,
+  stadium announcements. Elsewhere: weather, last timeout, field goal try, two-minute warning, quarter starts, the score
+  at the half, overtime, comeback, shutout and rivalry endings.
+
+### Changed
+- A clip that fails to load is skipped; the toss follows the welcome and the weather instead of running on a timer.
+
 ## 0.47.0 — 2026-11-28
 
 League package changed: the Edge Function is redeployed (shared leagues have no extra games and play as before).
