@@ -1259,7 +1259,7 @@ function atmosphereAfterPlay(e: PlayEvent | null, half: boolean): void {
       // The sign-off, and the last word is hers.
       const bye = dynastyGame && hasRecording('dy_good_night') && Math.random() < 0.6 ? 'dy_good_night' : hasRecording('drive_safe') ? 'drive_safe' : '';
       if (bye) sequence([bye]);
-      if (bye !== 'dy_good_night' && Math.random() < 0.7) sequence(['rach_close']);
+      if (bye !== 'dy_good_night') sequence(['rach_close']);
     });
   } else if (half) {
     later(900, () => band.play(fightTune, FIGHT_SONG_BEAT, 2));
@@ -1267,7 +1267,7 @@ function atmosphereAfterPlay(e: PlayEvent | null, half: boolean): void {
       call('halftime', `At the half: ${teams[0].name} ${s.score[0]}, ${teams[1].name} ${s.score[1]}.`);
       follow(s.score[0] > s.score[1] ? 'half_lead_home' : s.score[0] < s.score[1] ? 'half_lead_visitors' : 'half_tied');
       sayScore();
-      if (Math.random() < 0.6) sequence(['rach_half']);
+      sequence(['rach_half']);
     });
   } else if (!e || s.quarter !== paQuarter) {
     // The other breaks: the end of the first and third quarters, and the start of overtime.
@@ -1352,7 +1352,7 @@ function rachelAfter(e: PlayEvent): void {
   const f = e.flags;
   const mine = e.offense === 0;
   rachelSaid++;
-  if (rachelSaid < 3 || Math.random() > [0.1, 0.16, 0.24][talk]!) return;
+  if (rachelSaid < 2 || Math.random() > [0.3, 0.45, 0.6][talk]!) return;
   const line = f.touchdown && mine ? 'rach_td'
     : mine && (f.interception || f.fumbleLost || f.sack || (e.type === 'penalty')) ? 'rach_bad'
     : !mine && (f.interception || f.fumbleLost || f.sack || f.turnoverOnDowns || ((e.type === 'run' || e.type === 'pass') && e.down >= 3 && !f.firstDown && !f.touchdown)) ? 'rach_stop'
@@ -1369,7 +1369,7 @@ onPaEnd((line, take) => {
   if (!['tale', 'story', 'joke', 'ad', 'raquel', 'feud', 'bet'].includes(line)) return;
   // Her own answer to that story, when it has been recorded.
   if (hasTake(`re_${line}`, `re_${take}`)) { if (Math.random() < 0.8) callTake(`re_${line}`, `re_${take}`); return; }
-  const p = line === 'raquel' ? 0.7 : line === 'ad' ? 0.3 : 0.35;
+  const p = line === 'raquel' ? 0.9 : line === 'ad' ? 0.6 : 0.65;
   if (Math.random() < p) callFresh(line === 'raquel' ? 'rach_raquel' : line === 'ad' ? 'rach_ad' : 'rach_story');
 });
 function paAfterPlay(e: PlayEvent): void {
@@ -2061,7 +2061,7 @@ function fillAir(): void {
   const now = `${game.state.score[0]}-${game.state.score[1]}`;
   if (now !== scoreRead && game.state.phase === 'kickoff' && sayScore()) { fillCount++; return scheduleFill(7000 + Math.random() * 3000); }
   // The two of them: he sets it up, she ends it.
-  if (!sore && banterThisGame < [1, 2, 4][talk]! && playsSinceBanter >= 6 && Math.random() < 0.3) {
+  if (!sore && banterThisGame < [3, 5, 8][talk]! && playsSinceBanter >= 4 && Math.random() < 0.6) {
     const seen = store.get<number[]>('fnd.banter.v1', []);
     const all = Array.from({ length: 18 }, (_, i) => i + 1).filter((n) => hasTake('bantr', `bantr_${n}`) && hasTake('bantd', `bantd_${n}`));
     const left = all.filter((n) => !seen.includes(n));
@@ -2593,7 +2593,7 @@ function openingToss(opts: GameOptions): void {
       call(hasRecording(night) ? night : 'welcome');
       // And a word about the night itself.
       rachelSaid = 0; banterThisGame = 0; playsSinceBanter = 3; scoreRead = '';
-      if (Math.random() < 0.5) sequence(['rach_open']);
+      if (Math.random() < 0.9) sequence(['rach_open']);
       const season = dynastyLine();
       if (season) sequence([season]); else sequence([`wx_${game.setup.weather}`]);
       sequence([tossWinner(seed) === 0 ? 'toss_home' : 'toss_visitors']);

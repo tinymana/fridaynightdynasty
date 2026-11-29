@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.2 — 2026-11-29
+
+### Changed
+- Rachel's rates raised: play reactions, banter (cap 3/5/8 a game), replies after stories and advertisements, opening and sign-offs.
+
 ## 0.52.1 — 2026-11-29
 
 ### Changed
