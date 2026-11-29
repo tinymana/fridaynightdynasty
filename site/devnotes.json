@@ -1563,19 +1563,19 @@
       "text": "Box scores for every player, season and career numbers, league leaders, and a record book for every school with records that can be broken. Playable now in solo dynasty."
     },
     {
-      "status": "next",
+      "status": "testing",
       "title": "Playoffs",
-      "text": "A bracket for the state title instead of first place hosting second."
+      "text": "Semifinals and a state final in solo dynasty. Playable now."
     },
     {
-      "status": "next",
+      "status": "testing",
       "title": "Coaching career",
-      "text": "Job offers from other schools after good seasons, the sack after bad ones, and a coaching record that follows you."
+      "text": "Job offers from other schools after good seasons, solo and in leagues with friends, and a record that follows you. Playable now."
     },
     {
-      "status": "next",
+      "status": "testing",
       "title": "Friends' leagues catch up",
-      "text": "Statistics, record books, awards and call-ups in a dynasty with friends."
+      "text": "Statistics, record books, awards, call-ups, recruiting and job offers in a dynasty with friends. Playable now."
     },
     {
       "status": "testing",
@@ -1633,29 +1633,29 @@
       "text": "One look across the menu, the game screen, the call sheet and the dynasty pages, taken from the supplied art. Playable now."
     },
     {
-      "status": "planned",
+      "status": "testing",
       "title": "Kids grow up",
-      "text": "Graduation, incoming freshmen from feeder schools, player development, morale and academics."
+      "text": "Graduation, incoming classes, recruiting for team needs, spring ball and summer camp, college signings and academic eligibility. Playable now in dynasty."
     },
     {
       "status": "planned",
       "title": "Run the program",
-      "text": "Coaching staff, facilities, fundraising and community expectations."
+      "text": "Coaching staff, facilities, fundraising, player morale and community expectations."
     },
     {
-      "status": "planned",
-      "title": "Playoffs and championships",
-      "text": "League, section and state brackets, with overtime."
+      "status": "next",
+      "title": "A fuller announcer",
+      "text": "The recorded stadium voice is in. Next: one voice for every line, and new lines for down and distance, yardage, lead changes and the weather."
+    },
+    {
+      "status": "next",
+      "title": "Playoffs with friends",
+      "text": "Still to come: a bracket in leagues with friends, which today end with first place against second."
     },
     {
       "status": "next",
       "title": "Commissioner tools",
       "text": "Renaming schools and picking colors is in. Still to come: joining late, handing over a school and removing a coach."
-    },
-    {
-      "status": "planned",
-      "title": "Records, alumni and legacy",
-      "text": "Record books, hall of fame, college offers, and a coaching career with job offers."
     },
     {
       "status": "planned",
