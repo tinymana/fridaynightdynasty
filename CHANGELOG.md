@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.42.0 — 2026-11-28
+
+Playtest fixes. Sim and AI changed: the Edge Function is redeployed.
+
+### Added
+- Two-minute warning (`RULES.warningSeconds`): the clock stops once at 2:00 of the second and fourth quarters, on the run-off
+  between snaps or at the end of the play that crosses it. `Game.warning` reports it for the most recent `begin`.
+- Game menu (`#pause`): speed, sound, announcer, field view and call-sheet position. Pauses the play and the play clock
+  against the computer. Escape opens and closes it.
+- `tools/clock.ts` (timeouts and warnings over many AI games), `tools/sheet-shot.mjs`, `tests/clock.test.ts`.
+
+### Changed
+- Call sheet over the field: while a call sheet is up, `#game.sheet` takes the stage out of the flow and the panel takes its
+  place at the same height. Show field / Show plays toggles it for one call; the menu moves it below the field for good.
+  The bar sits above the field and holds Menu, Sideline and the prompt.
+- AI clock management (`wantsTimeout`, `lastKick`): a trailing offense hurries from 4:00 and uses timeouts from 1:40; a
+  trailing defense uses them from 3:20 (two scores or fewer); defense before the half on third and long inside the 40;
+  no timeout within 15 seconds of the warning; timeout and field goal on the last snap of a half; `canKneelOut` counts
+  the warning as a stop.
+- One large penalty flag instead of three.
+- Realism bound for plays per team raised from 66 to 67: the warning adds about one play a team.
+
+### Fixed
+- Players without the ball face it: defenders the runner has passed turn and chase.
+- A flag before the snap is shown with the teams lined up at the old spot, then the flag.
+
 ## 0.41.1 — 2026-11-28
 
 ### Added

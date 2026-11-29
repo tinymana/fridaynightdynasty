@@ -35,7 +35,8 @@ for (let seed = 1; seed <= N; seed++) {
 const per = (x: number): number => x / N / 2;
 const card: [string, number, number, number][] = [
   ['points per team', per(t.points), 14, 26],
-  ['plays per team', per(t.plays), 50, 66],
+  // The two-minute warning stops the clock twice a game: about one more play for each team.
+  ['plays per team', per(t.plays), 50, 67],
   ['share of plays that are runs', t.rushes / t.plays, 0.54, 0.68],
   ['yards per carry', t.rushYards / t.rushes, 3.8, 5.2],
   ['completion rate', t.completions / t.passes, 0.46, 0.6],

@@ -173,6 +173,16 @@
   #bar .lbl { font-size: 11px; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; margin-right: 2px; }
   .seg { background: var(--panel); border: 2px solid var(--line); border-radius: 4px; padding: 5px 10px; font-size: 12px; }
   .seg.on { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+  /* The game menu: everything that used to sit in the bar all the time. The game waits while it is open. */
+  #pause { position: absolute; inset: 0; background: rgba(8, 9, 20, 0.92); z-index: 6; display: flex; align-items: flex-start; justify-content: center; padding: 10px; overflow: auto; }
+  .pm-box { max-width: 520px; display: grid; gap: 8px; }
+  .pm-box .sl-head { margin-bottom: 2px; justify-content: space-between; }
+  .pm-box .seg { min-height: 44px; font-size: 15px; }
+  /* The call sheet takes the field's place between plays: the field steps aside without losing its size. */
+  #game.sheet #stage { position: absolute; left: 0; right: 0; visibility: hidden; pointer-events: none; }
+  #game.sheet #panel { min-height: var(--stage-h, 0px); align-content: start; border: 3px solid var(--line); border-radius: 6px; padding: 8px; background: var(--panel); }
+  #lastPlay { font-size: 13px; color: var(--dim); margin: 0 0 6px; padding: 6px 8px; border-left: 3px solid var(--accent); background: rgba(0, 0, 0, 0.3); }
+  #game:not(.sheet) #lastPlay { display: none; }
   #prompt { margin-left: auto; font-size: 12px; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; }
 
   #panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -535,9 +545,13 @@
     #bar .seg { flex: 0 0 auto; padding: 9px 6px; font-size: 14px; white-space: nowrap; }
     #bar kbd, .act kbd, .card kbd { display: none; }
     #prompt { order: -2; flex: 1 1 auto; margin: 0; text-align: center; }
+    /* The line is kept when there is nothing to say, so the field does not move up and down between plays. */
+    #prompt:empty::before { content: '\00a0'; }
     #pclock { order: -1; }
     #bar::after { content: ''; order: -1; flex-basis: 100%; height: 0; }
     #panel { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    #lastPlay { font-size: 15px; }
+    #game.sheet #panel { padding: 6px; }
     .fronts { flex-wrap: nowrap; overflow-x: auto; gap: 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .fronts::-webkit-scrollbar { display: none; }
     .fronts .lbl { display: none; }
@@ -732,10 +746,11 @@
       <div class="crumb"><button class="seg" data-menu>Main menu <kbd>[Esc]</kbd></button><h2>How to play</h2></div>
       <div class="help">
       <details open><summary>The basics</summary><p>You are the head coach. You never move a player yourself: you call the play and your team runs it. On offense you have four downs to gain ten yards. Gain them and you get four more; fail and the other team takes the ball. A touchdown is six points, the kick after it one, a field goal three.</p></details>
-      <details><summary>Calling a play on offense</summary><p>Pick a formation along the top, then tap a play. Cards marked RUN hand the ball off; cards marked PASS throw it. On a phone, press and hold a card to read what the play does. Under the plays are the kicking calls: punt, field goal, and kneel when you are ahead late.</p></details>
+      <details><summary>Calling a play on offense</summary><p>Pick a formation along the top, then tap a play. Cards marked RUN hand the ball off; cards marked PASS throw it. On a phone, press and hold a card to read what the play does. Under the plays are the kicking calls: punt, field goal, and kneel when you are ahead lat Your plays come up where the field is, so nothing needs scrolling; tap Show field to look at the field before you choose.</p></details>
       <details><summary>At the line</summary><p>After you call a play your team lines up and you see the defensive front. Tap Snap it to run the play. If you do not like the look, tap Change the play and pick another from the same formation. An audible is noisy and makes a false start a little likelier.</p></details>
       <details><summary>Calling a defense</summary><p>Pick a front, then a call. More linemen and linebackers stop the run; more defensive backs stop the pass. Calls marked vs run, vs pass, pressure and balanced say what they are for. Guess right and the play goes nowhere; guess wrong and it can go a long way. On fourth down you can go for the block.</p></details>
-      <details><summary>The clock</summary><p>Between plays the clock runs unless the last play stopped it. Timeout stops it; you get three a half. In the last three minutes of a half you can Hurry up (ten seconds run off instead of twenty-nine) or Spike it to stop the clock at the cost of a down.</p></details>
+      <details><summary>The clock</summary><p>Between plays the clock runs unless the last play stopped it. Timeout stops it; you get three a half. In the last three minutes of a half you can Hurry up (ten seconds run off instead of twenty-nine) or Spike it to stop the clock at the cost of a down. The clock also stops by itself once at two minutes in the second and fourth quarters.</p></details>
+      <details><summary>The game menu</summary><p>Menu pauses the game. It holds how fast plays run (Normal, Fast, or Skip straight to the result), sound, the announcer, the close or wide view of the field, and where the call sheet goes. The Escape key opens it too.</p></details>
       <details><summary>The sideline</summary><p>The Sideline button opens three pages. Depth chart: who starts, how tired each player is, and his grades. Game plan: what your assistant calls if the play clock beats you, and when tired starters rest. Scouting: what the other team is good at and where to attack.</p></details>
       <details><summary>Grades</summary><p>Every player has an overall grade and a grade for each ability that matters at his position, from A+ (green) down to F- (red). An average high school player is about a C+; an A is a star. Tap a grade to see the number behind it.</p></details>
       <details><summary>Weather</summary><p>Rain makes the ball slippery: more drops and fumbles. Wind ruins deep throws and long kicks. Snow does a little of everything. Heat tires players half again as fast. The game card tells you what to do about it.</p></details>
@@ -864,6 +879,15 @@
       <div id="mid"><div class="clk"></div><div class="dd"></div></div>
       <div class="side r" id="s1"><span class="chip"></span><div><div class="ab"></div><div class="to"></div></div><div class="sc">0</div></div>
     </div>
+    <div id="bar">
+      <button class="seg" id="menuBtn" aria-haspopup="dialog">Menu</button>
+      <button class="seg" id="sidelineBtn">Sideline <kbd>[S]</kbd></button>
+      <button class="seg hidden" id="peekBtn" aria-pressed="false">Show field</button>
+      <button class="seg hidden" id="voiceBtn">Voice chat</button>
+      <button class="seg hidden" id="micBtn">Mute mic</button>
+      <span id="prompt" role="status" aria-live="polite"></span>
+      <span id="pclock" class="hidden" aria-label="Play clock"></span>
+    </div>
     <div id="stage">
       <div id="phaser" role="img" aria-label="The football field. What happens on each play is read out below."></div>
       <div id="tag" class="hidden">REPLAY</div>
@@ -874,24 +898,25 @@
       <img id="cutin" class="hidden" alt="">
       <div id="banner" class="hidden" role="status" aria-live="polite"></div>
     </div>
-    <div id="bar">
-      <span class="lbl">Watch</span>
-      <button class="seg on" data-speed="1">Normal</button>
-      <button class="seg" data-speed="4">Fast</button>
-      <button class="seg" data-speed="0">Skip</button>
-      <button class="seg" id="mute">Sound on</button>
-      <button class="seg" id="pa" title="The public address announcer calls scores and first downs in your browser's voice">Announcer on</button>
-      <button class="seg" id="zoomBtn" title="Switch between the whole view and a closer one that follows the ball">Wide view</button>
-      <button class="seg" id="sidelineBtn">Sideline <kbd>[S]</kbd></button>
-      <button class="seg hidden" id="voiceBtn">Voice chat</button>
-      <button class="seg hidden" id="micBtn">Mute mic</button>
-      <span id="prompt" role="status" aria-live="polite"></span>
-      <span id="pclock" class="hidden" aria-label="Play clock"></span>
-    </div>
+    <div id="lastPlay" class="hidden"></div>
     <div id="voiceState" class="voice-state" role="status" aria-live="polite"></div>
     <div id="cardTip" class="hidden" role="status" aria-live="polite"></div>
     <div id="coachTip" class="hidden" role="dialog" aria-label="Coaching tip"></div>
     <div id="panel"></div>
+    <div id="pause" class="hidden" role="dialog" aria-label="Game menu">
+      <div class="sl-box pm-box">
+        <div class="sl-head"><strong>Game paused</strong><button class="seg" id="pmClose">Back to the game</button></div>
+        <div class="set-row"><b>Watch plays</b><div class="opts" role="group" aria-label="How fast plays run">
+          <button class="seg on" data-speed="1">Normal</button>
+          <button class="seg" data-speed="4">Fast</button>
+          <button class="seg" data-speed="0">Skip</button>
+        </div><small>How fast each play runs. Skip goes straight to the result.</small></div>
+        <div class="set-row"><b>Sound</b><div class="opts"><button class="seg" id="mute">Sound on</button></div><small>The crowd, the whistle and the hits.</small></div>
+        <div class="set-row"><b>Announcer</b><div class="opts"><button class="seg" id="pa">Announcer on</button></div><small>The stadium voice that calls the big plays.</small></div>
+        <div class="set-row"><b>Field view</b><div class="opts"><button class="seg" id="zoomBtn">Wide view</button></div><small>Wide shows the whole field. Close follows the ball.</small></div>
+        <div class="set-row"><b>Call sheet</b><div class="opts"><button class="seg" id="sheetBtn">Over the field</button></div><small>Over the field puts your plays where the field is, so there is no scrolling. Below keeps the field in view while you choose.</small></div>
+      </div>
+    </div>
     <div id="sideline" class="hidden" role="dialog" aria-label="Sideline">
       <div class="sl-box">
         <div class="sl-head"><strong>Sideline</strong><span class="sl-tabs" id="slTabs"></span><button class="seg" id="slClose">Back to the game</button></div>

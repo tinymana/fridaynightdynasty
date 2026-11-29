@@ -9,6 +9,8 @@ export const RULES = {
   twoPointFrom: 97,
   /** Seconds run off between plays while the clock is running. Tuned for 50 to 60 plays a team. */
   runoffSeconds: 29,
+  /** The clock stops once when it reaches this mark in the second and fourth quarters. */
+  warningSeconds: 120,
   /** The hurry-up: seconds run off before the snap when the offense rushes to the line, and before a spike. */
   hurrySeconds: 10,
   spikeSeconds: 6,
