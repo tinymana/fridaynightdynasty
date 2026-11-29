@@ -30,7 +30,7 @@ import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
 import type { Player } from '@fnd/core';
 import { driveOf, driveText, lowerThird, lowerThirdHtml } from './broadcast';
-import { ambience, announce, band, call, crowd, follow, recordedPlays, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
+import { ambience, announce, band, call, crowd, follow, paStatus, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -1805,6 +1805,14 @@ function openSideline(): void {
   renderSideline();
 }
 
+declare const __FND_VERSION__: string;
+/** The announcer check in the game menu: what the announcer has to work with, in words a coach can read out. */
+function showPaInfo(): void {
+  const p = paStatus();
+  const why = !p.sound ? 'Sound is off, so he is silent.' : !p.announcer ? 'The announcer is switched off.' : p.volume === 0 ? 'The announcer volume is at zero.' : speed === 0 ? 'Plays are set to Skip, and he does not talk while plays are skipped.' : p.lines === 0 ? 'No recorded lines were found, so he has nothing to say.' : 'He should be talking.';
+  $('paInfo').textContent = `${why} Recorded lines: ${p.lines} (${p.takes} takes). List of lines: ${p.index}. Sound system: ${p.audio}. Clips played this visit: ${p.played}. Last clip: ${p.last}. Version ${__FND_VERSION__}.`;
+}
+
 /** The game menu. Against the computer the game waits while it is open; a game against a friend carries on. */
 function openPause(): void {
   if (!game || mode === 'menu' || practiceRun) return;
@@ -1813,6 +1821,7 @@ function openPause(): void {
   $('pause').classList.remove('hidden');
   $('pause').querySelector('.sl-head strong')!.textContent = net ? 'Game menu' : 'Game paused';
   showMixer('pmMixer');
+  showPaInfo();
   $('pmClose').focus();
 }
 
@@ -3191,6 +3200,7 @@ $('sidelineBtn').addEventListener('click', openSideline);
 $('slClose').addEventListener('click', closeSideline);
 $('menuBtn').addEventListener('click', openPause);
 $('pmClose').addEventListener('click', closePause);
+$('paTest').addEventListener('click', () => { testAnnouncer(); showPaInfo(); window.setTimeout(showPaInfo, 1500); window.setTimeout(showPaInfo, 4000); });
 $('pause').addEventListener('click', (ev) => { if (ev.target === ev.currentTarget) closePause(); });
 $('peekBtn').addEventListener('click', () => { peeking = !peeking; syncSheet(); });
 $('sheetBtn').addEventListener('click', () => { sheetOver = !sheetOver; store.set('fnd.sheet.v1', sheetOver); peeking = false; syncSheet(); });

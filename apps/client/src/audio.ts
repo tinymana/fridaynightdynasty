@@ -463,15 +463,40 @@ let paUrgent = false;
 
 /** Finds out which lines have been recorded. Safe to call anywhere: with no clips beside the page nothing changes. */
 export function loadRecordedPa(): void {
-  if (typeof fetch !== 'function' || !location.protocol.startsWith('http')) return;
-  fetch(`${PA_DIR}index.json`).then((r) => (r.ok ? r.json() : [])).then((names: unknown) => {
-    if (!Array.isArray(names)) return;
+  if (typeof fetch !== 'function' || !location.protocol.startsWith('http')) { paIndex = 'not available here (the page was not loaded from a website)'; return; }
+  if (paIndex === 'loading') return;
+  paIndex = 'loading';
+  // Never a stale list: the list and the clips change together.
+  fetch(`${PA_DIR}index.json`, { cache: 'no-cache' }).then((r) => {
+    if (!r.ok) throw new Error(`the list of lines answered ${r.status}`);
+    return r.json();
+  }).then((names: unknown) => {
+    if (!Array.isArray(names)) throw new Error('the list of lines is not a list');
+    paTakes.clear();
     for (const n of names) {
       if (typeof n !== 'string' || !/^[a-z0-9_]+_[0-9]$/.test(n)) continue;
       const line = n.replace(/_[0-9]$/, '');
       paTakes.set(line, [...(paTakes.get(line) ?? []), n]);
     }
-  }).catch(() => undefined);
+    paIndex = 'ok';
+  }).catch((e: unknown) => { paIndex = `failed: ${e instanceof Error ? e.message : String(e)}`; });
+}
+/** Where the list of recorded lines stands, and what happened to the last clip asked for: for the announcer check. */
+let paIndex = 'not asked for yet';
+let paLastClip = 'none asked for yet';
+export interface PaStatus { lines: number; takes: number; index: string; sound: boolean; announcer: boolean; volume: number; audio: string; last: string; played: number }
+export function paStatus(): PaStatus {
+  let takes = 0;
+  for (const t of paTakes.values()) takes += t.length;
+  return { lines: paTakes.size, takes, index: paIndex, sound: !muted, announcer: paOn, volume: Math.round(mix.pa * 100), audio: ctx ? ctx.state : 'not started', last: paLastClip, played: paStarted };
+}
+/** Says the welcome, whatever else is going on, so the coach can hear whether the announcer works. Looks for the lines again if there are none. */
+export function testAnnouncer(): void {
+  unlockAudio();
+  if (!paTakes.size) loadRecordedPa();
+  hushRecordedPa();
+  if (paTakes.has('welcome')) say('welcome', true);
+  else paLastClip = 'no recorded lines to play';
 }
 
 /** How many lines have a recording. */
@@ -516,10 +541,10 @@ function clip(take: string): Promise<AudioBuffer | null> {
   let c = paClips.get(take);
   if (!c) {
     c = fetch(`${PA_DIR}${take}.mp3`)
-      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((r) => { if (!r.ok) paLastClip = `${take}: the file answered ${r.status}`; return r.ok ? r.arrayBuffer() : null; })
       // The callback form, which every browser has.
-      .then((b) => (b && ctx ? new Promise<AudioBuffer | null>((done) => { ctx!.decodeAudioData(b, done, () => done(null)); }) : null))
-      .catch(() => null);
+      .then((b) => (b && ctx ? new Promise<AudioBuffer | null>((done) => { ctx!.decodeAudioData(b, done, () => { paLastClip = `${take}: could not be decoded`; done(null); }); }) : null))
+      .catch((e: unknown) => { paLastClip = `${take}: could not be fetched (${e instanceof Error ? e.message : String(e)})`; return null; });
     // Keep the clips already heard; forget the oldest when there are a lot of them.
     if (paClips.size >= 120) paClips.delete(paClips.keys().next().value as string);
     paClips.set(take, c);
@@ -535,7 +560,7 @@ function say(line: string, urgent: boolean): void {
   const take = pool[Math.floor(Math.random() * pool.length)]!;
   paLast.set(line, take);
   unlockAudio();
-  if (!ctx) return;
+  if (!ctx) { paLastClip = `${take}: the sound system has not started`; return; }
   try { window.speechSynthesis?.cancel(); } catch { /* no speech here */ }
   stopSource();
   const turn = ++paTurn;
@@ -562,6 +587,7 @@ function say(line: string, urgent: boolean): void {
     src.onended = next;
     paSource = src;
     paStarted++;
+    paLastClip = `${take}: playing (${buf.duration.toFixed(1)} seconds)`;
     src.start();
   });
 }
