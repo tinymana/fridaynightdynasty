@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.1 — 2026-11-28
+
+### Fixed
+- The 0.48.0 clips were mis-cut (forced-alignment word times were wrong). `site/play/pa` is restored to the 0.47.0 set.
+
 ## 0.48.0 — 2026-11-28
 
 Client and site only: no function redeploy.
