@@ -1,0 +1,1006 @@
+{
+ "rich": [
+  {
+   "clip": "bantr_1",
+   "text": "I am joined in the booth tonight, as always, by the lovely Raquel."
+  },
+  {
+   "clip": "bantr_2",
+   "text": "Raquel, what did you see on that play?"
+  },
+  {
+   "clip": "bantr_3",
+   "text": "Rachel, is that coffee in your thermos?"
+  },
+  {
+   "clip": "bantr_4",
+   "text": "It smells like peppermint. And a campfire."
+  },
+  {
+   "clip": "bantr_5",
+   "text": "Hold on, folks. My chair is making a noise. It has never made that noise. Oh. Oh no."
+  },
+  {
+   "clip": "bantr_6",
+   "text": "I am back. I am back in the chair. It is a different chair."
+  },
+  {
+   "clip": "bantr_7",
+   "text": "Rachel, you have been awful quiet tonight."
+  },
+  {
+   "clip": "bantr_8",
+   "text": "Folks, I have just spilled an entire cup of coffee on the scoreboard controls. If the score says nine hundred, that is not correct."
+  },
+  {
+   "clip": "bantr_9",
+   "text": "I think the space heater is smoking. Rachel, is the space heater smoking?"
+  },
+  {
+   "clip": "bantr_10",
+   "text": "Raquel, I miss you. I mean Rachel. I mean, I do not miss you. You are right here."
+  },
+  {
+   "clip": "bantr_11",
+   "text": "There is a bird in the booth. I repeat, there is a bird in the booth. Rachel, do something."
+  },
+  {
+   "clip": "bantr_12",
+   "text": "The bird has my sandwich. It is leaving with my sandwich. That was a good sandwich."
+  },
+  {
+   "clip": "bantr_13",
+   "text": "I have locked us in the booth, folks. The key is on the field. Do not ask me how."
+  },
+  {
+   "clip": "bantr_14",
+   "text": "Rachel played college ball. She does not like to talk about it."
+  },
+  {
+   "clip": "bantr_15",
+   "text": "Rachel, would you say I am the best partner you have ever had?"
+  },
+  {
+   "clip": "bantr_16",
+   "text": "You know what, Raquel? Rachel! Rachel. I said Rachel."
+  },
+  {
+   "clip": "bantr_17",
+   "text": "I am going to stand up and stretch. There. Oh. That was the microphone. I have unplugged the microphone. Can anyone hear me?"
+  },
+  {
+   "clip": "bantr_18",
+   "text": "Any final thoughts tonight, Rachel?"
+  },
+  {
+   "clip": "resume_1",
+   "text": "So, back to what I was saying."
+  },
+  {
+   "clip": "resume_2",
+   "text": "Now, where was I. Oh, yes."
+  },
+  {
+   "clip": "resume_3",
+   "text": "As I was saying."
+  },
+  {
+   "clip": "resume_4",
+   "text": "Anyway, to finish that thought."
+  },
+  {
+   "clip": "resume_5",
+   "text": "Right. So."
+  },
+  {
+   "clip": "score_is_1",
+   "text": "The score:"
+  },
+  {
+   "clip": "score_is_2",
+   "text": "Here is your score."
+  },
+  {
+   "clip": "score_is_3",
+   "text": "On the scoreboard:"
+  },
+  {
+   "clip": "home_team_1",
+   "text": "Home team,"
+  },
+  {
+   "clip": "home_team_2",
+   "text": "The home team,"
+  },
+  {
+   "clip": "visitors_1",
+   "text": "visitors,"
+  },
+  {
+   "clip": "visitors_2",
+   "text": "the visitors,"
+  },
+  {
+   "clip": "number_1",
+   "text": "Number"
+  },
+  {
+   "clip": "number_2",
+   "text": "That is number"
+  },
+  {
+   "clip": "pos_qb_1",
+   "text": "the quarterback."
+  },
+  {
+   "clip": "pos_rb_1",
+   "text": "the running back."
+  },
+  {
+   "clip": "pos_wr_1",
+   "text": "the receiver."
+  },
+  {
+   "clip": "pos_te_1",
+   "text": "the tight end."
+  },
+  {
+   "clip": "pos_ol_1",
+   "text": "the lineman."
+  },
+  {
+   "clip": "pos_dl_1",
+   "text": "the defensive lineman."
+  },
+  {
+   "clip": "pos_lb_1",
+   "text": "the linebacker."
+  },
+  {
+   "clip": "pos_db_1",
+   "text": "the defensive back."
+  },
+  {
+   "clip": "pos_k_1",
+   "text": "the kicker."
+  },
+  {
+   "clip": "td_home_7",
+   "text": "Touchdown. That will help."
+  },
+  {
+   "clip": "td_home_8",
+   "text": "Touchdown, home team. Add it to the pile."
+  },
+  {
+   "clip": "td_home_9",
+   "text": "Touchdown! He would not be denied!"
+  },
+  {
+   "clip": "td_home_10",
+   "text": "Touchdown! Oh, what a play! What a play!"
+  },
+  {
+   "clip": "td_home_11",
+   "text": "He scores! He scores! I do not believe it!"
+  },
+  {
+   "clip": "td_home_12",
+   "text": "Touchdown! Tell your grandchildren about that one!"
+  },
+  {
+   "clip": "dy_opener_1",
+   "text": "A new season starts tonight. Everybody is undefeated, and everybody believes."
+  },
+  {
+   "clip": "dy_unbeaten_1",
+   "text": "The home team has not lost a game this season. Nobody say it out loud."
+  },
+  {
+   "clip": "dy_win_streak_1",
+   "text": "The home team has won three in a row, and you can feel it in this stadium."
+  },
+  {
+   "clip": "dy_lose_streak_1",
+   "text": "It has been a rough few weeks for the home team. Tonight would be a fine night to end it."
+  },
+  {
+   "clip": "dy_hot_seat_1",
+   "text": "There has been talk around town about the head coach. A win tonight would quiet it down."
+  },
+  {
+   "clip": "dy_playoffs_1",
+   "text": "This is the playoffs, folks. Win, or turn in your pads on Monday."
+  },
+  {
+   "clip": "dy_defending_1",
+   "text": "The home team is the defending state champion, and everybody they play wants a piece of them."
+  },
+  {
+   "clip": "dy_showcase_1",
+   "text": "Tonight's visitors have come from out of state. A long bus ride. Let us make it a longer one home."
+  },
+  {
+   "clip": "dy_national_1",
+   "text": "This is for the national championship. I never thought I would say those words in this booth."
+  },
+  {
+   "clip": "dy_last_week_1",
+   "text": "It is the last week of the regular season, and the standings are tight."
+  },
+  {
+   "clip": "dy_record_1",
+   "text": "Keep an eye on the record book tonight. A school record could fall."
+  },
+  {
+   "clip": "dy_boosters_1",
+   "text": "The boosters are in the front row tonight, and they are counting."
+  },
+  {
+   "clip": "dy_freshman_1",
+   "text": "There is a freshman starting tonight. Remember the name. I already forgot it, but remember it."
+  },
+  {
+   "clip": "dy_good_night_1",
+   "text": "Thank you for coming. See you next Friday. Rachel, give me your keys."
+  },
+  {
+   "clip": "feud_1",
+   "text": "I see the visiting team brought their own announcer tonight. Gary. We do not speak. He knows why."
+  },
+  {
+   "clip": "feud_2",
+   "text": "Gary once called me the second best voice in the county. On the air. There are only two of us, Gary."
+  },
+  {
+   "clip": "feud_3",
+   "text": "I waved at Gary just now. He waved back. That is the most we have talked since two thousand and eleven. I feel good about it."
+  },
+  {
+   "clip": "bet_1",
+   "text": "I have a small wager with the chain crew on tonight's game. The loser buys the nachos. I am told that is not gambling. It is nachos."
+  },
+  {
+   "clip": "bet_2",
+   "text": "The chain crew is up on me four weeks running. I am starting to think they can affect the outcome. They hold the chains."
+  },
+  {
+   "clip": "bet_3",
+   "text": "I would like it noted that I have now bought the chain crew nachos five weeks in a row. They are grown men. They could bring a sandwich."
+  },
+  {
+   "clip": "ad_27",
+   "text": "Turbo Soda. The official drink of staying up too late. Turbo Soda: you can sleep on Saturday."
+  },
+  {
+   "clip": "ad_28",
+   "text": "Champion Tires. They are round, and they are black. What else do you want from a tire?"
+  },
+  {
+   "clip": "ad_29",
+   "text": "Gridiron Pizza. Every large comes with a second large you did not order. Nobody knows why. Nobody asks."
+  },
+  {
+   "clip": "ad_30",
+   "text": "Ace Plumbing. If it is leaking, call Ace. If it is not leaking, wait."
+  },
+  {
+   "clip": "ad_31",
+   "text": "The Main Street Diner. Open since nineteen eighty two. Same waitress. Same pie. Do not ask how old the pie is."
+  },
+  {
+   "clip": "letter_1",
+   "text": "A!"
+  },
+  {
+   "clip": "letter_2",
+   "text": "B!"
+  },
+  {
+   "clip": "letter_3",
+   "text": "C!"
+  },
+  {
+   "clip": "letter_4",
+   "text": "D!"
+  },
+  {
+   "clip": "letter_5",
+   "text": "E!"
+  },
+  {
+   "clip": "letter_6",
+   "text": "F!"
+  },
+  {
+   "clip": "letter_7",
+   "text": "G!"
+  },
+  {
+   "clip": "letter_8",
+   "text": "H!"
+  },
+  {
+   "clip": "letter_9",
+   "text": "I!"
+  },
+  {
+   "clip": "letter_10",
+   "text": "J!"
+  },
+  {
+   "clip": "letter_11",
+   "text": "K!"
+  },
+  {
+   "clip": "letter_12",
+   "text": "L!"
+  },
+  {
+   "clip": "letter_13",
+   "text": "M!"
+  },
+  {
+   "clip": "letter_14",
+   "text": "N!"
+  },
+  {
+   "clip": "letter_15",
+   "text": "O!"
+  },
+  {
+   "clip": "letter_16",
+   "text": "P!"
+  },
+  {
+   "clip": "letter_17",
+   "text": "Q!"
+  },
+  {
+   "clip": "letter_18",
+   "text": "R!"
+  },
+  {
+   "clip": "letter_19",
+   "text": "S!"
+  },
+  {
+   "clip": "letter_20",
+   "text": "T!"
+  },
+  {
+   "clip": "letter_21",
+   "text": "U!"
+  },
+  {
+   "clip": "letter_22",
+   "text": "V!"
+  },
+  {
+   "clip": "letter_23",
+   "text": "W!"
+  },
+  {
+   "clip": "letter_24",
+   "text": "X!"
+  },
+  {
+   "clip": "letter_25",
+   "text": "Y!"
+  },
+  {
+   "clip": "letter_26",
+   "text": "Z!"
+  },
+  {
+   "clip": "num_0",
+   "text": "Zero."
+  },
+  {
+   "clip": "num_1",
+   "text": "One."
+  },
+  {
+   "clip": "num_2",
+   "text": "Two."
+  },
+  {
+   "clip": "num_3",
+   "text": "Three."
+  },
+  {
+   "clip": "num_4",
+   "text": "Four."
+  },
+  {
+   "clip": "num_5",
+   "text": "Five."
+  },
+  {
+   "clip": "num_6",
+   "text": "Six."
+  },
+  {
+   "clip": "num_7",
+   "text": "Seven."
+  },
+  {
+   "clip": "num_8",
+   "text": "Eight."
+  },
+  {
+   "clip": "num_9",
+   "text": "Nine."
+  },
+  {
+   "clip": "num_10",
+   "text": "Ten."
+  },
+  {
+   "clip": "num_11",
+   "text": "Eleven."
+  },
+  {
+   "clip": "num_12",
+   "text": "Twelve."
+  },
+  {
+   "clip": "num_13",
+   "text": "Thirteen."
+  },
+  {
+   "clip": "num_14",
+   "text": "Fourteen."
+  },
+  {
+   "clip": "num_15",
+   "text": "Fifteen."
+  },
+  {
+   "clip": "num_16",
+   "text": "Sixteen."
+  },
+  {
+   "clip": "num_17",
+   "text": "Seventeen."
+  },
+  {
+   "clip": "num_18",
+   "text": "Eighteen."
+  },
+  {
+   "clip": "num_19",
+   "text": "Nineteen."
+  },
+  {
+   "clip": "num_20",
+   "text": "Twenty."
+  },
+  {
+   "clip": "num_21",
+   "text": "Twenty one."
+  },
+  {
+   "clip": "num_22",
+   "text": "Twenty two."
+  },
+  {
+   "clip": "num_23",
+   "text": "Twenty three."
+  },
+  {
+   "clip": "num_24",
+   "text": "Twenty four."
+  },
+  {
+   "clip": "num_25",
+   "text": "Twenty five."
+  },
+  {
+   "clip": "num_26",
+   "text": "Twenty six."
+  },
+  {
+   "clip": "num_27",
+   "text": "Twenty seven."
+  },
+  {
+   "clip": "num_28",
+   "text": "Twenty eight."
+  },
+  {
+   "clip": "num_29",
+   "text": "Twenty nine."
+  },
+  {
+   "clip": "num_30",
+   "text": "Thirty."
+  },
+  {
+   "clip": "num_31",
+   "text": "Thirty one."
+  },
+  {
+   "clip": "num_32",
+   "text": "Thirty two."
+  },
+  {
+   "clip": "num_33",
+   "text": "Thirty three."
+  },
+  {
+   "clip": "num_34",
+   "text": "Thirty four."
+  },
+  {
+   "clip": "num_35",
+   "text": "Thirty five."
+  },
+  {
+   "clip": "num_36",
+   "text": "Thirty six."
+  },
+  {
+   "clip": "num_37",
+   "text": "Thirty seven."
+  },
+  {
+   "clip": "num_38",
+   "text": "Thirty eight."
+  },
+  {
+   "clip": "num_39",
+   "text": "Thirty nine."
+  },
+  {
+   "clip": "num_40",
+   "text": "Forty."
+  },
+  {
+   "clip": "num_41",
+   "text": "Forty one."
+  },
+  {
+   "clip": "num_42",
+   "text": "Forty two."
+  },
+  {
+   "clip": "num_43",
+   "text": "Forty three."
+  },
+  {
+   "clip": "num_44",
+   "text": "Forty four."
+  },
+  {
+   "clip": "num_45",
+   "text": "Forty five."
+  },
+  {
+   "clip": "num_46",
+   "text": "Forty six."
+  },
+  {
+   "clip": "num_47",
+   "text": "Forty seven."
+  },
+  {
+   "clip": "num_48",
+   "text": "Forty eight."
+  },
+  {
+   "clip": "num_49",
+   "text": "Forty nine."
+  },
+  {
+   "clip": "num_50",
+   "text": "Fifty."
+  },
+  {
+   "clip": "num_51",
+   "text": "Fifty one."
+  },
+  {
+   "clip": "num_52",
+   "text": "Fifty two."
+  },
+  {
+   "clip": "num_53",
+   "text": "Fifty three."
+  },
+  {
+   "clip": "num_54",
+   "text": "Fifty four."
+  },
+  {
+   "clip": "num_55",
+   "text": "Fifty five."
+  },
+  {
+   "clip": "num_56",
+   "text": "Fifty six."
+  },
+  {
+   "clip": "num_57",
+   "text": "Fifty seven."
+  },
+  {
+   "clip": "num_58",
+   "text": "Fifty eight."
+  },
+  {
+   "clip": "num_59",
+   "text": "Fifty nine."
+  },
+  {
+   "clip": "num_60",
+   "text": "Sixty."
+  },
+  {
+   "clip": "num_61",
+   "text": "Sixty one."
+  },
+  {
+   "clip": "num_62",
+   "text": "Sixty two."
+  },
+  {
+   "clip": "num_63",
+   "text": "Sixty three."
+  },
+  {
+   "clip": "num_64",
+   "text": "Sixty four."
+  },
+  {
+   "clip": "num_65",
+   "text": "Sixty five."
+  },
+  {
+   "clip": "num_66",
+   "text": "Sixty six."
+  },
+  {
+   "clip": "num_67",
+   "text": "Sixty seven."
+  },
+  {
+   "clip": "num_68",
+   "text": "Sixty eight."
+  },
+  {
+   "clip": "num_69",
+   "text": "Sixty nine."
+  },
+  {
+   "clip": "num_70",
+   "text": "Seventy."
+  },
+  {
+   "clip": "num_71",
+   "text": "Seventy one."
+  },
+  {
+   "clip": "num_72",
+   "text": "Seventy two."
+  },
+  {
+   "clip": "num_73",
+   "text": "Seventy three."
+  },
+  {
+   "clip": "num_74",
+   "text": "Seventy four."
+  },
+  {
+   "clip": "num_75",
+   "text": "Seventy five."
+  },
+  {
+   "clip": "num_76",
+   "text": "Seventy six."
+  },
+  {
+   "clip": "num_77",
+   "text": "Seventy seven."
+  },
+  {
+   "clip": "num_78",
+   "text": "Seventy eight."
+  },
+  {
+   "clip": "num_79",
+   "text": "Seventy nine."
+  },
+  {
+   "clip": "num_80",
+   "text": "Eighty."
+  },
+  {
+   "clip": "num_81",
+   "text": "Eighty one."
+  },
+  {
+   "clip": "num_82",
+   "text": "Eighty two."
+  },
+  {
+   "clip": "num_83",
+   "text": "Eighty three."
+  },
+  {
+   "clip": "num_84",
+   "text": "Eighty four."
+  },
+  {
+   "clip": "num_85",
+   "text": "Eighty five."
+  },
+  {
+   "clip": "num_86",
+   "text": "Eighty six."
+  },
+  {
+   "clip": "num_87",
+   "text": "Eighty seven."
+  },
+  {
+   "clip": "num_88",
+   "text": "Eighty eight."
+  },
+  {
+   "clip": "num_89",
+   "text": "Eighty nine."
+  },
+  {
+   "clip": "num_90",
+   "text": "Ninety."
+  },
+  {
+   "clip": "num_91",
+   "text": "Ninety one."
+  },
+  {
+   "clip": "num_92",
+   "text": "Ninety two."
+  },
+  {
+   "clip": "num_93",
+   "text": "Ninety three."
+  },
+  {
+   "clip": "num_94",
+   "text": "Ninety four."
+  },
+  {
+   "clip": "num_95",
+   "text": "Ninety five."
+  },
+  {
+   "clip": "num_96",
+   "text": "Ninety six."
+  },
+  {
+   "clip": "num_97",
+   "text": "Ninety seven."
+  },
+  {
+   "clip": "num_98",
+   "text": "Ninety eight."
+  },
+  {
+   "clip": "num_99",
+   "text": "Ninety nine."
+  }
+ ],
+ "rachel": [
+  {
+   "clip": "bantd_1",
+   "text": "Rachel."
+  },
+  {
+   "clip": "bantd_2",
+   "text": "Rachel. My name is Rachel. Eleven years, Rich."
+  },
+  {
+   "clip": "bantd_3",
+   "text": "Yes."
+  },
+  {
+   "clip": "bantd_4",
+   "text": "It is coffee, Rich. Drop it."
+  },
+  {
+   "clip": "bantd_5",
+   "text": "He is on the floor. He is fine. First and ten."
+  },
+  {
+   "clip": "bantd_6",
+   "text": "It is my chair."
+  },
+  {
+   "clip": "bantd_7",
+   "text": "I know."
+  },
+  {
+   "clip": "bantd_8",
+   "text": "It says nine hundred."
+  },
+  {
+   "clip": "bantd_9",
+   "text": "That is your sleeve, Rich."
+  },
+  {
+   "clip": "bantd_10",
+   "text": "I am going to step outside for a minute."
+  },
+  {
+   "clip": "bantd_11",
+   "text": "No."
+  },
+  {
+   "clip": "bantd_12",
+   "text": "It was my sandwich."
+  },
+  {
+   "clip": "bantd_13",
+   "text": "I watched it happen. I still do not know how."
+  },
+  {
+   "clip": "bantd_14",
+   "text": "No. I do not."
+  },
+  {
+   "clip": "bantd_15",
+   "text": "You are the only partner I have ever had. They will not give me another one."
+  },
+  {
+   "clip": "bantd_16",
+   "text": "Top me off. I mean, go ahead, Rich."
+  },
+  {
+   "clip": "bantd_17",
+   "text": "They can hear you, Rich. Everyone can always hear you."
+  },
+  {
+   "clip": "bantd_18",
+   "text": "I would like to go home."
+  },
+  {
+   "clip": "rach_run_1",
+   "text": "Good blocking."
+  },
+  {
+   "clip": "rach_run_2",
+   "text": "Nice run."
+  },
+  {
+   "clip": "rach_run_3",
+   "text": "He missed a tackle. He will hear about it."
+  },
+  {
+   "clip": "rach_pass_1",
+   "text": "Nice ball."
+  },
+  {
+   "clip": "rach_pass_2",
+   "text": "Good throw."
+  },
+  {
+   "clip": "rach_pass_3",
+   "text": "That was a real pass. I am almost impressed."
+  },
+  {
+   "clip": "rach_stop_1",
+   "text": "Good tackle."
+  },
+  {
+   "clip": "rach_stop_2",
+   "text": "He read it."
+  },
+  {
+   "clip": "rach_stop_3",
+   "text": "Finally."
+  },
+  {
+   "clip": "rach_bad_1",
+   "text": "I have seen better."
+  },
+  {
+   "clip": "rach_bad_2",
+   "text": "Well. That happened."
+  },
+  {
+   "clip": "rach_bad_3",
+   "text": "No."
+  },
+  {
+   "clip": "rach_td_1",
+   "text": "That is football."
+  },
+  {
+   "clip": "rach_td_2",
+   "text": "I will drink to that. Coffee. It is coffee."
+  },
+  {
+   "clip": "rach_td_3",
+   "text": "Good."
+  },
+  {
+   "clip": "rach_raquel_1",
+   "text": "Rich. We talked about this."
+  },
+  {
+   "clip": "rach_raquel_2",
+   "text": "Nobody asked."
+  },
+  {
+   "clip": "rach_raquel_3",
+   "text": "She is happier, Rich. She looks great."
+  },
+  {
+   "clip": "rach_raquel_4",
+   "text": "Raquel and I had lunch. That is all I will say."
+  },
+  {
+   "clip": "rach_raquel_5",
+   "text": "Call your lawyer. Not the stadium."
+  },
+  {
+   "clip": "rach_raquel_6",
+   "text": "I am going to need my thermos."
+  },
+  {
+   "clip": "rach_story_1",
+   "text": "That did not happen."
+  },
+  {
+   "clip": "rach_story_2",
+   "text": "I was there. That is not how it went."
+  },
+  {
+   "clip": "rach_story_3",
+   "text": "Are you finished?"
+  },
+  {
+   "clip": "rach_story_4",
+   "text": "Moving on."
+  },
+  {
+   "clip": "rach_story_5",
+   "text": "You told that one last week."
+  },
+  {
+   "clip": "rach_story_6",
+   "text": "Eleven years."
+  },
+  {
+   "clip": "rach_ad_1",
+   "text": "They do not pay us for those."
+  },
+  {
+   "clip": "rach_ad_2",
+   "text": "I have eaten there. Do not."
+  },
+  {
+   "clip": "rach_ad_3",
+   "text": "Nobody approved that."
+  },
+  {
+   "clip": "rach_open_1",
+   "text": "Good evening. I am Rachel. He is Rich. I am sorry."
+  },
+  {
+   "clip": "rach_open_2",
+   "text": "Welcome. Let us get through this."
+  },
+  {
+   "clip": "rach_half_1",
+   "text": "That is the half. I am going to refill my coffee. Do not follow me."
+  },
+  {
+   "clip": "rach_close_1",
+   "text": "That is the game. Rich, you are driving. I am serious."
+  }
+ ]
+}

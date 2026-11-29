@@ -515,12 +515,14 @@ export function call(line: string, fallback = '', urgent = true): void {
     return;
   }
   if (paBusy && paUrgent && !urgent) return;
+  // A story with only a few seconds left is allowed to finish: a routine line is not worth cutting it off for.
+  if (!urgent && paBusy && paLong && ctx && paEndsAt - ctx.currentTime < 3) return;
   paQueue = [];
   say(line, urgent);
 }
 
 /** Lines waiting for the one being spoken to finish: "Touchdown!" and then "The home team takes the lead!". */
-let paQueue: string[] = [];
+let paQueue: { line: string; take?: string; from?: number }[] = [];
 /**
  * The recorded clips are played through Web Audio, the same way as the whistle and the crowd, and not as <audio>
  * elements. A phone only lets an <audio> element start inside a tap; Web Audio keeps working once the first tap has
@@ -552,7 +554,7 @@ function clip(take: string): Promise<AudioBuffer | null> {
   return c;
 }
 
-function say(line: string, urgent: boolean, only?: string): void {
+function say(line: string, urgent: boolean, only?: string, from = 0): void {
   const takes = paTakes.get(line);
   if (!takes?.length) return;
   // Never the take that was used last time for this line.
@@ -563,9 +565,14 @@ function say(line: string, urgent: boolean, only?: string): void {
   unlockAudio();
   if (!ctx) { paLastClip = `${take}: the sound system has not started`; return; }
   try { window.speechSynthesis?.cancel(); } catch { /* no speech here */ }
-  // A story stopped in the middle is remembered, so he can say "Where was I?" later.
-  if (paSource && paLong && ctx.currentTime < paEndsAt - 0.6) paCut = true;
+  // A story stopped in the middle is remembered, with how far he had got, so he can pick it up again.
+  if (paSource && paLong && ctx.currentTime < paEndsAt - 2 && paNowPlaying) {
+    paCut = true;
+    const had = paStory && paStory.take === paNowPlaying.take ? paStory.times : 0;
+    paStory = { ...paNowPlaying, at: paNowPlaying.from + (ctx.currentTime - paNowPlaying.started), times: had + 1 };
+  }
   paLong = false;
+  paNowPlaying = null;
   stopSource();
   const turn = ++paTurn;
   paBusy = true;
@@ -573,8 +580,21 @@ function say(line: string, urgent: boolean, only?: string): void {
   const next = (): void => {
     if (turn !== paTurn) return;
     paSource = null;
+    // A story told to the end is not owed anything.
+    if (paStory && paNowPlaying && paStory.take === paNowPlaying.take) paStory = null;
+    const done = paNowPlaying;
+    paNowPlaying = null;
     const n = paQueue.shift();
-    if (n) say(n, urgent); else { paBusy = false; paIdleSince = performance.now(); }
+    if (n) say(n.line, urgent, n.take, n.from ?? 0);
+    else {
+      paBusy = false;
+      paIdleSince = performance.now();
+      // The stands come back up when he stops, and a little louder after a big call.
+      duckCrowd(urgent ? 1.3 : 1, 0.25);
+      if (urgent) window.setTimeout(() => { if (!paBusy) duckCrowd(1, 0.8); }, 1800);
+      // His partner may have something to say about what he just said.
+      if (done && paEnded) { try { paEnded(done.line, done.take); } catch { /* the booth carries on */ } }
+    }
   };
   void clip(take).then((buf) => {
     if (turn !== paTurn) return;
@@ -592,9 +612,15 @@ function say(line: string, urgent: boolean, only?: string): void {
     paSource = src;
     paStarted++;
     paLastClip = `${take}: playing (${buf.duration.toFixed(1)} seconds)`;
+    const start = Math.max(0, Math.min(from, buf.duration - 0.5));
     paLong = buf.duration > 7;
-    paEndsAt = ctx.currentTime + buf.duration;
-    src.start();
+    paEndsAt = ctx.currentTime + buf.duration - start;
+    paNowPlaying = { line, take, buf, from: start, started: ctx.currentTime };
+    paLog.push(start > 0 ? `${take}@${start.toFixed(1)}` : take);
+    if (paLog.length > 60) paLog.shift();
+    // The crowd drops under his voice, the way a broadcast mixes it.
+    duckCrowd(0.55, 0.08);
+    src.start(0, start);
   });
 }
 
@@ -603,6 +629,104 @@ function stopSource(): void {
   paSource = null;
   if (s) { s.onended = null; try { s.stop(); } catch { /* already stopped */ } }
 }
+
+/** Called when a line has been said to the end and nothing is waiting behind it. */
+let paEnded: ((line: string, take: string) => void) | null = null;
+export function onPaEnd(f: (line: string, take: string) => void): void { paEnded = f; }
+/**
+ * Several clips said one after another: "The score:", "home team,", "twenty one", "visitors,", "fourteen". Each is a
+ * line, or a line and one particular take of it. Waits behind whatever is being said now; dropped whole if any part of
+ * it has no recording.
+ */
+export function sequence(parts: (string | [string, string])[]): boolean {
+  if (muted || !paOn) return false;
+  const items = parts.map((x) => (typeof x === 'string' ? { line: x } : { line: x[0], take: x[1] }));
+  if (!items.length || items.some((i) => (i.take ? !hasTake(i.line, i.take) : !paTakes.get(i.line)?.length))) return false;
+  if (paBusy) { if (paQueue.length > 8) return false; paQueue.push(...items); return true; }
+  const [first, ...rest] = items;
+  paQueue = rest;
+  say(first!.line, false, first!.take);
+  return true;
+}
+/**
+ * The home stands spell out the school's letters: the announcer's shouted letters, a dozen of them at once and none
+ * quite together, pushed back into the crowd.
+ */
+export function chant(word: string, rounds = 3): boolean {
+  const letters = [...word.toUpperCase().replace(/[^A-Z]/g, '')].slice(0, 5);
+  if (muted || !ctx || letters.length < 2) return false;
+  const takes = letters.map((ch) => `letter_${ch.charCodeAt(0) - 64}`);
+  if (takes.some((t) => !hasTake('letter', t))) return false;
+  paLog.push(`chant:${letters.join('')}`);
+  void Promise.all(takes.map(clip)).then((bufs) => {
+    const c = ctx;
+    if (!c || muted || bufs.some((b) => !b)) return;
+    const out = c.createGain();
+    out.gain.value = 0.16;
+    const far = c.createBiquadFilter();
+    far.type = 'bandpass'; far.frequency.value = 950; far.Q.value = 0.45;
+    far.connect(out); out.connect(bus('crowd'));
+    const beat = 0.52;
+    let t = c.currentTime + 0.15;
+    for (let r = 0; r < rounds; r++) {
+      for (const b of bufs) {
+        for (let v = 0; v < 12; v++) {
+          const src = c.createBufferSource();
+          src.buffer = b!;
+          src.playbackRate.value = 0.82 + Math.random() * 0.5;
+          src.connect(far);
+          src.start(t + Math.random() * 0.1);
+        }
+        t += beat;
+      }
+      t += beat;
+    }
+  });
+  return true;
+}
+/** The last clips started, oldest first, with where in the clip a resumed one began: for the checks. */
+const paLog: string[] = [];
+export const recordedLog = (): string[] => [...paLog];
+/** The clip playing now, and the story that was cut off and can be picked up again. */
+let paNowPlaying: { line: string; take: string; buf: AudioBuffer; from: number; started: number } | null = null;
+let paStory: { line: string; take: string; buf: AudioBuffer; at: number; times: number } | null = null;
+/** The crowd under the announcer: 1 is its own level. */
+function duckCrowd(level: number, seconds: number): void {
+  const n = busNode.crowd;
+  if (n && ctx) n.gain.setTargetAtTime(busGain('crowd') * level, ctx.currentTime, seconds);
+}
+/** The last pause in a clip before time `t`: where a sentence or a phrase begins, so a story is not picked up mid-word. */
+function pauseBefore(buf: AudioBuffer, t: number): number {
+  const d = buf.getChannelData(0);
+  const sr = buf.sampleRate;
+  const win = Math.floor(sr * 0.02);
+  let quiet = 0;
+  for (let i = Math.floor((t - 0.2) * sr); i > win && i > (t - 9) * sr; i -= win) {
+    let sum = 0;
+    for (let k = i - win; k < i; k++) sum += d[k]! * d[k]!;
+    if (Math.sqrt(sum / win) < 0.012) { if (++quiet >= 9) return (i + win * 8) / sr; } else quiet = 0;
+  }
+  return Math.max(0, t - 2.5);
+}
+/**
+ * Picks a cut-off story up where he left it: a word to lead back in ("So, back to what I was saying"), then the story
+ * from the last pause before the interruption. Gives up on a story that has been cut off three times.
+ */
+export function resumeStory(): boolean {
+  const s = paStory;
+  if (!s || muted || !paOn || paBusy || !ctx) return false;
+  paStory = null;
+  paCut = false;
+  if (s.times > 3 || s.buf.duration - s.at < 2) return false;
+  const lead = paTakes.get('resume')?.length ? 'resume' : paTakes.get('back')?.length ? 'back' : '';
+  const from = pauseBefore(s.buf, s.at);
+  paStory = { ...s, at: from };   // kept until it is really under way, in case the lead-in is cut off too
+  if (lead) { paQueue = [{ line: s.line, take: s.take, from }]; say(lead, false); }
+  else { paQueue = []; say(s.line, false, s.take, from); }
+  return true;
+}
+/** Whether a story is waiting to be picked up. */
+export const storyWaiting = (): boolean => paStory !== null;
 
 /** Whether the clip playing now is a long one (a story), when it ends, and whether one was cut off since last asked. */
 let paLong = false;
@@ -647,7 +771,7 @@ export function callFresh(line: string): boolean {
 export function follow(line: string): void {
   if (muted || !paOn || !paTakes.get(line)?.length) return;
   if (paBusy) {
-    if (paQueue.length < 2) paQueue.push(line);
+    if (paQueue.length < 2) paQueue.push({ line });
     return;
   }
   say(line, false);

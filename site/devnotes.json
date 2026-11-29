@@ -2,6 +2,57 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.0",
+      "date": "2026-11-29",
+      "title": "The booth: Rich and Rachel",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Rich has a partner. Rachel has sat next to him for eleven years, says very little, and is holding a thermos of what she insists is coffee. He keeps calling her Raquel. They have eighteen exchanges, she has a short word for good and bad plays, and she has an opinion when he finishes a story, an advertisement or another chapter of the divorce."
+        },
+        {
+          "tag": "new",
+          "text": "He reads the score out loud: after the kick, at the end of a quarter, at the half and at the final whistle. It is built from recordings of every number from zero to ninety nine, so it is always the score on the board."
+        },
+        {
+          "tag": "new",
+          "text": "He calls a scorer by his jersey: \"That is number twenty six, the running back.\" It works for every player at every school, this season's and every class after."
+        },
+        {
+          "tag": "new",
+          "text": "In a dynasty he knows where the season stands: opening night, an unbeaten run, three wins or three losses in a row, the playoffs, the defending champions, the showcase, the national championship, and talk around town when the coach's support is low."
+        },
+        {
+          "tag": "new",
+          "text": "A story a play cut off is picked up again. He says \"So, back to what I was saying\" and carries on from the last pause, not from the start."
+        },
+        {
+          "tag": "new",
+          "text": "The home stands spell out the school's letters after a touchdown."
+        },
+        {
+          "tag": "improved",
+          "text": "His touchdown call follows the moment: one more on the pile when the game is won, louder for a long one, and the biggest calls kept for a late lead and a title game."
+        },
+        {
+          "tag": "improved",
+          "text": "He reads the room. No jokes, stories or advertisements for a few plays after the home team gives the ball away or is scored on, advertisements mostly at stoppages, and Raquel stays out of a close fourth quarter."
+        },
+        {
+          "tag": "improved",
+          "text": "The crowd drops under his voice while he speaks and comes back up after a big call."
+        },
+        {
+          "tag": "new",
+          "text": "Two more running stories, each told a part a night: Gary, the visiting announcer he does not speak to, and the nachos he keeps losing to the chain crew. Five new advertisements."
+        },
+        {
+          "tag": "note",
+          "text": "The booth is on the website only, like the rest of the recorded announcer. Rachel's answers to particular stories are written and wait to be recorded."
+        }
+      ]
+    },
+    {
       "version": "0.51.2",
       "date": "2026-11-29",
       "title": "New goal post art",

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.52.0 — 2026-11-29
+
+Client and site only. 250 new clips (954 in all).
+
+### Added
+- Booth recordings cut by `tools/announcer/match5.py` (numbers spelt out for matching), `seg.py` (letters and numbers by
+  Whisper's pauses) and verified by `check5.py`. Scripts: `booth.py`, `replies.py` (Rachel's answers, not yet recorded).
+- `audio.ts`: `sequence` (several clips in a row), `onPaEnd`, `chant` (letter clips layered into the crowd bus),
+  `resumeStory`/`storyWaiting` (a cut story continues from the last pause after a `resume` line), crowd ducking.
+- `main.ts`: `sayScore`, `sayJersey`, `dynastyLine`, `rachelAfter`, banter pairs (`bantr_N` then `bantd_N`), `feud` and
+  `bet` told in order, touchdown call sized to the moment (`td_routine`, `td_strong`, `td_wow`, `td_unreal`, `td_epic`),
+  `sorePlays`. A reply clip `re_<take>` is played after the take it answers when it exists.
+- `tools/booth-check.mjs`, `tools/resume-check.mjs`.
+
 ## 0.51.2 — 2026-11-29
 
 ### Changed

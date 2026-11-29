@@ -1,0 +1,33 @@
+// A story cut off by a play is picked up again: a lead-in, then the same clip from part-way through.
+// Run: node tools/resume-check.mjs
+import puppeteer from 'puppeteer-core';
+import { spawn } from 'node:child_process';
+const PORT = 8815;
+const server = spawn('python3', ['-m', 'http.server', String(PORT), '--directory', 'site'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+await sleep(700);
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+await page.goto(`http://localhost:${PORT}/play/index.html?lowres`, { waitUntil: 'load' });
+await sleep(600); await page.click('#title'); await sleep(1500);
+const ok = (name, pass) => console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}`);
+const log = () => page.evaluate(() => window.__fnd.state().paLog);
+await page.evaluate(() => window.__fnd.pa.callTake('tale', 'tale_3'));
+await sleep(5000);
+await page.evaluate(() => window.__fnd.pa.call('first_home', '', false));
+await sleep(600);
+ok('a play cuts the story off, and it is remembered', await page.evaluate(() => window.__fnd.pa.storyWaiting()));
+await sleep(5000);
+ok('he picks it up', await page.evaluate(() => window.__fnd.pa.resumeStory()));
+await sleep(6000);
+const l = await log();
+console.log(`   ${l.join(', ')}`);
+const i = l.findIndex((n) => /@/.test(n));
+ok('with a lead-in line first', i > 0 && /^(resume|back)_/.test(l[i - 1]));
+ok('then the same story from part-way through', i > 0 && l[i].startsWith('tale_3@') && Number(l[i].split('@')[1]) > 1);
+await sleep(30000);
+ok('a story told to the end is not owed anything', !(await page.evaluate(() => window.__fnd.pa.storyWaiting())));
+console.log(errors.length ? `errors: ${errors.join(' | ')}` : 'errors: none');
+await browser.close(); server.kill();
