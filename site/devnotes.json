@@ -2,6 +2,21 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.2",
+      "date": "2026-11-29",
+      "title": "More Rachel",
+      "items": [
+        {
+          "tag": "fixed",
+          "text": "Rachel was being cut off before she spoke. Her reaction waited behind Rich's play call, and his next routine line (the down and distance) wiped it out. The booth now finishes: her replies, the score and a jersey being read out are no longer talked over by a routine line."
+        },
+        {
+          "tag": "tune",
+          "text": "Rachel was too easy to miss. She now opens nearly every game, signs off the half and the final, reacts to plays about three times as often, answers most of his stories and advertisements, and the two of them trade lines several times a night."
+        }
+      ]
+    },
+    {
       "version": "0.52.1",
       "date": "2026-11-29",
       "title": "The small football is back",

@@ -39,7 +39,7 @@ await page.click('#goExhibition'); await sleep(150); await page.select('#quarter
 await page.evaluate(() => { window.__fnd.setPlayClock(false); });
 await page.click('[data-team="0"]');
 const t0 = Date.now(); let read = null; let rachel = null;
-while (Date.now() - t0 < 240000 && !(read && rachel)) {
+while (Date.now() - t0 < 75000) {
   let s;
   try { s = await page.evaluate(() => window.__fnd.state()); } catch { break; }
   if (s.mode === 'final') break;

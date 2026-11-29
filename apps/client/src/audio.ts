@@ -517,9 +517,18 @@ export function call(line: string, fallback = '', urgent = true): void {
   if (paBusy && paUrgent && !urgent) return;
   // A story with only a few seconds left is allowed to finish: a routine line is not worth cutting it off for.
   if (!urgent && paBusy && paLong && ctx && paEndsAt - ctx.currentTime < 3) return;
+  // The booth is not talked over by a routine line: a reply of hers, the score or a jersey being read out is let
+  // finish, and the routine line waits its turn behind it.
+  if (!urgent && paBusy && (BOOTH.test(paSaying) || paQueue.some((q) => BOOTH.test(q.line)))) {
+    if (paQueue.length < 6) paQueue.push({ line });
+    return;
+  }
   paQueue = [];
   say(line, urgent);
 }
+/** Lines that come in pieces or in two voices, and the line being said now. */
+const BOOTH = /^(rach_|re_|bant|num$|score_is$|home_team$|visitors$|number$|pos_)/;
+let paSaying = '';
 
 /** Lines waiting for the one being spoken to finish: "Touchdown!" and then "The home team takes the lead!". */
 let paQueue: { line: string; take?: string; from?: number }[] = [];
@@ -575,6 +584,7 @@ function say(line: string, urgent: boolean, only?: string, from = 0): void {
   paNowPlaying = null;
   stopSource();
   const turn = ++paTurn;
+  paSaying = line;
   paBusy = true;
   paUrgent = urgent;
   const next = (): void => {
