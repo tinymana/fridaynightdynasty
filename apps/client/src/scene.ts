@@ -52,7 +52,8 @@ export interface ViewPlayer {
 }
 export interface FieldView {
   players: ViewPlayer[];
-  ball: { x: number; y: number; z: number; visible: boolean };
+  /** `held`: in a player's hands, drawn at his chest and not on the ground. */
+  ball: { x: number; y: number; z: number; visible: boolean; held?: boolean };
   los: number | null;
   toGain: number | null;
   focusX: number;
@@ -157,13 +158,25 @@ export class FieldScene extends Phaser.Scene {
     this.wear = this.add.renderTexture(0, FIELD_TOP, WORLD_W, FIELD_H).setOrigin(0, 0).setDepth(-97);
     this.stamp = this.make.image({ key: 'turf', frame: 'mud0', add: false }).setOrigin(0.5, 0.5);
     this.fx = this.add.graphics().setDepth(-50);
-    const b = this.textures.createCanvas('ball', 5, 3)!;
+    // The football: big enough to follow, with a white edge so it shows against turf, jerseys and the crowd.
+    const b = this.textures.createCanvas('ball', 11, 8)!;
     const c = b.getContext();
-    c.fillStyle = '#7a4a21';
-    c.fillRect(1, 0, 3, 3);
-    c.fillRect(0, 1, 5, 1);
-    c.fillStyle = '#f3f1e7';
-    c.fillRect(2, 1, 1, 1);
+    c.fillStyle = '#ffffff';
+    c.fillRect(3, 0, 5, 8);
+    c.fillRect(1, 1, 9, 6);
+    c.fillRect(0, 2, 11, 4);
+    c.fillStyle = '#2a1608';
+    c.fillRect(3, 1, 5, 6);
+    c.fillRect(2, 2, 7, 4);
+    c.fillRect(1, 3, 9, 2);
+    c.fillStyle = '#a8642b';
+    c.fillRect(3, 2, 5, 4);
+    c.fillRect(2, 3, 7, 2);
+    c.fillStyle = '#d08a45';
+    c.fillRect(3, 2, 4, 1);
+    c.fillStyle = '#ffffff';
+    c.fillRect(4, 3, 3, 1);
+    c.fillRect(5, 4, 1, 1);
     b.refresh();
     this.ball = this.add.image(0, 0, 'ball').setDepth(9999).setVisible(false);
     this.ready = true;
@@ -434,8 +447,10 @@ export class FieldScene extends Phaser.Scene {
     if (b.visible) {
       const bx = Math.round(wx(b.x));
       const by = Math.round(wy(b.y));
-      if (b.z > 0) g.fillStyle(0x000000, 0.3).fillEllipse(bx, by, 5, 2);
-      this.ball.setPosition(bx, by - 7 - b.z);
+      if (b.z > 0) g.fillStyle(0x000000, 0.3).fillEllipse(bx, by, 7, 3);
+      // In the air it spins end over end; in a runner's hands it sits at his chest.
+      this.ball.setPosition(b.held ? bx + 1 : bx, b.held ? by - 9 : b.z > 0 ? by - 7 - b.z : by - 3);
+      this.ball.setAngle(!b.held && b.z > 0 ? (view.frame * 14) % 360 : 0);
       this.focusY = by - 8;
     }
 

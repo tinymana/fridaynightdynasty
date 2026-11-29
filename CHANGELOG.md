@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.51.0 — 2026-11-29
+
+Client only.
+
+### Fixed
+- `tickClock`: the scoreboard clock runs between snaps (to the least the next snap can take off) and during a play
+  (four seconds at most), and is replaced by the true time at each `updateBug`. `tools/clock-check.mjs`.
+- Replays (slow and fast) continue into the return (`replayReturn`).
+
+### Changed
+- The ball is drawn when held (`ball.held`), larger with a white edge, spinning in flight; a lost fumble bounces out
+  with a FUMBLE! tag. `tools/ball-shot.mjs`.
+
 ## 0.50.1 — 2026-11-29
 
 ### Added
