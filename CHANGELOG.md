@@ -1,9 +1,20 @@
 # Changelog
 
-## 0.48.1 — 2026-11-28
+## 0.48.2 — 2026-11-28
 
 ### Fixed
-- The 0.48.0 clips were mis-cut (forced-alignment word times were wrong). `site/play/pa` is restored to the 0.47.0 set.
+- Announcer clips are fetched, decoded and played through Web Audio (`clip`, `say`, a `pa` gain node) and no longer as
+  `<audio>` elements, which mobile browsers only start inside a user gesture. `recordedPlays()` counts clips started;
+  `tools/pa-check.mjs` runs without the autoplay flag and checks it.
+- The 428-clip set is restored. 0.48.1 removed it on a wrong diagnosis; `tools/announcer/asr4.py`, `match4.py` and
+  `check_clips.py` (Whisper) confirm every clip.
+
+### Changed
+- The Menu button shows the watch speed when it is not normal.
+
+## 0.48.1 — 2026-11-28
+
+- Restored the 0.47.0 clip set (reverted in 0.48.2).
 
 ## 0.48.0 — 2026-11-28
 

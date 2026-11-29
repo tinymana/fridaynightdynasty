@@ -2,13 +2,21 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
-      "version": "0.48.1",
+      "version": "0.48.2",
       "date": "2026-11-28",
-      "title": "Announcer clips put back",
+      "title": "The announcer, made to play everywhere",
       "items": [
         {
           "tag": "fixed",
-          "text": "The new announcer recording was cut in the wrong places, so lines started and ended mid-sentence. The previous clips are back while the new recording is cut again properly. The new calls stay silent until then."
+          "text": "The announcer now plays through the same sound system as the whistle and the crowd. Before, each line was a separate audio player, which a phone only allows to start inside a tap; lines that came after a play ended by itself could be blocked and never heard."
+        },
+        {
+          "tag": "note",
+          "text": "The new 428-take recording is back. It was taken down for a few minutes on a wrong diagnosis: the clips were checked again with a speech recogniser and every one says what it should."
+        },
+        {
+          "tag": "improved",
+          "text": "The Menu button shows Fast or Skip when plays are not at normal speed. At Skip the announcer and the crowd are silent by design."
         }
       ]
     },
