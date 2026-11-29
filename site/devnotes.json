@@ -2,6 +2,25 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.48.4",
+      "date": "2026-11-28",
+      "title": "Website brought up to date",
+      "items": [
+        {
+          "tag": "improved",
+          "text": "Every screenshot on the home page was taken again from the current game, so the call sheet, the bar and the menus look the way they do when you play."
+        },
+        {
+          "tag": "new",
+          "text": "Three new sections on the home page: Run the program, Hang a banner and Friday night broadcast."
+        },
+        {
+          "tag": "note",
+          "text": "The roadmap now says what is true: everything on it is built and playable."
+        }
+      ]
+    },
+    {
       "version": "0.48.3",
       "date": "2026-11-28",
       "title": "Announcer check",

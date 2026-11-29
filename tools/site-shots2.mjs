@@ -18,7 +18,8 @@ await page.screenshot({ path: `${out}/shot_scout.png`, clip: { x: box.x, y: box.
 for (let w = 3; w <= 12 && !(await st()).dynasty.over; w++) { await page.click('#dySim').catch(() => {}); await sleep(1500); }
 for (let t = 0; t < 100 && !(await page.$('#dyOff')); t++) { await page.click('#dySim').catch(() => {}); await sleep(800); }
 await page.click('#dyOff'); await sleep(150);
-for (let k = 0; k < 3; k++) { await page.click('#offNext'); await sleep(120); }
+// Banquet, signing day, the carousel and the boosters come before recruiting.
+for (let k = 0; k < 4; k++) { await page.click('#offNext'); await sleep(120); }
 const first = await page.$$eval('#dyBody [data-recruit]', (els) => els.slice(0, 2).map((e) => e.dataset.recruit));
 for (const g of first) { await page.click(`#dyBody [data-recruit="${g}"]`); await sleep(100); }
 const b2 = await (await page.$('#dynasty')).boundingBox();

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.48.4 — 2026-11-28
+
+Site only.
+
+- All `site/assets/shot_*.webp` regenerated; new `shot_boosters`, `shot_rafters`, `shot_broadcast` and their feature cards.
+- Roadmap subtitle updated.
+
 ## 0.48.3 — 2026-11-28
 
 ### Added
