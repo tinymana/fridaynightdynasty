@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.51.2",
+      "date": "2026-11-29",
+      "title": "New goal post art",
+      "items": [
+        {
+          "tag": "improved",
+          "text": "The goal posts are now the side-view post supplied today: tall yellow uprights on a curved neck with a blue pad, seen from the sideline the way the field is."
+        }
+      ]
+    },
+    {
       "version": "0.51.1",
       "date": "2026-11-29",
       "title": "Real goal posts",

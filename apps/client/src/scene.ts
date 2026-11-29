@@ -358,8 +358,8 @@ export class FieldScene extends Phaser.Scene {
     if (!this.posts.length) {
       const base = FIELD_TOP + 124;
       for (const left of [true, false]) {
-        const post = this.add.image(left ? 10 : WORLD_W - 10, base, 'goalpost').setOrigin(0.69, 1).setFlipX(left).setScale((1 / ZOOM) * 1.6).setDepth(base);
-        if (left) post.setOrigin(0.31, 1);
+        const post = this.add.image(left ? 10 : WORLD_W - 10, base, 'goalpost').setOrigin(0.8, 1).setFlipX(left).setScale(1 / ZOOM).setDepth(base);
+        if (left) post.setOrigin(0.2, 1);
         this.posts.push(post);
       }
     }
