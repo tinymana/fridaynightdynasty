@@ -28,7 +28,8 @@ import { SharedLeagueScreen } from './shared-league';
 import { openDefenseDesigner, openOffenseDesigner, practiceTeams, type DesignerHost } from './designer';
 import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
-import { announce, band, call, crowd, hasRecording, loadRecordedPa, music, recordedLines, refreshAtmosphere, setMuted, setPa, sfx, unlockAudio } from './audio';
+import type { Player } from '@fnd/core';
+import { ambience, announce, band, call, crowd, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -245,6 +246,10 @@ const libraryFront = (): string => (frontId === CUSTOM_FRONT ? DEFENSE_FRONTS[0]
 const abs = (team: 0 | 1, x: number, y: number): [number, number] => (team === 0 ? [x, y] : [100 - x, W_YD - y]);
 
 /** Between plays both teams huddle: the offense seven yards behind the ball, the defense five yards off it. */
+/** A star: graded A- or better overall. He gets a star over his head, not the arrow, when the ball is his. */
+let starOverall = 72;
+const isStar = (p: Player): boolean => overall(p) >= starOverall;
+
 function scrimmageLineup(off: 0 | 1, los: number, lined = false): ViewPlayer[] {
   const out: ViewPlayer[] = [];
   if (lined) {
@@ -381,7 +386,7 @@ function buildView(): FieldView {
     const players: ViewPlayer[] = sim.players.map((p) => {
       const [x, y] = abs(side, p.x / U, p.y / U);
       const fending = p.idx === 0 && (armUntil.get(p.player) ?? 0) > frame;
-      return { team: p.side === 0 ? other(side) : side, x, y, moving: p.x !== p.px || p.y !== p.py, down: p.idx === 0 && sim.done && !sim.result?.touchdown, hasBall: p.idx === 0, pose: (p.idx === 0 ? movePose(p.player) : undefined) ?? (fending ? (frame % 12 < 6 ? 'arm0' : 'arm1') : undefined), spin: p.idx === 0 && (spinUntil.get(p.player) ?? 0) > frame };
+      return { team: p.side === 0 ? other(side) : side, x, y, moving: p.x !== p.px || p.y !== p.py, down: p.idx === 0 && sim.done && !sim.result?.touchdown, hasBall: p.idx === 0, star: p.idx === 0 && isStar(p.player), pose: (p.idx === 0 ? movePose(p.player) : undefined) ?? (fending ? (frame % 12 < 6 ? 'arm0' : 'arm1') : undefined), spin: p.idx === 0 && (spinUntil.get(p.player) ?? 0) > frame };
     });
     const c = players[0];
     return { players, ball: { x: c.x, y: c.y, z: 0, visible: false }, los: null, toGain: null, focusX: c.x, frame };
@@ -425,7 +430,7 @@ function buildView(): FieldView {
       else if (!moving && !hasBall && !down && mode === 'live' && sim.tick > 8) pose = 'ready';
       // Handing off, he faces the back behind him.
       const turned = p.idx === giving || (isRun && hasBall && p.idx === thrower && !moving && mode === 'live' && sim.tick <= 40);
-      return { team, x, y, moving, down, hasBall, pose, back: turned, spin: hasBall && (spinUntil.get(p.player) ?? 0) > frame };
+      return { team, x, y, moving, down, hasBall, pose, star: hasBall && isStar(p.player), back: turned, spin: hasBall && (spinUntil.get(p.player) ?? 0) > frame };
     });
     // A pass that fell incomplete: the nearest receiver is laid out on the turf where he dived for it.
     if (sim.done && sim.result?.incomplete && sim.result.thrown) {
@@ -1661,6 +1666,7 @@ function openPause(): void {
   pauseOpen = true;
   $('pause').classList.remove('hidden');
   $('pause').querySelector('.sl-head strong')!.textContent = net ? 'Game menu' : 'Game paused';
+  showMixer('pmMixer');
   $('pmClose').focus();
 }
 
@@ -1876,6 +1882,8 @@ function show(id: 'title' | 'setup' | 'game' | 'final' | 'bookScreen' | 'lobby' 
   for (const s of ['title', 'setup', 'game', 'final', 'bookScreen', 'lobby', 'designer', 'hall', 'dynasty', 'shared']) $(s).classList.toggle('hidden', s !== id);
   // The theme plays on the menus and makes way for the crowd during a game.
   if (id === 'game' || id === 'title') music.stop(); else music.start();
+  // The stands murmur under a game, quietly.
+  if (id === 'game' && !turbo) ambience.start(); else ambience.stop();
 }
 
 let dynastyDone = false;
@@ -3045,7 +3053,7 @@ function setSound(on: boolean): void {
   store.set('fnd.mute.v1', muted);
   setMuted(muted);
   refreshAtmosphere();
-  if (muted) music.stop(); else if (mode === 'menu') music.start();
+  if (muted) music.stop(); else if (mode === 'menu') music.start(); else if (!$('game').classList.contains('hidden')) ambience.start();
   $('mute').textContent = muted ? 'Sound off' : 'Sound on';
 }
 setMuted(muted);
@@ -3082,12 +3090,50 @@ function setAnnouncer(on: boolean): void {
 }
 $('pa').addEventListener('click', () => setAnnouncer(!paOn));
 
+/** The mixer: four sliders, in the game menu and on the settings page. They are the same four volumes in both places. */
+const MIX_ROWS: readonly [Bus, string, string][] = [
+  ['crowd', 'Crowd', 'The stands: the murmur during a game, cheers, chants and the band.'],
+  ['fx', 'Effects', 'The whistle, the hits and the buttons.'],
+  ['pa', 'Announcer', 'The stadium voice.'],
+  ['music', 'Music', 'The theme on the menus.'],
+];
+const savedMix = store.get<Partial<Record<Bus, number>>>('fnd.mix.v1', {});
+for (const [b] of MIX_ROWS) { const v = savedMix[b]; if (typeof v === 'number' && v >= 0 && v <= 1) setMixLevel(b, v); }
+function mixerHtml(): string {
+  return MIX_ROWS.map(([b, name, note]) => `<label class="mix-row"><b>${name}</b><input type="range" min="0" max="100" step="5" value="${Math.round(levelOf(b) * 100)}" data-mix="${b}" aria-label="${name} volume"><output>${Math.round(levelOf(b) * 100)}</output><small>${note}</small></label>`).join('')
+    + '<button class="seg" data-mix-reset>Reset volumes</button>';
+}
+function bindMixer(root: HTMLElement): void {
+  root.querySelectorAll<HTMLInputElement>('[data-mix]').forEach((el) => {
+    el.addEventListener('input', () => {
+      const b = el.dataset.mix as Bus;
+      setMixLevel(b, Number(el.value) / 100);
+      (el.nextElementSibling as HTMLElement).textContent = el.value;
+      store.set('fnd.mix.v1', Object.fromEntries(MIX_ROWS.map(([k]) => [k, levelOf(k)])));
+    });
+    // A sound to judge the new level by.
+    el.addEventListener('change', () => { const b = el.dataset.mix; if (b === 'fx') sfx.select(); else if (b === 'crowd') crowd.letsGo(); });
+  });
+  root.querySelector('[data-mix-reset]')?.addEventListener('click', () => {
+    for (const [b] of MIX_ROWS) setMixLevel(b, MIX_DEFAULT[b]);
+    store.set('fnd.mix.v1', {});
+    root.innerHTML = mixerHtml();
+    bindMixer(root);
+  });
+}
+function showMixer(id: string): void {
+  const root = $(id);
+  root.innerHTML = mixerHtml();
+  bindMixer(root);
+}
+
 /** Every setting in one place. Each row is the same switch that lives elsewhere in the game, so changing it here changes it there. */
 function renderSettings(): void {
   const sw = (id: string, on: boolean): string => `<div class="opts" role="group"><button class="seg${on ? ' on' : ''}" data-set="${id}:1" aria-pressed="${on}">On</button><button class="seg${on ? '' : ' on'}" data-set="${id}:0" aria-pressed="${!on}">Off</button></div>`;
   const row = (name: string, control: string, note: string): string => `<div class="set-row"><b>${name}</b>${control}<small>${note}</small></div>`;
   $('settingsBody').innerHTML = row('Sound', sw('sound', !muted), 'Everything you hear. Off silences the music and the announcer too.')
     + row('Music', sw('music', musicWanted), 'The theme on the menus. It stops for a game.')
+    + '<div class="set-row mixer"><b>Volumes</b><div id="setMixer" class="mix"></div></div>'
     + row('Announcer', sw('pa', paOn), 'The stadium voice that calls the big plays.')
     + row('Vibration', sw('buzz', buzzOn), 'A buzz on touchdowns, turnovers and sacks. Android phones only.')
     + row('Cut-in scenes', sw('cutins', showCutins), 'The full-screen pictures on big plays and at the breaks.')
@@ -3112,6 +3158,7 @@ function renderSettings(): void {
     renderSettings();
   }));
   $('setLevel').addEventListener('change', (ev) => setLevel((ev.target as HTMLSelectElement).value));
+  showMixer('setMixer');
 }
 $('goSettings').addEventListener('click', () => { sfx.select(); setupGo('settings'); });
 $('goHelp').addEventListener('click', () => { sfx.select(); setupGo('help'); });
@@ -3210,9 +3257,10 @@ if (location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
   /** Shows the crowd's reaction to a made-up play. For the automated checks. */
   crowd: (e: Partial<PlayEvent>) => crowdFeels({ seq: 7, offense: 0, down: 1, yards: 0, type: 'run', flags: {}, ...e } as PlayEvent),
   /** Where every drawn player is right now, in field yards. For the automated checks. */
-  view: () => (game && mode !== 'menu' ? buildView().players.map((p) => ({ team: p.team, x: p.x, y: p.y, pose: p.pose ?? null, back: !!p.back, ball: p.hasBall })) : null),
+  view: () => (game && mode !== 'menu' ? buildView().players.map((p) => ({ team: p.team, x: p.x, y: p.y, pose: p.pose ?? null, back: !!p.back, ball: p.hasBall, star: !!p.star })) : null),
   selftest: (s: number): string => gameHash(simulateGame(s, exhibitionTeams(s))),
-  state: () => ({ mode, music: music.playing, calm, paLines: recordedLines(), league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
+  starAt: (n: number) => { starOverall = n; },
+  state: () => ({ mode, ambience: ambience.playing, music: music.playing, calm, paLines: recordedLines(), league: shared.current ? { code: shared.current.code, state: shared.current.state, year: shared.current.year, week: shared.current.week, you: shared.current.you, over: shared.current.over, played: shared.current.games.filter((g) => g.score).length } : null, dynasty: dynasty.active ? { year: dynasty.active.year, week: dynasty.active.week, user: dynasty.active.user, results: dynasty.active.results.length, history: dynasty.active.history.length } : null, cutin: $('cutin').classList.contains('hidden') ? null : ($('cutin') as HTMLImageElement).alt, setup: game?.setup ?? setup, myPlays: myPlays.length, myDefs: myDefs.length, career, practice: practiceRun ? { n: practiceRun.n, done: !!viewSim?.done } : null, phase: game?.state.phase, score: game?.state.score, quarter: game?.state.quarter, clock: game?.state.clock, sidelineOpen, playClock: clockOn ? Math.ceil(clockLeft / 1000) : null, book,
     online: net ? { pin: net.pin, state: net.view.state, turn: net.view.turn, you: net.view.you, sync: net.sync, serverHash: net.view.hash, localHash: game ? gameHash(game) : '', queued: net.queue.length, serverScore: net.view.score, mine: !!net.view.mine, voice: voice.state, peer: voice.peerState(String(net.view.you === 0 ? 1 : 0)), voiceSeen: net.view.voice } : null }),
   setSpeed: (n: number) => { speed = n; },
   setTurbo: (on: boolean) => { turbo = on; },

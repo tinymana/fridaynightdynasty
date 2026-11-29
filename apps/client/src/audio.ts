@@ -12,6 +12,47 @@ export function unlockAudio(): void {
 }
 export function setMuted(m: boolean): void {
   muted = m;
+  if (m) ambience.stop();
+}
+
+/**
+ * The mixer. Four volumes: the crowd (cheers, chants, the band and the murmur of the stands), effects (whistle, hits,
+ * buttons), the menu music and the announcer. Each is 0 to 1; the starting values are what the game was balanced at.
+ */
+export type Bus = 'crowd' | 'fx' | 'music' | 'pa';
+export const MIX_DEFAULT: Readonly<Record<Bus, number>> = { crowd: 0.5, fx: 0.7, music: 0.6, pa: 1 };
+const mix: Record<Bus, number> = { ...MIX_DEFAULT };
+const busNode: { crowd?: GainNode; fx?: GainNode } = {};
+/** Which bus the simple tone and noise makers feed: effects, unless a crowd or band sound is being built. */
+let routing: 'crowd' | 'fx' = 'fx';
+const busGain = (b: 'crowd' | 'fx'): number => mix[b] / MIX_DEFAULT[b];
+function bus(b: 'crowd' | 'fx' = routing): AudioNode {
+  const c = ctx!;
+  let n = busNode[b];
+  if (!n) {
+    n = c.createGain();
+    n.gain.value = busGain(b);
+    n.connect(c.destination);
+    busNode[b] = n;
+  }
+  return n;
+}
+const MUSIC_GAIN = 0.16;
+const PA_VOLUME = 0.95;
+export function setLevel(b: Bus, v: number): void {
+  mix[b] = Math.max(0, Math.min(1, v));
+  if (b === 'crowd' || b === 'fx') { const n = busNode[b]; if (n && ctx) n.gain.setTargetAtTime(busGain(b), ctx.currentTime, 0.03); }
+  if (b === 'music' && musicGain && ctx) musicGain.gain.setTargetAtTime(MUSIC_GAIN * mix.music / MIX_DEFAULT.music, ctx.currentTime, 0.03);
+  if (b === 'pa' && paNow) try { paNow.volume = PA_VOLUME * mix.pa; } catch { /* nothing playing */ }
+}
+export const levelOf = (b: Bus): number => mix[b];
+/** Runs a sound builder with its tones and noise sent to the crowd's volume. */
+function inCrowd<T extends unknown[], R>(f: (...a: T) => R): (...a: T) => R {
+  return (...a: T): R => {
+    const was = routing;
+    routing = 'crowd';
+    try { return f(...a); } finally { routing = was; }
+  };
 }
 
 function tone(freq: number, dur: number, type: OscillatorType, gain: number, delay = 0, slide = 0): void {
@@ -24,7 +65,7 @@ function tone(freq: number, dur: number, type: OscillatorType, gain: number, del
   if (slide) o.frequency.linearRampToValueAtTime(freq + slide, t + dur);
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ctx.destination);
+  o.connect(g).connect(bus());
   o.start(t);
   o.stop(t + dur + 0.02);
 }
@@ -82,7 +123,7 @@ function swell(gain: number, dur: number, from: number, to: number, delay = 0): 
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(gain, t + Math.min(0.25, dur * 0.2));
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(g).connect(ctx.destination);
+  src.connect(f).connect(g).connect(bus('crowd'));
   src.start(t, Math.random());
   src.stop(t + dur + 0.05);
 }
@@ -101,7 +142,7 @@ function burst(freq: number, dur: number, gain: number, delay: number, q = 1.2):
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(g).connect(ctx.destination);
+  src.connect(f).connect(g).connect(bus());
   src.start(t, Math.random());
   src.stop(t + dur + 0.02);
 }
@@ -119,7 +160,7 @@ function shout(delay: number, dur: number, vowel: readonly [number, number], gai
   out.gain.linearRampToValueAtTime(gain, t + 0.05);
   out.gain.setValueAtTime(gain, t + dur * 0.6);
   out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  out.connect(ctx.destination);
+  out.connect(bus('crowd'));
   for (const formant of vowel) {
     const f = ctx.createBiquadFilter();
     f.type = 'bandpass';
@@ -176,7 +217,7 @@ function brass(freq: number, dur: number, delay: number, gain: number): void {
   g.gain.linearRampToValueAtTime(gain, t + 0.025);
   g.gain.setValueAtTime(gain * 0.8, t + dur * 0.7);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  f.connect(g).connect(ctx.destination);
+  f.connect(g).connect(bus('crowd'));
   // A section, not a soloist: three players a hair apart, and the tubas an octave down.
   for (const [mult, type, detune] of [[1, 'sawtooth', -7], [1, 'sawtooth', 6], [1, 'square', 0], [0.5, 'square', 3]] as const) {
     const o = ctx.createOscillator();
@@ -188,6 +229,53 @@ function brass(freq: number, dur: number, delay: number, gain: number): void {
     o.stop(t + dur + 0.03);
   }
 }
+
+/**
+ * The murmur of the stands: a quiet bed of filtered noise that rises and falls slowly, under everything else during a
+ * game. It follows the crowd volume, and at the starting level it is barely there.
+ */
+let bed: { src: AudioBufferSourceNode; lfo: OscillatorNode; gain: GainNode } | null = null;
+const BED_GAIN = 0.03;
+export const ambience = {
+  start(): void {
+    if (!ctx || muted || bed) return;
+    const buf = noiseBuffer();
+    if (!buf) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 850;
+    low.Q.value = 0.4;
+    const high = ctx.createBiquadFilter();
+    high.type = 'highpass';
+    high.frequency.value = 180;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(BED_GAIN, ctx.currentTime + 1.5);
+    // The stands breathe: the level drifts by a third every eight seconds or so.
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.12;
+    const depth = ctx.createGain();
+    depth.gain.value = BED_GAIN * 0.35;
+    lfo.connect(depth).connect(gain.gain);
+    src.connect(low).connect(high).connect(gain).connect(bus('crowd'));
+    src.start(0, Math.random());
+    lfo.start();
+    bed = { src, lfo, gain };
+  },
+  stop(): void {
+    const b = bed;
+    if (!b) return;
+    bed = null;
+    try {
+      if (ctx) b.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+      window.setTimeout(() => { try { b.src.stop(); b.lfo.stop(); b.gain.disconnect(); } catch { /* already stopped */ } }, 900);
+    } catch { /* already stopped */ }
+  },
+  get playing(): boolean { return bed !== null; },
+};
 
 export const band = {
   /** Plays a tune with the drum line under it. Returns how long it lasts, in seconds. */
@@ -262,7 +350,7 @@ export function announce(text: string): void {
     }
     u.rate = 1;
     u.pitch = 1;
-    u.volume = 0.9;
+    u.volume = 0.9 * mix.pa;
     synth.speak(u);
   } catch { /* no speech here */ }
 }
@@ -335,7 +423,7 @@ export const music = {
   start(): void {
     if (!ctx || muted || !musicOn || musicTimer) return;
     musicGain = ctx.createGain();
-    musicGain.gain.value = 0.16;
+    musicGain.gain.value = MUSIC_GAIN * mix.music / MIX_DEFAULT.music;
     musicGain.connect(ctx.destination);
     nextStep = 0;
     nextTime = ctx.currentTime + 0.08;
@@ -410,7 +498,7 @@ export function call(line: string, fallback = '', urgent = true): void {
     paNow?.pause();
     window.speechSynthesis?.cancel();
     const a = new Audio(`${PA_DIR}${take}.mp3`);
-    a.volume = 0.95;
+    a.volume = PA_VOLUME * mix.pa;
     paNow = a;
     paUrgent = urgent;
     void a.play().catch(() => undefined);
@@ -421,4 +509,12 @@ export function call(line: string, fallback = '', urgent = true): void {
 export function hushRecordedPa(): void {
   try { paNow?.pause(); } catch { /* nothing playing */ }
   paNow = null;
+}
+
+// The claps, stomps and drums of the crowd and the band follow the crowd volume, not the effects volume.
+for (const group of [crowd, band] as Record<string, unknown>[]) {
+  for (const k of Object.keys(group)) {
+    const f = group[k];
+    if (typeof f === 'function') group[k] = inCrowd(f as (...a: unknown[]) => unknown);
+  }
 }

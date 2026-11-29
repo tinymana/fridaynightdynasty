@@ -2,6 +2,29 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.43.0",
+      "date": "2026-11-28",
+      "title": "Stadium sound, a mixer and stars",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The stands murmur during a game. It is a quiet bed of crowd noise under everything else, and it starts low on purpose."
+        },
+        {
+          "tag": "new",
+          "text": "A mixer. Four volume sliders in the game menu and on the settings page: crowd, effects, announcer and music. Reset volumes puts them back."
+        },
+        {
+          "tag": "new",
+          "text": "Stars. A player graded A- or better gets a star over his head when he has the ball, in place of the arrow."
+        },
+        {
+          "tag": "fixed",
+          "text": "The score, the clock, Menu and Sideline stay at the top of the screen when the page is scrolled, and on a phone held sideways the plays go six across so the call sheet fits under them."
+        }
+      ]
+    },
+    {
       "version": "0.42.0",
       "date": "2026-11-28",
       "title": "Playtest fixes: the clock, the flag and the call sheet",

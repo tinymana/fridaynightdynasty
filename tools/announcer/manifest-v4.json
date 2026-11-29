@@ -1,0 +1,1714 @@
+[
+ {
+  "clip": "welcome_1",
+  "text": "Good evening, and welcome to Friday night football."
+ },
+ {
+  "clip": "welcome_2",
+  "text": "Welcome, everybody. It is a great night for high school football."
+ },
+ {
+  "clip": "welcome_3",
+  "text": "Good evening, football fans. Find your seats, we are about to get started."
+ },
+ {
+  "clip": "welcome_rivalry_1",
+  "text": "Good evening, and welcome to rivalry week."
+ },
+ {
+  "clip": "welcome_rivalry_2",
+  "text": "Welcome, everybody. You do not need me to tell you what tonight means."
+ },
+ {
+  "clip": "welcome_rivalry_3",
+  "text": "Good evening. Tonight, they play for the trophy."
+ },
+ {
+  "clip": "welcome_homecoming_1",
+  "text": "Good evening, and welcome to homecoming."
+ },
+ {
+  "clip": "welcome_homecoming_2",
+  "text": "Welcome home, everybody. It is homecoming night."
+ },
+ {
+  "clip": "welcome_homecoming_3",
+  "text": "Good evening, alumni and friends. Happy homecoming."
+ },
+ {
+  "clip": "welcome_senior_1",
+  "text": "Good evening, and welcome to senior night."
+ },
+ {
+  "clip": "welcome_senior_2",
+  "text": "Tonight we honor our seniors. Welcome, everybody."
+ },
+ {
+  "clip": "welcome_senior_3",
+  "text": "Welcome to senior night. Let us hear it for the class."
+ },
+ {
+  "clip": "welcome_playoff_1",
+  "text": "Good evening, and welcome to playoff football."
+ },
+ {
+  "clip": "welcome_playoff_2",
+  "text": "Welcome, everybody. Win tonight, or the season is over."
+ },
+ {
+  "clip": "welcome_playoff_3",
+  "text": "Good evening. It is the playoffs."
+ },
+ {
+  "clip": "welcome_title_1",
+  "text": "Good evening, and welcome to the state championship."
+ },
+ {
+  "clip": "welcome_title_2",
+  "text": "Welcome, everybody. Tonight, one team takes home the title."
+ },
+ {
+  "clip": "welcome_title_3",
+  "text": "Good evening. This is the one they have played for all year."
+ },
+ {
+  "clip": "toss_home_1",
+  "text": "The home team has won the toss."
+ },
+ {
+  "clip": "toss_home_2",
+  "text": "Home team wins the coin toss."
+ },
+ {
+  "clip": "toss_home_3",
+  "text": "The toss goes to the home team."
+ },
+ {
+  "clip": "toss_visitors_1",
+  "text": "The visitors have won the toss."
+ },
+ {
+  "clip": "toss_visitors_2",
+  "text": "Visitors win the coin toss."
+ },
+ {
+  "clip": "toss_visitors_3",
+  "text": "The toss goes to the visitors."
+ },
+ {
+  "clip": "kickoff_1",
+  "text": "And we are under way."
+ },
+ {
+  "clip": "kickoff_2",
+  "text": "Here is the kickoff."
+ },
+ {
+  "clip": "kickoff_3",
+  "text": "Here we go, everybody."
+ },
+ {
+  "clip": "first_home_1",
+  "text": "First down!"
+ },
+ {
+  "clip": "first_home_2",
+  "text": "That is another first down!"
+ },
+ {
+  "clip": "first_home_3",
+  "text": "Move the chains. First down!"
+ },
+ {
+  "clip": "first_visitors_1",
+  "text": "First down, visitors."
+ },
+ {
+  "clip": "first_visitors_2",
+  "text": "Visitors pick up the first."
+ },
+ {
+  "clip": "first_visitors_3",
+  "text": "That is a first down for the visitors."
+ },
+ {
+  "clip": "big_home_1",
+  "text": "A big gain on the play!"
+ },
+ {
+  "clip": "big_home_2",
+  "text": "Look at him go!"
+ },
+ {
+  "clip": "big_home_3",
+  "text": "That is a big one for the home team!"
+ },
+ {
+  "clip": "big_visitors_1",
+  "text": "A long gain for the visitors."
+ },
+ {
+  "clip": "big_visitors_2",
+  "text": "Visitors break one."
+ },
+ {
+  "clip": "big_visitors_3",
+  "text": "That is a big play for the visitors."
+ },
+ {
+  "clip": "incomplete_1",
+  "text": "Incomplete."
+ },
+ {
+  "clip": "incomplete_2",
+  "text": "The pass falls incomplete."
+ },
+ {
+  "clip": "incomplete_3",
+  "text": "No catch on the play."
+ },
+ {
+  "clip": "sack_home_1",
+  "text": "Sack! He is down in the backfield!"
+ },
+ {
+  "clip": "sack_home_2",
+  "text": "They got him! Sack!"
+ },
+ {
+  "clip": "sack_home_3",
+  "text": "Quarterback sacked!"
+ },
+ {
+  "clip": "sack_visitors_1",
+  "text": "Sacked on the play."
+ },
+ {
+  "clip": "sack_visitors_2",
+  "text": "The quarterback is brought down for a loss."
+ },
+ {
+  "clip": "sack_visitors_3",
+  "text": "A sack for the visitors."
+ },
+ {
+  "clip": "third_down_1",
+  "text": "Third down."
+ },
+ {
+  "clip": "third_down_2",
+  "text": "It is third down. Get loud."
+ },
+ {
+  "clip": "third_down_3",
+  "text": "Big third down coming up."
+ },
+ {
+  "clip": "fourth_down_1",
+  "text": "Fourth down."
+ },
+ {
+  "clip": "fourth_down_2",
+  "text": "It is fourth down."
+ },
+ {
+  "clip": "fourth_down_3",
+  "text": "Fourth down, and a decision to make."
+ },
+ {
+  "clip": "go_for_it_1",
+  "text": "They are going for it!"
+ },
+ {
+  "clip": "go_for_it_2",
+  "text": "The offense stays on the field!"
+ },
+ {
+  "clip": "go_for_it_3",
+  "text": "No punt. They are going for it!"
+ },
+ {
+  "clip": "red_zone_1",
+  "text": "Inside the twenty."
+ },
+ {
+  "clip": "red_zone_2",
+  "text": "The home team is knocking on the door."
+ },
+ {
+  "clip": "red_zone_3",
+  "text": "Down inside the twenty-yard line."
+ },
+ {
+  "clip": "td_home_1",
+  "text": "Touchdown!"
+ },
+ {
+  "clip": "td_home_2",
+  "text": "Touchdown, home team!"
+ },
+ {
+  "clip": "td_home_3",
+  "text": "He is in! Touchdown!"
+ },
+ {
+  "clip": "td_home_big_1",
+  "text": "Touchdown! Nobody is going to catch him!"
+ },
+ {
+  "clip": "td_home_big_2",
+  "text": "He goes all the way! Touchdown!"
+ },
+ {
+  "clip": "td_home_big_3",
+  "text": "Oh my. Touchdown!"
+ },
+ {
+  "clip": "td_visitors_1",
+  "text": "Touchdown, visitors."
+ },
+ {
+  "clip": "td_visitors_2",
+  "text": "That is a touchdown for the visitors."
+ },
+ {
+  "clip": "td_visitors_3",
+  "text": "Visitors score."
+ },
+ {
+  "clip": "td_defense_home_1",
+  "text": "He takes it back all the way! Touchdown, defense!"
+ },
+ {
+  "clip": "td_defense_home_2",
+  "text": "The defense scores! Touchdown!"
+ },
+ {
+  "clip": "td_defense_home_3",
+  "text": "Picked up and taken in! Touchdown!"
+ },
+ {
+  "clip": "td_defense_visitors_1",
+  "text": "Returned for a touchdown by the visitors."
+ },
+ {
+  "clip": "td_defense_visitors_2",
+  "text": "The visitors' defense scores."
+ },
+ {
+  "clip": "td_defense_visitors_3",
+  "text": "Taken back for a touchdown."
+ },
+ {
+  "clip": "pat_good_1",
+  "text": "The kick is good."
+ },
+ {
+  "clip": "pat_good_2",
+  "text": "The extra point is good."
+ },
+ {
+  "clip": "pat_good_3",
+  "text": "Good."
+ },
+ {
+  "clip": "pat_no_good_1",
+  "text": "The kick is no good."
+ },
+ {
+  "clip": "pat_no_good_2",
+  "text": "No good."
+ },
+ {
+  "clip": "pat_no_good_3",
+  "text": "The extra point is wide."
+ },
+ {
+  "clip": "two_good_1",
+  "text": "The two-point try is good!"
+ },
+ {
+  "clip": "two_good_2",
+  "text": "They get the two!"
+ },
+ {
+  "clip": "two_good_3",
+  "text": "Two points!"
+ },
+ {
+  "clip": "two_no_good_1",
+  "text": "The two-point try is no good."
+ },
+ {
+  "clip": "two_no_good_2",
+  "text": "No good on the try."
+ },
+ {
+  "clip": "two_no_good_3",
+  "text": "They are stopped short on the two-point try."
+ },
+ {
+  "clip": "fg_good_home_1",
+  "text": "The field goal is good!"
+ },
+ {
+  "clip": "fg_good_home_2",
+  "text": "It is up, and it is good!"
+ },
+ {
+  "clip": "fg_good_home_3",
+  "text": "Three points!"
+ },
+ {
+  "clip": "fg_good_visitors_1",
+  "text": "The field goal is good."
+ },
+ {
+  "clip": "fg_good_visitors_2",
+  "text": "Good, for the visitors."
+ },
+ {
+  "clip": "fg_good_visitors_3",
+  "text": "Three points for the visitors."
+ },
+ {
+  "clip": "fg_no_good_1",
+  "text": "The field goal is no good."
+ },
+ {
+  "clip": "fg_no_good_2",
+  "text": "No good."
+ },
+ {
+  "clip": "fg_no_good_3",
+  "text": "The kick is wide."
+ },
+ {
+  "clip": "fg_blocked_1",
+  "text": "Blocked! The kick is blocked!"
+ },
+ {
+  "clip": "fg_blocked_2",
+  "text": "They got a hand on it! Blocked!"
+ },
+ {
+  "clip": "fg_blocked_3",
+  "text": "The kick is blocked!"
+ },
+ {
+  "clip": "safety_1",
+  "text": "Safety! Two points!"
+ },
+ {
+  "clip": "safety_2",
+  "text": "He is down in the end zone! Safety!"
+ },
+ {
+  "clip": "safety_3",
+  "text": "That is a safety."
+ },
+ {
+  "clip": "int_home_1",
+  "text": "Intercepted! Home team ball!"
+ },
+ {
+  "clip": "int_home_2",
+  "text": "Picked off!"
+ },
+ {
+  "clip": "int_home_3",
+  "text": "He has got it! Interception!"
+ },
+ {
+  "clip": "int_visitors_1",
+  "text": "Intercepted by the visitors."
+ },
+ {
+  "clip": "int_visitors_2",
+  "text": "The pass is picked off."
+ },
+ {
+  "clip": "int_visitors_3",
+  "text": "Interception, visitors."
+ },
+ {
+  "clip": "fumble_home_1",
+  "text": "Fumble! Home team recovers!"
+ },
+ {
+  "clip": "fumble_home_2",
+  "text": "The ball is loose, and we have it!"
+ },
+ {
+  "clip": "fumble_home_3",
+  "text": "Fumble! Our ball!"
+ },
+ {
+  "clip": "fumble_visitors_1",
+  "text": "Fumble, recovered by the visitors."
+ },
+ {
+  "clip": "fumble_visitors_2",
+  "text": "The ball is loose. Visitors recover."
+ },
+ {
+  "clip": "fumble_visitors_3",
+  "text": "Fumble. Visitors' ball."
+ },
+ {
+  "clip": "downs_home_1",
+  "text": "Stopped! The home team takes over on downs!"
+ },
+ {
+  "clip": "downs_home_2",
+  "text": "They held! Our ball!"
+ },
+ {
+  "clip": "downs_home_3",
+  "text": "Turnover on downs!"
+ },
+ {
+  "clip": "downs_visitors_1",
+  "text": "The visitors take over on downs."
+ },
+ {
+  "clip": "downs_visitors_2",
+  "text": "Stopped short. Visitors' ball."
+ },
+ {
+  "clip": "downs_visitors_3",
+  "text": "Turnover on downs."
+ },
+ {
+  "clip": "punt_1",
+  "text": "Here is the punt."
+ },
+ {
+  "clip": "punt_2",
+  "text": "They will punt it away."
+ },
+ {
+  "clip": "punt_3",
+  "text": "Punt on the play."
+ },
+ {
+  "clip": "punt_blocked_1",
+  "text": "The punt is blocked!"
+ },
+ {
+  "clip": "punt_blocked_2",
+  "text": "Blocked!"
+ },
+ {
+  "clip": "punt_blocked_3",
+  "text": "They got to the punter!"
+ },
+ {
+  "clip": "touchback_1",
+  "text": "Touchback."
+ },
+ {
+  "clip": "touchback_2",
+  "text": "That is a touchback. The ball comes out to the twenty."
+ },
+ {
+  "clip": "touchback_3",
+  "text": "Into the end zone. Touchback."
+ },
+ {
+  "clip": "onside_1",
+  "text": "It is an onside kick!"
+ },
+ {
+  "clip": "onside_2",
+  "text": "Onside kick! Watch the ball!"
+ },
+ {
+  "clip": "onside_3",
+  "text": "They try the onside kick!"
+ },
+ {
+  "clip": "flag_1",
+  "text": "There is a flag on the play."
+ },
+ {
+  "clip": "flag_2",
+  "text": "We have a flag down."
+ },
+ {
+  "clip": "flag_3",
+  "text": "Flag on the field."
+ },
+ {
+  "clip": "false_start_1",
+  "text": "False start, offense. Five yards."
+ },
+ {
+  "clip": "false_start_2",
+  "text": "False start."
+ },
+ {
+  "clip": "false_start_3",
+  "text": "False start on the offense."
+ },
+ {
+  "clip": "offside_1",
+  "text": "Offside, defense. Five yards."
+ },
+ {
+  "clip": "offside_2",
+  "text": "Offside."
+ },
+ {
+  "clip": "offside_3",
+  "text": "The defense jumped. Offside."
+ },
+ {
+  "clip": "holding_1",
+  "text": "Holding, offense. Ten yards."
+ },
+ {
+  "clip": "holding_2",
+  "text": "Holding on the play."
+ },
+ {
+  "clip": "holding_3",
+  "text": "That is holding."
+ },
+ {
+  "clip": "interference_1",
+  "text": "Pass interference, defense."
+ },
+ {
+  "clip": "interference_2",
+  "text": "Pass interference. First down."
+ },
+ {
+  "clip": "interference_3",
+  "text": "Interference on the defense."
+ },
+ {
+  "clip": "timeout_home_1",
+  "text": "Timeout, home team."
+ },
+ {
+  "clip": "timeout_home_2",
+  "text": "The home team calls timeout."
+ },
+ {
+  "clip": "timeout_home_3",
+  "text": "Time out on the field."
+ },
+ {
+  "clip": "timeout_visitors_1",
+  "text": "Timeout, visitors."
+ },
+ {
+  "clip": "timeout_visitors_2",
+  "text": "The visitors call timeout."
+ },
+ {
+  "clip": "timeout_visitors_3",
+  "text": "Visitors take a timeout."
+ },
+ {
+  "clip": "injury_1",
+  "text": "We have a player down on the field."
+ },
+ {
+  "clip": "injury_2",
+  "text": "There is an injury timeout."
+ },
+ {
+  "clip": "injury_3",
+  "text": "Let us give him a hand as he comes off."
+ },
+ {
+  "clip": "end_q1_1",
+  "text": "That is the end of the first quarter."
+ },
+ {
+  "clip": "end_q1_2",
+  "text": "End of the first."
+ },
+ {
+  "clip": "end_q1_3",
+  "text": "One quarter in the books."
+ },
+ {
+  "clip": "two_minutes_half_1",
+  "text": "Two minutes to go in the half."
+ },
+ {
+  "clip": "two_minutes_half_2",
+  "text": "Under two minutes in the half."
+ },
+ {
+  "clip": "two_minutes_half_3",
+  "text": "Two minutes left in the second quarter."
+ },
+ {
+  "clip": "halftime_1",
+  "text": "That is the half."
+ },
+ {
+  "clip": "halftime_2",
+  "text": "We have reached halftime."
+ },
+ {
+  "clip": "halftime_3",
+  "text": "Halftime, everybody. The band is on its way."
+ },
+ {
+  "clip": "second_half_1",
+  "text": "Welcome back. The second half is under way."
+ },
+ {
+  "clip": "second_half_2",
+  "text": "Here is the second half."
+ },
+ {
+  "clip": "second_half_3",
+  "text": "We are back for the second half."
+ },
+ {
+  "clip": "end_q3_1",
+  "text": "That is the end of the third quarter."
+ },
+ {
+  "clip": "end_q3_2",
+  "text": "End of the third. One quarter to play."
+ },
+ {
+  "clip": "end_q3_3",
+  "text": "Three quarters gone."
+ },
+ {
+  "clip": "two_minutes_game_1",
+  "text": "Two minutes to go in the game."
+ },
+ {
+  "clip": "two_minutes_game_2",
+  "text": "Under two minutes to play."
+ },
+ {
+  "clip": "two_minutes_game_3",
+  "text": "Two minutes left."
+ },
+ {
+  "clip": "overtime_1",
+  "text": "We are going to overtime!"
+ },
+ {
+  "clip": "overtime_2",
+  "text": "That is the end of regulation. We will play overtime."
+ },
+ {
+  "clip": "overtime_3",
+  "text": "Nobody is going home yet. Overtime!"
+ },
+ {
+  "clip": "final_home_win_1",
+  "text": "That is the ball game! The home team wins!"
+ },
+ {
+  "clip": "final_home_win_2",
+  "text": "And that will do it! A win for the home team!"
+ },
+ {
+  "clip": "final_home_win_3",
+  "text": "It is over! We win!"
+ },
+ {
+  "clip": "final_visitors_win_1",
+  "text": "That is the ball game. The visitors win."
+ },
+ {
+  "clip": "final_visitors_win_2",
+  "text": "That will do it. A win for the visitors tonight."
+ },
+ {
+  "clip": "final_visitors_win_3",
+  "text": "It is over. The visitors take it."
+ },
+ {
+  "clip": "final_tie_1",
+  "text": "That is the ball game. We finish in a tie."
+ },
+ {
+  "clip": "final_tie_2",
+  "text": "It ends level."
+ },
+ {
+  "clip": "final_tie_3",
+  "text": "And it ends in a tie."
+ },
+ {
+  "clip": "final_title_home_1",
+  "text": "They have done it! State champions!"
+ },
+ {
+  "clip": "final_title_home_2",
+  "text": "The home team wins the state championship!"
+ },
+ {
+  "clip": "final_title_home_3",
+  "text": "Champions!"
+ },
+ {
+  "clip": "final_title_visitors_1",
+  "text": "The visitors are the state champions."
+ },
+ {
+  "clip": "final_title_visitors_2",
+  "text": "The championship goes to the visitors."
+ },
+ {
+  "clip": "final_title_visitors_3",
+  "text": "Congratulations to the visitors. State champions."
+ },
+ {
+  "clip": "drive_safe_1",
+  "text": "Thank you for coming. Drive home safely."
+ },
+ {
+  "clip": "drive_safe_2",
+  "text": "Good night, everybody. Drive safely."
+ },
+ {
+  "clip": "drive_safe_3",
+  "text": "Thanks for coming out. See you next Friday."
+ },
+ {
+  "clip": "record_1",
+  "text": "Ladies and gentlemen, that is a new school record!"
+ },
+ {
+  "clip": "record_2",
+  "text": "A new school record tonight!"
+ },
+ {
+  "clip": "record_3",
+  "text": "That one goes in the record book!"
+ },
+ {
+  "clip": "first_home_4",
+  "text": "First down, home team!"
+ },
+ {
+  "clip": "first_home_5",
+  "text": "And that will move the sticks!"
+ },
+ {
+  "clip": "first_home_6",
+  "text": "Good for a first down!"
+ },
+ {
+  "clip": "first_visitors_4",
+  "text": "First down."
+ },
+ {
+  "clip": "first_visitors_5",
+  "text": "The visitors move the chains."
+ },
+ {
+  "clip": "first_visitors_6",
+  "text": "Enough for a visitors' first down."
+ },
+ {
+  "clip": "incomplete_4",
+  "text": "Incomplete pass."
+ },
+ {
+  "clip": "incomplete_5",
+  "text": "That one hits the turf."
+ },
+ {
+  "clip": "incomplete_6",
+  "text": "Nobody there. Incomplete."
+ },
+ {
+  "clip": "third_down_4",
+  "text": "Third down coming."
+ },
+ {
+  "clip": "third_down_5",
+  "text": "Here comes third down."
+ },
+ {
+  "clip": "third_down_6",
+  "text": "Third down. On your feet."
+ },
+ {
+  "clip": "punt_4",
+  "text": "The punting unit is on."
+ },
+ {
+  "clip": "punt_5",
+  "text": "Fourth down, and here comes the punt."
+ },
+ {
+  "clip": "punt_6",
+  "text": "Away it goes."
+ },
+ {
+  "clip": "td_home_4",
+  "text": "Touchdown, home team! How about that!"
+ },
+ {
+  "clip": "td_home_5",
+  "text": "Score! Touchdown!"
+ },
+ {
+  "clip": "td_home_6",
+  "text": "Into the end zone! Touchdown!"
+ },
+ {
+  "clip": "td_visitors_4",
+  "text": "Touchdown."
+ },
+ {
+  "clip": "td_visitors_5",
+  "text": "The visitors find the end zone."
+ },
+ {
+  "clip": "td_visitors_6",
+  "text": "Six for the visitors."
+ },
+ {
+  "clip": "first_ten_1",
+  "text": "First and ten."
+ },
+ {
+  "clip": "first_ten_2",
+  "text": "First down, and ten to go."
+ },
+ {
+  "clip": "first_ten_3",
+  "text": "A fresh set of downs."
+ },
+ {
+  "clip": "second_short_1",
+  "text": "Second and short."
+ },
+ {
+  "clip": "second_short_2",
+  "text": "Second down, and not far to go."
+ },
+ {
+  "clip": "second_short_3",
+  "text": "Second and a couple."
+ },
+ {
+  "clip": "second_long_1",
+  "text": "Second and long."
+ },
+ {
+  "clip": "second_long_2",
+  "text": "Second down, and a long way to go."
+ },
+ {
+  "clip": "second_long_3",
+  "text": "Second and plenty."
+ },
+ {
+  "clip": "third_short_1",
+  "text": "Third and short."
+ },
+ {
+  "clip": "third_short_2",
+  "text": "Third down, and a yard or two to go."
+ },
+ {
+  "clip": "third_short_3",
+  "text": "Third and inches."
+ },
+ {
+  "clip": "third_long_1",
+  "text": "Third and long."
+ },
+ {
+  "clip": "third_long_2",
+  "text": "Third down, and a long way to go."
+ },
+ {
+  "clip": "third_long_3",
+  "text": "Third and forever."
+ },
+ {
+  "clip": "fourth_short_1",
+  "text": "Fourth and short."
+ },
+ {
+  "clip": "fourth_short_2",
+  "text": "Fourth down, and barely a yard."
+ },
+ {
+  "clip": "fourth_short_3",
+  "text": "Fourth and inches."
+ },
+ {
+  "clip": "fourth_long_1",
+  "text": "Fourth and long."
+ },
+ {
+  "clip": "fourth_long_2",
+  "text": "Fourth down, and a long way to go."
+ },
+ {
+  "clip": "fourth_long_3",
+  "text": "Fourth and a mile."
+ },
+ {
+  "clip": "first_goal_1",
+  "text": "First and goal!"
+ },
+ {
+  "clip": "first_goal_2",
+  "text": "First down, and goal to go!"
+ },
+ {
+  "clip": "first_goal_3",
+  "text": "They are knocking on the door. First and goal!"
+ },
+ {
+  "clip": "gain_short_1",
+  "text": "A short gain on the play."
+ },
+ {
+  "clip": "gain_short_2",
+  "text": "A couple of yards."
+ },
+ {
+  "clip": "gain_short_3",
+  "text": "Not much there."
+ },
+ {
+  "clip": "no_gain_1",
+  "text": "No gain on the play."
+ },
+ {
+  "clip": "no_gain_2",
+  "text": "Stopped at the line."
+ },
+ {
+  "clip": "no_gain_3",
+  "text": "Nothing doing."
+ },
+ {
+  "clip": "loss_home_1",
+  "text": "Dropped for a loss! What a stop!"
+ },
+ {
+  "clip": "loss_home_2",
+  "text": "Thrown back! A loss on the play!"
+ },
+ {
+  "clip": "loss_home_3",
+  "text": "They met him in the backfield!"
+ },
+ {
+  "clip": "loss_visitors_1",
+  "text": "A loss on the play."
+ },
+ {
+  "clip": "loss_visitors_2",
+  "text": "He is dropped for a loss."
+ },
+ {
+  "clip": "loss_visitors_3",
+  "text": "Thrown back behind the line."
+ },
+ {
+  "clip": "complete_home_1",
+  "text": "Complete!"
+ },
+ {
+  "clip": "complete_home_2",
+  "text": "Caught!"
+ },
+ {
+  "clip": "complete_home_3",
+  "text": "He has got it!"
+ },
+ {
+  "clip": "complete_visitors_1",
+  "text": "Complete."
+ },
+ {
+  "clip": "complete_visitors_2",
+  "text": "Caught by the visitors."
+ },
+ {
+  "clip": "complete_visitors_3",
+  "text": "The pass is complete."
+ },
+ {
+  "clip": "gain_1_1",
+  "text": "A gain of one."
+ },
+ {
+  "clip": "gain_2_1",
+  "text": "A gain of two."
+ },
+ {
+  "clip": "gain_3_1",
+  "text": "A gain of three."
+ },
+ {
+  "clip": "gain_4_1",
+  "text": "A gain of four."
+ },
+ {
+  "clip": "gain_5_1",
+  "text": "A gain of five."
+ },
+ {
+  "clip": "gain_6_1",
+  "text": "A gain of six."
+ },
+ {
+  "clip": "gain_7_1",
+  "text": "A gain of seven."
+ },
+ {
+  "clip": "gain_8_1",
+  "text": "A gain of eight."
+ },
+ {
+  "clip": "gain_9_1",
+  "text": "A gain of nine."
+ },
+ {
+  "clip": "gain_10_1",
+  "text": "A gain of ten."
+ },
+ {
+  "clip": "gain_11_1",
+  "text": "A gain of eleven."
+ },
+ {
+  "clip": "gain_12_1",
+  "text": "A gain of twelve."
+ },
+ {
+  "clip": "gain_13_1",
+  "text": "A gain of thirteen."
+ },
+ {
+  "clip": "gain_14_1",
+  "text": "A gain of fourteen."
+ },
+ {
+  "clip": "gain_15_1",
+  "text": "A gain of fifteen."
+ },
+ {
+  "clip": "gain_16_1",
+  "text": "A gain of sixteen."
+ },
+ {
+  "clip": "gain_17_1",
+  "text": "A gain of seventeen."
+ },
+ {
+  "clip": "gain_18_1",
+  "text": "A gain of eighteen."
+ },
+ {
+  "clip": "gain_19_1",
+  "text": "A gain of nineteen."
+ },
+ {
+  "clip": "gain_20_1",
+  "text": "A gain of twenty."
+ },
+ {
+  "clip": "return_1",
+  "text": "He brings it out."
+ },
+ {
+  "clip": "return_2",
+  "text": "The return is on."
+ },
+ {
+  "clip": "return_3",
+  "text": "Fielded, and brought back."
+ },
+ {
+  "clip": "return_big_home_1",
+  "text": "What a return!"
+ },
+ {
+  "clip": "return_big_home_2",
+  "text": "He finds a seam! What a return for the home team!"
+ },
+ {
+  "clip": "return_big_home_3",
+  "text": "Look out! He is loose on the return!"
+ },
+ {
+  "clip": "return_big_visitors_1",
+  "text": "A long return for the visitors."
+ },
+ {
+  "clip": "return_big_visitors_2",
+  "text": "The visitors bring it a long way back."
+ },
+ {
+  "clip": "return_big_visitors_3",
+  "text": "A big return."
+ },
+ {
+  "clip": "squib_1",
+  "text": "A squib kick."
+ },
+ {
+  "clip": "squib_2",
+  "text": "He kicks it low and short."
+ },
+ {
+  "clip": "squib_3",
+  "text": "A squib kick, bouncing down the field."
+ },
+ {
+  "clip": "onside_got_1",
+  "text": "They got it back! Onside kick recovered!"
+ },
+ {
+  "clip": "onside_got_2",
+  "text": "The kicking team has it!"
+ },
+ {
+  "clip": "onside_got_3",
+  "text": "Recovered! They kept the ball!"
+ },
+ {
+  "clip": "onside_lost_1",
+  "text": "The receiving team has it."
+ },
+ {
+  "clip": "onside_lost_2",
+  "text": "Covered up by the hands team."
+ },
+ {
+  "clip": "onside_lost_3",
+  "text": "No luck on the onside kick."
+ },
+ {
+  "clip": "three_out_home_1",
+  "text": "Three and out! Here comes the punt team."
+ },
+ {
+  "clip": "three_out_home_2",
+  "text": "Three plays and a punt. Great defense!"
+ },
+ {
+  "clip": "three_out_home_3",
+  "text": "Three and out!"
+ },
+ {
+  "clip": "three_out_visitors_1",
+  "text": "Three and out."
+ },
+ {
+  "clip": "three_out_visitors_2",
+  "text": "Three plays and a punt."
+ },
+ {
+  "clip": "three_out_visitors_3",
+  "text": "The home team will have to punt."
+ },
+ {
+  "clip": "fourth_got_home_1",
+  "text": "They got it! First down on fourth down!"
+ },
+ {
+  "clip": "fourth_got_home_2",
+  "text": "Converted! The drive stays alive!"
+ },
+ {
+  "clip": "fourth_got_home_3",
+  "text": "He has got the first! What a call!"
+ },
+ {
+  "clip": "fourth_got_visitors_1",
+  "text": "The visitors convert on fourth down."
+ },
+ {
+  "clip": "fourth_got_visitors_2",
+  "text": "Enough for the first."
+ },
+ {
+  "clip": "fourth_got_visitors_3",
+  "text": "Fourth down converted."
+ },
+ {
+  "clip": "stand_home_1",
+  "text": "A goal line stand! They kept them out!"
+ },
+ {
+  "clip": "stand_home_2",
+  "text": "They held at the goal line!"
+ },
+ {
+  "clip": "stand_home_3",
+  "text": "What a stand by the defense!"
+ },
+ {
+  "clip": "red_zone_visitors_1",
+  "text": "The visitors are inside the twenty."
+ },
+ {
+  "clip": "red_zone_visitors_2",
+  "text": "The visitors are threatening."
+ },
+ {
+  "clip": "red_zone_visitors_3",
+  "text": "Inside the twenty, visitors."
+ },
+ {
+  "clip": "fg_try_1",
+  "text": "The field goal unit is on."
+ },
+ {
+  "clip": "fg_try_2",
+  "text": "They will try the field goal."
+ },
+ {
+  "clip": "fg_try_3",
+  "text": "Here comes the kicker."
+ },
+ {
+  "clip": "fg_long_1",
+  "text": "This is a long one."
+ },
+ {
+  "clip": "fg_long_2",
+  "text": "A long field goal try."
+ },
+ {
+  "clip": "fg_long_3",
+  "text": "He will need all of his leg for this one."
+ },
+ {
+  "clip": "kneel_1",
+  "text": "He takes a knee."
+ },
+ {
+  "clip": "kneel_2",
+  "text": "The quarterback kneels."
+ },
+ {
+  "clip": "kneel_3",
+  "text": "They will run the clock."
+ },
+ {
+  "clip": "kneel_win_1",
+  "text": "They will take a knee, and that will do it."
+ },
+ {
+  "clip": "kneel_win_2",
+  "text": "Victory formation."
+ },
+ {
+  "clip": "kneel_win_3",
+  "text": "One more knee, and this one is over."
+ },
+ {
+  "clip": "spike_1",
+  "text": "He spikes it to stop the clock."
+ },
+ {
+  "clip": "spike_2",
+  "text": "Spiked. The clock is stopped."
+ },
+ {
+  "clip": "spike_3",
+  "text": "He throws it into the ground. Clock stopped."
+ },
+ {
+  "clip": "hurry_1",
+  "text": "They are hurrying to the line."
+ },
+ {
+  "clip": "hurry_2",
+  "text": "No huddle. They are in a hurry."
+ },
+ {
+  "clip": "hurry_3",
+  "text": "Quickly up to the ball."
+ },
+ {
+  "clip": "lead_home_1",
+  "text": "The home team takes the lead!"
+ },
+ {
+  "clip": "lead_home_2",
+  "text": "And we are in front!"
+ },
+ {
+  "clip": "lead_home_3",
+  "text": "The home team is on top!"
+ },
+ {
+  "clip": "lead_visitors_1",
+  "text": "The visitors take the lead."
+ },
+ {
+  "clip": "lead_visitors_2",
+  "text": "The visitors go in front."
+ },
+ {
+  "clip": "lead_visitors_3",
+  "text": "The visitors are on top."
+ },
+ {
+  "clip": "tied_1",
+  "text": "And we are all tied up."
+ },
+ {
+  "clip": "tied_2",
+  "text": "This game is tied."
+ },
+ {
+  "clip": "tied_3",
+  "text": "All even."
+ },
+ {
+  "clip": "one_score_1",
+  "text": "It is a one-score game."
+ },
+ {
+  "clip": "one_score_2",
+  "text": "One score in it."
+ },
+ {
+  "clip": "one_score_3",
+  "text": "Still anybody's ball game."
+ },
+ {
+  "clip": "first_points_home_1",
+  "text": "The home team is on the board."
+ },
+ {
+  "clip": "first_points_home_2",
+  "text": "First points of the night!"
+ },
+ {
+  "clip": "first_points_home_3",
+  "text": "We are on the scoreboard."
+ },
+ {
+  "clip": "first_points_visitors_1",
+  "text": "The visitors are on the board."
+ },
+ {
+  "clip": "first_points_visitors_2",
+  "text": "The visitors strike first."
+ },
+ {
+  "clip": "first_points_visitors_3",
+  "text": "First points to the visitors."
+ },
+ {
+  "clip": "start_q2_1",
+  "text": "The second quarter is under way."
+ },
+ {
+  "clip": "start_q2_2",
+  "text": "Here is the second quarter."
+ },
+ {
+  "clip": "start_q2_3",
+  "text": "We start the second."
+ },
+ {
+  "clip": "start_q4_1",
+  "text": "Here is the fourth quarter."
+ },
+ {
+  "clip": "start_q4_2",
+  "text": "Fourth quarter. This is where games are won."
+ },
+ {
+  "clip": "start_q4_3",
+  "text": "One quarter left. Here we go."
+ },
+ {
+  "clip": "warning_1",
+  "text": "That is the two-minute warning."
+ },
+ {
+  "clip": "warning_2",
+  "text": "Two-minute warning."
+ },
+ {
+  "clip": "warning_3",
+  "text": "The clock stops for the two-minute warning."
+ },
+ {
+  "clip": "last_timeout_home_1",
+  "text": "That is the final timeout for the home team."
+ },
+ {
+  "clip": "last_timeout_home_2",
+  "text": "The home team is out of timeouts."
+ },
+ {
+  "clip": "last_timeout_home_3",
+  "text": "Last timeout, home team."
+ },
+ {
+  "clip": "last_timeout_visitors_1",
+  "text": "That is the final timeout for the visitors."
+ },
+ {
+  "clip": "last_timeout_visitors_2",
+  "text": "The visitors are out of timeouts."
+ },
+ {
+  "clip": "last_timeout_visitors_3",
+  "text": "Last timeout, visitors."
+ },
+ {
+  "clip": "half_lead_home_1",
+  "text": "At the half, the home team leads."
+ },
+ {
+  "clip": "half_lead_home_2",
+  "text": "We go to the locker room in front."
+ },
+ {
+  "clip": "half_lead_home_3",
+  "text": "The home team is ahead at the half."
+ },
+ {
+  "clip": "half_lead_visitors_1",
+  "text": "At the half, the visitors lead."
+ },
+ {
+  "clip": "half_lead_visitors_2",
+  "text": "The visitors are ahead at the half."
+ },
+ {
+  "clip": "half_lead_visitors_3",
+  "text": "The home team has some work to do."
+ },
+ {
+  "clip": "half_tied_1",
+  "text": "At the half, we are tied."
+ },
+ {
+  "clip": "half_tied_2",
+  "text": "All even at the half."
+ },
+ {
+  "clip": "half_tied_3",
+  "text": "A tie game at halftime."
+ },
+ {
+  "clip": "get_loud_1",
+  "text": "Let us hear it, home crowd!"
+ },
+ {
+  "clip": "get_loud_2",
+  "text": "On your feet, everybody!"
+ },
+ {
+  "clip": "get_loud_3",
+  "text": "Make some noise!"
+ },
+ {
+  "clip": "star_1",
+  "text": "What a player!"
+ },
+ {
+  "clip": "star_2",
+  "text": "He is something else."
+ },
+ {
+  "clip": "star_3",
+  "text": "Remember that name."
+ },
+ {
+  "clip": "band_1",
+  "text": "Let us hear it for the marching band."
+ },
+ {
+  "clip": "band_2",
+  "text": "A hand for the band, everybody."
+ },
+ {
+  "clip": "band_3",
+  "text": "How about that band!"
+ },
+ {
+  "clip": "wx_clear_1",
+  "text": "A perfect night for football."
+ },
+ {
+  "clip": "wx_clear_2",
+  "text": "Clear skies and a full house."
+ },
+ {
+  "clip": "wx_clear_3",
+  "text": "You could not ask for a better night."
+ },
+ {
+  "clip": "wx_rain_1",
+  "text": "It is a wet one tonight. Hold on to the football."
+ },
+ {
+  "clip": "wx_rain_2",
+  "text": "The rain is coming down."
+ },
+ {
+  "clip": "wx_rain_3",
+  "text": "Thank you for braving the rain tonight."
+ },
+ {
+  "clip": "wx_wind_1",
+  "text": "The wind is blowing tonight. Watch the kicks."
+ },
+ {
+  "clip": "wx_wind_2",
+  "text": "A stiff wind out of the north end."
+ },
+ {
+  "clip": "wx_wind_3",
+  "text": "Hold on to your hats."
+ },
+ {
+  "clip": "wx_snow_1",
+  "text": "Snow is falling on the field tonight."
+ },
+ {
+  "clip": "wx_snow_2",
+  "text": "Bundle up, everybody. It is snowing."
+ },
+ {
+  "clip": "wx_snow_3",
+  "text": "A snowy night for football."
+ },
+ {
+  "clip": "wx_heat_1",
+  "text": "It is a hot one tonight. Drink plenty of water."
+ },
+ {
+  "clip": "wx_heat_2",
+  "text": "A warm night at the stadium."
+ },
+ {
+  "clip": "wx_heat_3",
+  "text": "Stay cool out there, everybody."
+ },
+ {
+  "clip": "stands_1_1",
+  "text": "The concession stand is open behind the home bleachers."
+ },
+ {
+  "clip": "stands_1_2",
+  "text": "Hot chocolate and popcorn are on sale at the concession stand."
+ },
+ {
+  "clip": "stands_1_3",
+  "text": "Programs are on sale at the main gate."
+ },
+ {
+  "clip": "stands_2_1",
+  "text": "Please keep the track clear during the game."
+ },
+ {
+  "clip": "stands_2_2",
+  "text": "Students, please stay off the field."
+ },
+ {
+  "clip": "stands_2_3",
+  "text": "Will the owner of a blue pickup please move it from the fire lane."
+ },
+ {
+  "clip": "stands_3_1",
+  "text": "Support your boosters. Raffle tickets are on sale tonight."
+ },
+ {
+  "clip": "stands_3_2",
+  "text": "Thank you to our sponsors."
+ },
+ {
+  "clip": "stands_3_3",
+  "text": "Do not forget, the team plays again next Friday."
+ },
+ {
+  "clip": "final_ot_home_1",
+  "text": "The home team wins it in overtime!"
+ },
+ {
+  "clip": "final_ot_home_2",
+  "text": "It is over! We win in overtime!"
+ },
+ {
+  "clip": "final_ot_home_3",
+  "text": "What a finish! The home team takes it in overtime!"
+ },
+ {
+  "clip": "final_ot_visitors_1",
+  "text": "The visitors win it in overtime."
+ },
+ {
+  "clip": "final_ot_visitors_2",
+  "text": "It is over. The visitors take it in overtime."
+ },
+ {
+  "clip": "final_ot_visitors_3",
+  "text": "A tough one. The visitors win in overtime."
+ },
+ {
+  "clip": "comeback_home_1",
+  "text": "What a comeback! The home team wins!"
+ },
+ {
+  "clip": "comeback_home_2",
+  "text": "They came all the way back!"
+ },
+ {
+  "clip": "comeback_home_3",
+  "text": "Down, but never out! The home team wins!"
+ },
+ {
+  "clip": "shutout_home_1",
+  "text": "And the defense finishes with a shutout."
+ },
+ {
+  "clip": "shutout_home_2",
+  "text": "A shutout for the home defense!"
+ },
+ {
+  "clip": "shutout_home_3",
+  "text": "Nothing on the board for the visitors tonight."
+ },
+ {
+  "clip": "rival_win_1",
+  "text": "The trophy stays home!"
+ },
+ {
+  "clip": "rival_win_2",
+  "text": "They beat the rival!"
+ },
+ {
+  "clip": "rival_win_3",
+  "text": "The trophy is ours for another year!"
+ },
+ {
+  "clip": "rival_loss_1",
+  "text": "The trophy goes home with the visitors."
+ },
+ {
+  "clip": "rival_loss_2",
+  "text": "The rival takes it tonight."
+ },
+ {
+  "clip": "rival_loss_3",
+  "text": "We will get it back next year."
+ }
+]

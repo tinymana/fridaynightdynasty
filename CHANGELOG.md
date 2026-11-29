@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.43.0 — 2026-11-28
+
+Client only: no function redeploy.
+
+### Added
+- Ambience (`ambience` in `audio.ts`): a looped, filtered noise bed with a slow swell, on the crowd bus, during a game.
+- Mixer: `setLevel`/`levelOf` for four buses (crowd, fx, music, pa), saved in `fnd.mix.v1`; sliders in the game menu and
+  on the settings page. Crowd and band sounds are routed to the crowd bus.
+- A star over a ball carrier graded A- or better (`ViewPlayer.star`). `tools/star-shot.mjs`.
+
+### Fixed
+- `#top` (score bug and bar) is sticky; landscape phones get a one-line top and six play cards across.
+- The game menu covers the whole screen (`position: fixed`).
+
 ## 0.42.0 — 2026-11-28
 
 Playtest fixes. Sim and AI changed: the Edge Function is redeployed.
