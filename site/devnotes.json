@@ -2,6 +2,41 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.48.0",
+      "date": "2026-11-28",
+      "title": "The full announcer",
+      "items": [
+        {
+          "tag": "new",
+          "text": "One voice. Every announcer line has been recorded again in the same voice: 428 takes, up from 198. Each is levelled to the same loudness, so no line jumps out."
+        },
+        {
+          "tag": "new",
+          "text": "He says more. Down and distance (\"Third and long\"), how far the play went (\"A gain of seven\"), catches, stops behind the line, three-and-outs, fourth-down conversions, goal line stands, long returns, onside kicks, kneel-downs and spikes."
+        },
+        {
+          "tag": "new",
+          "text": "He follows the score. After a score he says who took the lead or that it is tied, and the first points of the night. At the half he says who leads; into the fourth quarter he says when it is a one-score game."
+        },
+        {
+          "tag": "new",
+          "text": "He knows the night. A word on the weather after the welcome, the two-minute warning, a team's last timeout, a long field goal try, and the odd stadium announcement in a quiet moment."
+        },
+        {
+          "tag": "new",
+          "text": "Endings. Overtime wins, comebacks from fourteen down, shutouts and the rivalry trophy each have their own call."
+        },
+        {
+          "tag": "improved",
+          "text": "Lines now follow one another instead of cutting each other off, the same take is never used twice running, and a clip that fails to load is skipped in silence."
+        },
+        {
+          "tag": "note",
+          "text": "The announcer is on the website only. Voice generated with ElevenLabs."
+        }
+      ]
+    },
+    {
       "version": "0.47.0",
       "date": "2026-11-28",
       "title": "Beyond the state, and banners",
@@ -1751,9 +1786,9 @@
       "text": "Booster money after each season, three facilities, three assistant coaches, and a community support meter that can cost you your job. Playable now in solo dynasty."
     },
     {
-      "status": "next",
+      "status": "testing",
       "title": "A fuller announcer",
-      "text": "The recorded stadium voice is in. Next: one voice for every line, and new lines for down and distance, yardage, lead changes and the weather."
+      "text": "One recorded voice for every line, 428 takes in all, with calls for down and distance, yardage, lead changes, returns, the weather and the end of the game. Playable now on the website."
     },
     {
       "status": "testing",

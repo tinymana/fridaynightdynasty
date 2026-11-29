@@ -491,6 +491,16 @@ export function call(line: string, fallback = '', urgent = true): void {
     return;
   }
   if (paNow && !paNow.ended && !paNow.paused && paUrgent && !urgent) return;
+  paQueue = [];
+  say(line, urgent);
+}
+
+/** Lines waiting for the one being spoken to finish: "Touchdown!" and then "The home team takes the lead!". */
+let paQueue: string[] = [];
+function say(line: string, urgent: boolean): void {
+  const takes = paTakes.get(line);
+  if (!takes?.length) return;
+  // Never the take that was used last time for this line.
   const pool = takes.length > 1 ? takes.filter((t) => t !== paLast.get(line)) : takes;
   const take = pool[Math.floor(Math.random() * pool.length)]!;
   paLast.set(line, take);
@@ -501,12 +511,34 @@ export function call(line: string, fallback = '', urgent = true): void {
     a.volume = PA_VOLUME * mix.pa;
     paNow = a;
     paUrgent = urgent;
+    const next = (): void => {
+      if (paNow !== a) return;
+      const n = paQueue.shift();
+      // A clip that will not load is skipped in silence: the announcer never changes voice in the middle of a game.
+      if (n) say(n, urgent); else paNow = null;
+    };
+    a.addEventListener('ended', next);
+    a.addEventListener('error', next);
     void a.play().catch(() => undefined);
   } catch { /* no audio here */ }
 }
 
+/**
+ * A second line, said after the one being spoken now, or at once if the announcer is quiet. It is dropped if there is
+ * no recording of it, and a new `call` clears whatever is waiting.
+ */
+export function follow(line: string): void {
+  if (muted || !paOn || !paTakes.get(line)?.length) return;
+  if (paNow && !paNow.ended && !paNow.paused) {
+    if (paQueue.length < 2) paQueue.push(line);
+    return;
+  }
+  say(line, false);
+}
+
 /** Stops the announcer in mid-line. */
 export function hushRecordedPa(): void {
+  paQueue = [];
   try { paNow?.pause(); } catch { /* nothing playing */ }
   paNow = null;
 }
