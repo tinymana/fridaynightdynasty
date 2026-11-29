@@ -63,7 +63,8 @@ describe('the bracket', () => {
       const next = nextSeason(d);
       expect(next.bracket).toBe(true);
       expect(next.week).toBe(0);
-      expect(next.history).toEqual(d.history);
+      // The season keeps its line; the showcase against another state is written into it when the year closes.
+      expect(next.history.map(({ showcase: _s, ...h }) => h)).toEqual(d.history);
     }
   });
 

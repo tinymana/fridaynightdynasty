@@ -7,6 +7,7 @@ import { isPractice, practised, seededPractice, type PracticeId } from './practi
 import { cleanStatBook, closeSeason, historicBook, recordGame, type RecordNews, type StatBook } from './records';
 import { boxScore, type BoxScore } from './stats';
 import { cleanAwards, voteAwards, type Candidate, type SeasonAwards } from './awards';
+import { cleanExtras, extrasLine, simulateExtra, type ExtraGame } from './national';
 import { candidates, cleanOffice, filmBonus, hire, newOffice, openSeason, officeHome, officeTeam, settle, upgradeFacility, type FacilityId, type Office, type RoleId, type SeasonLine } from './office';
 
 /**
@@ -291,6 +292,8 @@ export interface Dynasty {
   rivals?: RivalryLog[];
   /** The coach's office in a solo dynasty: booster money, facilities, assistants and the community's support. */
   office?: Office;
+  /** This season's games outside the league: the showcase against another state, and the national championship if he was invited. */
+  extras?: ExtraGame[];
 }
 
 /** A school chosen for a one-off game: a state and one of its eight schools. */
@@ -387,6 +390,9 @@ export interface SeasonRecord {
   /** How the rivalry game went, and how many of the season's goals were met of how many set. Absent in seasons saved before they were kept. */
   rival?: 'w' | 'l' | 't';
   goals?: [number, number];
+  /** How the showcase against another state went, and the national championship game if he played in one. */
+  showcase?: 'w' | 'l' | 't';
+  national?: 'w' | 'l' | 't';
 }
 
 export function createDynasty(stateCode: string, seed: number, user: number, setup: Partial<GameSetup> = {}): Dynasty {
@@ -790,6 +796,8 @@ export function recordOf(results: readonly GameResult[], school: number): [numbe
  */
 export function playWeek(d: Dynasty, mine?: GameResult, mineBox?: BoxScore): Dynasty {
   if (seasonOver(d)) throw new Error('the season is over');
+  // The showcase comes before the league season. A coach who did not play it himself has it played for him.
+  if (d.week === 0 && !d.shared) d = simulateExtra(d, 'showcase');
   const own = userGame(d);
   if (mine && (!own || mine.home !== own[0] || mine.away !== own[1] || mine.week !== d.week)) throw new Error('that result is not for this week\'s game');
   let next = d;
@@ -825,6 +833,13 @@ export const CALL_UP_COST_MAX = 3;
  */
 export function nextSeason(d: Dynasty, focus?: FocusId, focuses?: Readonly<Record<number, FocusId>>, recruiting?: Readonly<Record<number, readonly RecruitId[]>>): Dynasty {
   if (!seasonOver(d)) throw new Error('the season is not over');
+  if (!d.shared) {
+    // An invitation to the national championship that the coach did not take up is played for him, and both games
+    // outside the league go into the season's line before the year is closed.
+    d = simulateExtra(d, 'national');
+    const line = extrasLine(d);
+    if (Object.keys(line).length) d = { ...d, history: d.history.map((h, i) => (i === d.history.length - 1 && h.year === d.year ? { ...h, ...line } : h)) };
+  }
   const table = standings(d.results);
   const champion = d.history[d.history.length - 1].champion;
   const rng = Rng.stream(d.league.seed, `offseason:${d.year}`);
@@ -857,6 +872,7 @@ export function nextSeason(d: Dynasty, focus?: FocusId, focuses?: Readonly<Recor
   delete out.focus;
   delete out.dev;
   delete out.practice;
+  delete out.extras;
   if (isFocus(focus)) out.focus = focus;
   if (Object.keys(dev).length) out.dev = dev;
   // Recruiting choices are kept while the class they brought in is still in school.
@@ -1003,6 +1019,7 @@ export function loadDynasty(raw: unknown): Dynasty | null {
       ...(d.awards ? { awards: cleanAwards(d.awards, LEAGUE_SIZE) } : {}),
       ...(Array.isArray(d.rivals) ? { rivals: cleanRivals(d.rivals) } : {}),
       ...(d.office && d.shared !== true ? { office: cleanOffice(d.office) } : {}),
+      ...(d.shared !== true && cleanExtras(d.extras, d.year) ? { extras: cleanExtras(d.extras, d.year) } : {}),
       ...(d.stats ? { stats: cleanStatBook(d.stats, schools.map((s) => historicBook(base.seed, s.id, s.prestige, cleanSetup(d.setup).quarterMinutes))) } : {}),
     };
   } catch {
@@ -1019,6 +1036,7 @@ export * from './gamebook';
 export * from './paper';
 export * from './offseason';
 export * from './office';
+export * from './national';
 
 /** Support a coach starts over with if the board let him go and he somehow stays. */
 const SUPPORT_RESET = 35;

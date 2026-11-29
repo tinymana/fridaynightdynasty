@@ -9,6 +9,7 @@ import { renderGamebook } from './gamebook';
 import { scoutHtml } from './scouting';
 import { recruitingHtml, toggleRecruit } from './recruiting';
 import { officeHtml, supportHtml } from './office';
+import { banners, extraMatch, nationalOf, nationalPoll, recordExtra, showcaseOf, simulateExtra, type ExtraGame, type ExtraKind } from '@fnd/league';
 import { buyFacility, firedOffers, hireAssistant, officeOf, settleOffice, type FacilityId, type RoleId } from '@fnd/league';
 import { replayGame, type GameOptions, type LoggedDecision } from '@fnd/match-sim';
 
@@ -38,6 +39,8 @@ export interface DynastyGame {
   label: string;
   /** Set for the game against the school's rival: what they play for. */
   rivalry?: string;
+  /** A game outside the league: the showcase against another state, or the national championship. */
+  extra?: ExtraKind;
 }
 
 export interface DynastyHost {
@@ -170,6 +173,18 @@ export class DynastyScreen {
   /** Records the coach's finished game and plays the rest of that week. */
   finishGame(g: DynastyGame, score: readonly [number, number], box?: BoxScore, kept?: KeptBook): { won: boolean | null; text: string; records: string[] } {
     const d = this.d!;
+    if (g.extra) {
+      // A game outside the league: only the score is written down. The league week is still to play.
+      const us = score[g.user];
+      const them = score[1 - g.user];
+      this.d = recordExtra(d, g.extra, us, them);
+      this.host.save(this.d);
+      const me = d.league.schools[d.user].name;
+      const text = g.extra === 'national'
+        ? (us > them ? `${me} are national champions!` : us < them ? 'So close. Runners-up in the national championship.' : 'The national championship ends level.')
+        : (us > them ? 'A showcase win over a team from another state. The pollsters noticed.' : us < them ? 'The showcase goes the other way. The league season starts next.' : 'The showcase ends level.');
+      return { won: us === them ? null : us > them, text, records: [] };
+    }
     if (kept) this.host.keepBook?.(bookKey(d, g), kept);
     const mine: GameResult = { week: g.week, home: g.home, away: g.away, score: [score[0], score[1]] };
     this.d = playWeek(d, mine, box);
@@ -199,7 +214,7 @@ export class DynastyScreen {
    */
   watch(g: DynastyGame, box: BoxScore): string[] {
     const d = this.d;
-    if (!d) return [];
+    if (!d || g.extra) return [];
     const stats = statsOf(d);
     const book = stats.books[d.user];
     const out: string[] = [];
@@ -468,8 +483,40 @@ export class DynastyScreen {
     const past = d.history.length ? `<h3>Trophy case</h3>${[...d.history].reverse().slice(0, 12).map((h) => `<div class="dy-game${h.champion === d.user ? ' me' : ''}"><span>Year ${h.year}: ${esc(schools[h.champion].name)} beat ${esc(schools[h.runnerUp].name)}</span><span>${d.shared ? '' : `you ${h.record[0]}-${h.record[1]}${h.record[2] ? `-${h.record[2]}` : ''}`}</span></div>`).join('')}` : '';
     const tales = storylines(d);
     const stories = tales.length ? `<h3>Storylines</h3>${tales.map((t) => `<div class="story"><b>${esc(t.headline)}</b><span>${esc(t.text)}</span></div>`).join('')}` : '';
-    const body = `${stories}${this.programNewsHtml(d)}${this.newsHtml(d)}${past}`;
+    const body = `${d.shared ? '' : this.bannersHtml(d)}${stories}${d.shared ? '' : this.pollHtml(d)}${this.programNewsHtml(d)}${this.newsHtml(d)}${past}`;
     this.root.innerHTML = body || '<p style="text-align:center">Nothing to report yet. Injuries, comings and goings, fallen records and past champions will show here.</p>';
+  }
+
+  /** The gym wall: a banner for every title this school has won under the coach. */
+  private bannersHtml(d: Dynasty): string {
+    const list = banners(d);
+    const me = d.league.schools[d.user];
+    const hung = list.map((b) => `<div class="banner ${b.kind}" style="--b1:${css(me.colors.jersey)};--b2:${css(me.colors.trim)}"><small>${esc(me.name)}</small><b>${b.title}</b><i>${seasonYear(b.year)}</i></div>`).join('');
+    return `<h3>The rafters</h3><div class="rafters" role="img" aria-label="${list.length ? `${list.length} ${list.length === 1 ? 'banner hangs' : 'banners hang'} in the gym` : 'No banners yet'}"><div class="beam"></div>
+      <div class="hang">${hung || '<p class="bare">Bare rafters. Win the regular season, the state or the national championship and a banner goes up here.</p>'}</div><div class="stands"></div></div>`;
+  }
+
+  /** The national top 25, with the league's own schools marked. */
+  private pollHtml(d: Dynasty): string {
+    const poll = nationalPoll(d);
+    const mine = poll.find((r) => r.league === d.user)!;
+    const row = (r: (typeof poll)[number]): string => `<tr class="${r.league === d.user ? 'me' : r.league >= 0 ? 'ours' : ''}"><td>${r.rank}</td><td>${esc(r.name)} ${esc(r.mascot)}</td><td>${r.state}</td><td><b>${r.record[0]}-${r.record[1]}</b></td></tr>`;
+    return `<h3>National top 25</h3><p class="sl-note">An invented poll of the best high school teams in the country. Schools from your league are marked. ${mine.rank <= 25 ? `You are number ${mine.rank}.` : `You are number ${mine.rank} of ${poll.length}, outside the top 25.`}</p>
+      <table class="poll"><tr><th>#</th><th>School</th><th>State</th><th>Record</th></tr>${poll.slice(0, 25).map(row).join('')}${mine.rank > 25 ? row(mine) : ''}</table>`;
+  }
+
+  /** The card for a game outside the league: who, where, and the buttons to coach it or have it played. */
+  private extraHtml(d: Dynasty, g: ExtraGame): string {
+    const m = extraMatch(d, g);
+    const them = `${esc(m.opponent.name)} ${esc(m.opponent.mascot)} of ${esc(m.opponent.state)}`;
+    const national = g.kind === 'national';
+    if (g.score) {
+      const [us, th] = g.score;
+      return `<div class="dy-next extra done"><div>${national ? 'National championship' : 'Showcase'}: ${us > th ? 'beat' : us < th ? 'lost to' : 'tied'} ${them}, <b>${us}–${th}</b>.</div></div>`;
+    }
+    return `<div class="dy-next extra"><div class="big">${national ? `The national championship: ${them}` : `Showcase: ${g.home ? 'home to' : 'away at'} ${them}`}</div>
+      <div>${national ? 'State champions without a loss. You are invited to play the best team in the rest of the country for the national title, on a neutral field.' : 'One game against a strong program from another state before the league season. It does not count in the standings; the national poll is watching.'}</div>
+      <div class="orow"><button class="seg on" data-extra="${g.kind}:play">${national ? 'Coach the national championship' : 'Coach the showcase'}</button><button class="seg" data-extra="${g.kind}:sim">Let my assistant coach it</button></div></div>`;
   }
 
   private newsHtml(d: Dynasty): string {
@@ -683,6 +730,9 @@ export class DynastyScreen {
     const top = leagueNews(d).filter((n) => n.school === d.user)[0];
     const headline = top ? `<p class="dy-headline"><b>Team news:</b> ${esc(top.text)} <button class="seg mini" id="dyMore">All news</button></p>` : '';
 
+    // Games outside the league: the showcase before week one, and the national championship for an unbeaten champion.
+    const extras = d.shared ? '' : `${d.week === 0 || (d.week === 1 && showcaseOf(d).score) ? this.extraHtml(d, showcaseOf(d)) : ''}${over && nationalOf(d) ? this.extraHtml(d, nationalOf(d)!) : ''}`;
+    next = extras + next;
     this.root.innerHTML = `<p>${dot(d.user)}Coach of the ${esc(me.name)} ${esc(me.mascot)}${c.seasons && !d.shared ? ` · career ${c.wins}-${c.losses}${c.ties ? `-${c.ties}` : ''} · ${c.championships} ${c.championships === 1 ? 'championship' : 'championships'}` : ''}</p>
       ${next}
       ${d.shared ? '' : goalsHtml(seasonGoals(d, over), `${seasonYear(d.year)} goals`)}
@@ -745,6 +795,24 @@ export class DynastyScreen {
       this.render();
     });
     q('dyOff')?.addEventListener('click', () => { this.view = 'off'; this.offStep = 0; this.render(); });
+    this.root.querySelectorAll<HTMLElement>('[data-extra]').forEach((el) => el.addEventListener('click', () => {
+      const [kind, how] = el.dataset.extra!.split(':') as [ExtraKind, string];
+      const g = kind === 'national' ? nationalOf(d) : showcaseOf(d);
+      if (!g || g.score) return;
+      if (how === 'sim') {
+        this.d = simulateExtra(d, kind);
+        this.host.save(this.d);
+        this.render();
+        return;
+      }
+      const m = extraMatch(d, g);
+      this.host.play({
+        seed: m.seed, teams: m.teams, user: m.user, setup: m.setup, extra: kind,
+        // Not a league week: no homecoming or senior night for the showcase, and a title-game night for the national final.
+        week: kind === 'national' ? FINAL_WEEK : -1, home: d.user, away: -1,
+        label: kind === 'national' ? `National championship, year ${d.year}` : `Showcase against ${m.opponent.name}, year ${d.year}`,
+      });
+    }));
     this.root.querySelectorAll<HTMLElement>('[data-practice]').forEach((el) => el.addEventListener('click', () => {
       this.d = setPractice(d, el.dataset.practice);
       this.host.save(this.d);
