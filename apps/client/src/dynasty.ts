@@ -8,6 +8,8 @@ import { bindSchoolForm, schoolFormHtml } from './school-form';
 import { renderGamebook } from './gamebook';
 import { scoutHtml } from './scouting';
 import { recruitingHtml, toggleRecruit } from './recruiting';
+import { officeHtml, supportHtml } from './office';
+import { buyFacility, firedOffers, hireAssistant, officeOf, settleOffice, type FacilityId, type RoleId } from '@fnd/league';
 import { replayGame, type GameOptions, type LoggedDecision } from '@fnd/match-sim';
 
 /**
@@ -298,12 +300,19 @@ export class DynastyScreen {
   /** The latest records to fall around the league, newest first. */
   /** The off-season, one stop at a time: banquet, signing day, the carousel, spring practice, fall camp. */
   private renderOff(d: Dynasty): void {
-    const schools = d.league.schools;
-    const me = schools[d.user];
     // A league with friends holds the banquet and signing day here; jobs, spring practice and the new year are run from the league page.
     const league = !!this.host.callUp;
-    const STEPS = league ? ['Awards banquet', 'Signing day'] : ['Awards banquet', 'Signing day', 'Coaching carousel', 'Recruiting', 'Spring practice', 'Fall camp'];
-    const step = Math.max(0, Math.min(STEPS.length - 1, this.offStep));
+    // The season is counted in the office the first time the off-season is opened: booster money and the town's support.
+    if (!league && !d.shared) {
+      const settled = settleOffice(d);
+      if (settled !== d) { d = settled; this.d = d; this.host.save(d); }
+    }
+    const schools = d.league.schools;
+    const me = schools[d.user];
+    const STEPS = league ? ['Awards banquet', 'Signing day'] : ['Awards banquet', 'Signing day', 'Coaching carousel', 'The boosters', 'Recruiting', 'Spring practice', 'Fall camp'];
+    // A coach the board has let go gets no further than the carousel until he has taken a job.
+    const fired = !league && !!officeOf(d).fired;
+    const step = Math.max(0, Math.min(fired ? 2 : STEPS.length - 1, this.offStep));
     this.title.textContent = `${seasonYear(d.year)} off-season · ${STEPS[step]}`;
     const h = d.history[d.history.length - 1];
     const who = (x: Honoree | null): string => (x ? `<b>${esc(x.name)}</b>, ${CLASS_NAMES[x.year - 1].toLowerCase()} ${x.pos} <small>${esc(x.line)}</small>` : 'Not awarded');
@@ -315,12 +324,17 @@ export class DynastyScreen {
       body = `<p>The season is over. ${esc(me.name)} finished ${h.record[0]}-${h.record[1]}${h.record[2] ? `-${h.record[2]}` : ''}, in place ${h.place}${h.champion === d.user ? ', and won the state championship' : ''}. Tonight the team hands out its own awards and says goodbye to ${t.seniors} seniors.</p>
         <h3>${esc(me.name)} team awards</h3>${row('Most valuable on offense', who(t.offense))}${row('Most valuable on defense', who(t.defense))}${row('Best young player', who(t.newcomer))}
         ${league ? '' : goalsHtml(seasonGoals(d, true), 'What the boosters asked for')}
+        ${league ? '' : supportHtml(d)}
         ${league || !newMilestones(d).length ? '' : `<h3>Milestones this year</h3><div class="miles">${newMilestones(d).map((m) => `<div class="mile got"><b>${m.name}</b><small>${m.desc}</small></div>`).join('')}</div>`}
         ${a ? `<h3>League awards</h3>${this.awardsHtml(d, a, false)}` : ''}`;
     } else if (step === 1) {
       const list = signings(d);
       body = `<p>Most high school players have played their last game. ${list.length ? `${list.length === 1 ? 'One senior is' : `${list.length} seniors are`} going on to play in college.` : 'Nobody from this class is going on to play in college.'}</p>
         ${list.map((x) => row(`${esc(x.name)} <small>${x.pos}</small> ${gradeChip(x.overall)}`, `<b>${esc(x.college)}</b> <small>${x.level}</small>`)).join('')}`;
+    } else if (step === 2 && fired) {
+      const offers = [...jobOffers(d), ...firedOffers(d)].filter((o, i, all) => all.findIndex((x) => x.school === o.school) === i);
+      body = `<p><b>The board has let you go.</b> Two seasons in a row ended with the town's support at the bottom, and ${esc(me.name)} is looking for a new coach. Your career record goes with you. These schools will have you:</p>
+        ${offers.map((o) => `<div class="dy-next"><div class="big">${esc(schools[o.school].name)} ${esc(schools[o.school].mascot)}</div><div>${esc(o.pitch)}</div><div class="orow"><button class="seg on" data-job="${o.school}">Take the ${esc(schools[o.school].name)} job</button></div></div>`).join('')}`;
     } else if (step === 2) {
       const offers = jobOffers(d);
       body = offers.length
@@ -328,10 +342,12 @@ export class DynastyScreen {
           ${offers.map((o) => `<div class="dy-next"><div class="big">${esc(schools[o.school].name)} ${esc(schools[o.school].mascot)}</div><div>${esc(o.pitch)}</div><div class="orow"><button class="seg" data-job="${o.school}">Take the ${esc(schools[o.school].name)} job</button></div></div>`).join('')}`
         : `<p>No other school called this year. Schools that have had a losing season go looking for a coach who has just had a winning one.</p>`;
     } else if (step === 3) {
+      body = officeHtml(d);
+    } else if (step === 4) {
       body = `<p>Recruiting. Put your winter into up to ${RECRUIT_PICKS} position groups. The freshmen who enrol there next autumn will be about ${RECRUIT_BONUS} rating points better at everything, for all four years. Every other school is recruiting too.</p>
         <h3>${esc(me.name)} team needs for ${seasonYear(d.year + 1)}</h3>
         ${recruitingHtml(teamNeeds(d, d.user), d.recruits?.[d.year + 1] ?? null, seededRecruits(d.league.seed, me.id, d.year + 1))}`;
-    } else if (step === 4) {
+    } else if (step === 5) {
       body = `<p>Pick what the team works on this spring. Every returning player comes back a point better in what you choose. Next year's freshmen were not there for it.</p>
         ${FOCUSES.map((f) => `<label class="dy-focus${f.id === this.offFocus ? ' on' : ''}"><input type="radio" name="offFocus" value="${f.id}"${f.id === this.offFocus ? ' checked' : ''}> <b>${f.name}</b><span>${f.desc}</span></label>`).join('')}`;
     } else {
@@ -350,7 +366,7 @@ export class DynastyScreen {
       <div class="off-body">${body}</div>
       <div class="orow center" style="margin-top:14px">
         <button class="seg" id="offBack">${step === 0 ? 'Back to the season' : 'Back'}</button>
-        ${step < STEPS.length - 1 ? `<button class="seg on" id="offNext">Next: ${STEPS[step + 1].toLowerCase()}</button>` : league ? '<button class="seg on" id="offDone">Back to the league book</button>' : `<button class="seg on" id="dyNext">Start year ${d.year + 1}</button>`}
+        ${fired && step === 2 ? '<span class="sl-note">Take a job to go on.</span>' : step < STEPS.length - 1 ? `<button class="seg on" id="offNext">Next: ${STEPS[step + 1].toLowerCase()}</button>` : league ? '<button class="seg on" id="offDone">Back to the league book</button>' : `<button class="seg on" id="dyNext">Start year ${d.year + 1}</button>`}
       </div>`;
     const q = (id: string): HTMLElement | null => this.root.querySelector(`#${id}`);
     q('offBack')!.addEventListener('click', () => {
@@ -371,6 +387,15 @@ export class DynastyScreen {
       this.d = setRecruits(d, toggleRecruit(d.recruits?.[d.year + 1] ?? null, el.dataset.recruit as RecruitId));
       this.host.save(this.d);
       this.render();
+    }));
+    const spend = (f: () => Dynasty): void => {
+      try { this.d = f(); this.host.save(this.d); } catch { /* not enough money: the button was already disabled */ }
+      this.render();
+    };
+    this.root.querySelectorAll<HTMLElement>('[data-build]').forEach((el) => el.addEventListener('click', () => spend(() => buyFacility(d, el.dataset.build as FacilityId))));
+    this.root.querySelectorAll<HTMLElement>('[data-hire]').forEach((el) => el.addEventListener('click', () => {
+      const [role, grade] = el.dataset.hire!.split(':');
+      spend(() => hireAssistant(d, role as RoleId, Number(grade)));
     }));
     this.root.querySelectorAll<HTMLInputElement>('input[name="offFocus"]').forEach((el) => el.addEventListener('change', () => { this.offFocus = el.value as FocusId; this.render(); }));
     this.root.querySelectorAll<HTMLElement>('[data-job]').forEach((el) => el.addEventListener('click', () => {
@@ -661,6 +686,7 @@ export class DynastyScreen {
     this.root.innerHTML = `<p>${dot(d.user)}Coach of the ${esc(me.name)} ${esc(me.mascot)}${c.seasons && !d.shared ? ` · career ${c.wins}-${c.losses}${c.ties ? `-${c.ties}` : ''} · ${c.championships} ${c.championships === 1 ? 'championship' : 'championships'}` : ''}</p>
       ${next}
       ${d.shared ? '' : goalsHtml(seasonGoals(d, over), `${seasonYear(d.year)} goals`)}
+      ${d.shared ? '' : supportHtml(d)}
       ${headline}
       ${over && d.awards?.length && d.awards[d.awards.length - 1].year === d.year ? `<h3>${seasonYear(d.year)} awards</h3>${this.awardsHtml(d, d.awards[d.awards.length - 1], false)}` : ''}
       <div class="dy-cols"><div><h3>Standings</h3><table><tr><th>#</th><th>School</th><th>Record</th><th>PF</th><th>PA</th></tr>${rows}</table></div>

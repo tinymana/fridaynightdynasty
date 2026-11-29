@@ -1594,7 +1594,7 @@ function showLinePanel(playId: string, frontName: string, frontDesc: string, fro
   // One job on this screen: snap the play that was called. The audibles stay folded away until the coach asks for
   // them, so the sheet never reads as "pick another play".
   const draw = (open: boolean): void => {
-    $('panel').innerHTML = `<div class="wide line"><button class="act on" data-act="snap">Snap it: ${called.name} <kbd>[S]</kbd><small>${frontDesc || 'Run the play you called.'}</small></button>`
+    $('panel').innerHTML = `<div class="wide line"><button class="act on" data-act="snap">Snap it: ${called.name} <kbd>[Space]</kbd><small>${frontDesc || 'Run the play you called.'}</small></button>`
       + (others.length ? `<button class="act chg" data-act="aud">${open ? 'Keep the call' : 'Change the play'} <kbd>[A]</kbd><small>${open ? 'Fold the audibles away.' : 'Audible. It risks a false start.'}</small></button>` : '')
       + '</div>'
       + (open ? `<div class="wide audlbl"><b>Audible to</b> another play from the same formation.</div>` + others.map((p, i) => playCard(p, `a:${p.id}`, ` <kbd>[${i + 1}]</kbd>`)).join('') : '');
@@ -1606,7 +1606,8 @@ function showLinePanel(playId: string, frontName: string, frontDesc: string, fro
     bind(acts, (k) => {
       const n = Number(k);
       if (open && n >= 1 && n <= others.length) return `a:${others[n - 1].id}`;
-      return k === 's' ? 'snap' : k === 'a' && others.length ? 'aud' : null;
+      // Space snaps the ball. S is the sideline everywhere, so it cannot also be the snap.
+      return k === ' ' ? 'snap' : k === 'a' && others.length ? 'aud' : null;
     });
   };
   draw(false);
@@ -3280,7 +3281,11 @@ window.addEventListener('keydown', (ev) => {
   if (k === 'escape' && game && mode !== 'menu') return pauseOpen ? closePause() : openPause();
   if (pauseOpen) return;
   if (k === 's') return sidelineOpen ? closeSideline() : openSideline();
-  if (mode === 'choose' && keyHandler && !sidelineOpen) keyHandler(k);
+  if (mode === 'choose' && keyHandler && !sidelineOpen) {
+    // Space is a call here, not a page scroll or a press of whatever button has the focus.
+    if (k === ' ') ev.preventDefault();
+    keyHandler(k);
+  }
 });
 
 /** Debug hooks used by the browser checks. */

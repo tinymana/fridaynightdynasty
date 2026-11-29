@@ -343,6 +343,26 @@
   .off-steps span.on { border-color: var(--accent); color: var(--accent); }
   .off-steps span.done { color: var(--ink); }
   .off-body { max-width: 860px; margin: 0 auto; }
+  /* The office: booster money, the town's support, facilities and assistants. */
+  .support { margin: 12px 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 4px; text-align: left; }
+  .support-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 17px; }
+  .support-top span { color: var(--accent); }
+  .support small { color: var(--dim); font-size: 14px; }
+  .meter { height: 12px; margin: 7px 0 5px; background: rgba(0, 0, 0, 0.45); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--green, #3fb86b); }
+  .meter i.mid { background: var(--accent); }
+  .meter i.low { background: var(--red); }
+  .of-money { margin: 10px 0; text-align: left; }
+  .of-money .big { font-size: 24px; color: var(--accent); margin-bottom: 4px; }
+  .of-row { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  .of-row b { font-size: 18px; }
+  .of-row small { display: block; color: var(--dim); font-size: 14px; margin-top: 2px; }
+  .of-row.staff { grid-template-columns: 1fr; }
+  .of-row .seg { min-height: 44px; }
+  .pips { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+  .pips i { width: 14px; height: 8px; border: 1px solid var(--accent); border-radius: 2px; }
+  .pips i.on { background: var(--accent); }
+  @media (max-width: 620px) { .of-row { grid-template-columns: 1fr; } }
   .off-body .award { grid-template-columns: 300px 1fr; }
   @media (max-width: 700px) { .off-body .award { grid-template-columns: 1fr; gap: 2px; } }
   .dy-focus { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; padding: 9px 12px; margin: 0 0 8px; border: 2px solid var(--line); border-radius: 3px; cursor: pointer; text-align: left; }
@@ -781,6 +801,7 @@
       <details><summary>Calling a defense</summary><p>Pick a front, then a call. More linemen and linebackers stop the run; more defensive backs stop the pass. Calls marked vs run, vs pass, pressure and balanced say what they are for. Guess right and the play goes nowhere; guess wrong and it can go a long way. On fourth down you can go for the block.</p></details>
       <details><summary>The clock</summary><p>Between plays the clock runs unless the last play stopped it. Timeout stops it; you get three a half. In the last three minutes of a half you can Hurry up (ten seconds run off instead of twenty-nine) or Spike it to stop the clock at the cost of a down. The clock also stops by itself once at two minutes in the second and fourth quarters.</p></details>
       <details><summary>Replays and player lines</summary><p>At normal speed, touchdowns and turnovers come back once in slow motion; tap the field to skip one. After a big play the player's name and his line for the night come up under the result, and a score shows the drive that led to it. Broadcast in the settings turns all three off.</p></details>
+      <details><summary>The boosters and your job</summary><p>In a solo dynasty the boosters meet after every season. What they give depends on your wins, the playoffs and the goals you met, and it buys three facilities and three assistant coaches, which open the next season. The town keeps a support meter: every goal met raises it and every goal missed lowers it. End two seasons in a row at the bottom and the board lets you go; you then take a job at one of the schools that will have you.</p></details>
       <details><summary>The game menu</summary><p>Menu pauses the game. It holds how fast plays run (Normal, Fast, or Skip straight to the result), sound and four volume sliders (crowd, effects, announcer, music), the announcer, the close or wide view of the field, and where the call sheet goes. The Escape key opens it too.</p></details>
       <details><summary>The sideline</summary><p>The Sideline button opens three pages. Depth chart: who starts, how tired each player is, and his grades. Game plan: what your assistant calls if the play clock beats you, and when tired starters rest. Scouting: what the other team is good at and where to attack.</p></details>
       <details><summary>Grades</summary><p>Every player has an overall grade and a grade for each ability that matters at his position, from A+ (green) down to F- (red). An average high school player is about a C+; an A is a star. Tap a grade to see the number behind it. On the field, a player graded A- or better gets a star over his head when he has the ball; everyone else gets the arrow.</p></details>

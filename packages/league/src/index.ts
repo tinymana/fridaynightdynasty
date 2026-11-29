@@ -7,6 +7,7 @@ import { isPractice, practised, seededPractice, type PracticeId } from './practi
 import { cleanStatBook, closeSeason, historicBook, recordGame, type RecordNews, type StatBook } from './records';
 import { boxScore, type BoxScore } from './stats';
 import { cleanAwards, voteAwards, type Candidate, type SeasonAwards } from './awards';
+import { candidates, cleanOffice, filmBonus, hire, newOffice, openSeason, officeHome, officeTeam, settle, upgradeFacility, type FacilityId, type Office, type RoleId, type SeasonLine } from './office';
 
 /**
  * A high school league and its seasons. Pure data and pure functions: the same league seed always gives the
@@ -288,6 +289,8 @@ export interface Dynasty {
   practice?: Record<number, PracticeId>;
   /** Rivalry games played in this dynasty, one entry per rivalry: wins for each side, ties, and who won last. */
   rivals?: RivalryLog[];
+  /** The coach's office in a solo dynasty: booster money, facilities, assistants and the community's support. */
+  office?: Office;
 }
 
 /** A school chosen for a one-off game: a state and one of its eight schools. */
@@ -398,7 +401,7 @@ export interface SchoolPlan {
   dev?: Record<string, number>;
   recruits?: Record<number, RecruitId[]>;
 }
-type Rosters = Pick<Dynasty, 'league' | 'year'> & { practice?: Record<number, PracticeId>; user?: number; callUps?: string[]; week?: number; focus?: FocusId; dev?: Record<string, number>; recruits?: Record<number, RecruitId[]>; shared?: boolean; plans?: (SchoolPlan | null | undefined)[] };
+type Rosters = Pick<Dynasty, 'league' | 'year'> & { practice?: Record<number, PracticeId>; user?: number; callUps?: string[]; week?: number; focus?: FocusId; dev?: Record<string, number>; recruits?: Record<number, RecruitId[]>; office?: Office; shared?: boolean; plans?: (SchoolPlan | null | undefined)[] };
 /** The coach's school does what he chose in the spring and carries his players' gains and losses; every other school's spring comes from the seed. */
 const tuneOf = (d: Rosters, school: number): ProgramTune => {
   if (d.user === school && !d.shared) return { focus: d.focus, dev: d.dev, recruits: d.recruits };
@@ -410,8 +413,12 @@ const callUpsOf = (d: Rosters, school: number): readonly string[] => (d.shared ?
 
 /** This year's varsity. Players age a class every season and graduate; a school's prestige lifts or drags the whole program. */
 export function teamFor(d: Rosters, school: number, week: number | undefined = d.week): Team {
-  return varsityTeam(d.league.seed, d.league.schools[school], d.year, callUpsOf(d, school), week, tuneOf(d, school));
+  const team = varsityTeam(d.league.seed, d.league.schools[school], d.year, callUpsOf(d, school), week, tuneOf(d, school));
+  // In a solo dynasty the coach's own school is what his office has made of it.
+  return officeFor(d, school) ? officeTeam(team, officeFor(d, school)!) : team;
 }
+/** The office that runs a school: the coach's own, in a solo dynasty that has one. */
+const officeFor = (d: Rosters, school: number): Office | null => (d.user === school && !d.shared && d.office ? d.office : null);
 /** The home side on the night: the crowd, the bus ride they did not take and their own field are worth a little to every player. */
 function atHome(t: Team): Team {
   const edge = LEAGUE_TUNING.homeEdge;
@@ -435,8 +442,9 @@ export function matchTeams(d: Rosters, home: number, away: number, week: number 
     return hurt.length ? { ...t, hurt } : t;
   };
   // Each side plays as its week of practice left it. Without a week to speak of (a room that is not a league week) nobody practised.
-  const ready = (school: number): Team => (week === undefined ? teamFor(d, school, week) : practised(teamFor(d, school, week), practiceOf(d, school, week)));
-  return [withHurt(atHome(ready(home)), home), withHurt(ready(away), away)];
+  const ready = (school: number): Team => (week === undefined ? teamFor(d, school, week) : practised(teamFor(d, school, week), practiceOf(d, school, week), officeFor(d, school) ? filmBonus(officeFor(d, school)!) : 0));
+  const host = officeFor(d, home) ? officeHome(atHome(ready(home)), officeFor(d, home)!) : atHome(ready(home));
+  return [withHurt(host, home), withHurt(ready(away), away)];
 }
 /** What a school worked on before a week's game: the coach's choice for his own school in a solo dynasty, else what the seed gives it. */
 export function practiceOf(d: Rosters & { practice?: Record<number, PracticeId> }, school: number, week: number): PracticeId {
@@ -841,6 +849,11 @@ export function nextSeason(d: Dynasty, focus?: FocusId, focuses?: Readonly<Recor
   }
   for (const id of cleanCallUps(d.league.seed, d.league.schools[d.user], d.year, d.callUps ?? [], tuneOf(d, d.user))) dev[id] = Math.max(-CALL_UP_COST_MAX, (dev[id] ?? 0) - 1);
   const out: Dynasty = { ...moved };
+  // The season is counted in the office if it has not been, and a coach the board let go starts again with a clean slate.
+  if (!d.shared) {
+    const { fired: _gone, ...office } = openSeason(settleOffice(d).office!);
+    out.office = _gone ? { ...office, support: SUPPORT_RESET, heat: 0 } : office;
+  }
   delete out.focus;
   delete out.dev;
   delete out.practice;
@@ -989,6 +1002,7 @@ export function loadDynasty(raw: unknown): Dynasty | null {
       callUps: cleanCallUps(base.seed, schools[d.user], d.year, d.callUps, { focus: isFocus(d.focus) ? d.focus : undefined, dev: cleanDev(d.dev), recruits: cleanRecruits(d.recruits) }), jv,
       ...(d.awards ? { awards: cleanAwards(d.awards, LEAGUE_SIZE) } : {}),
       ...(Array.isArray(d.rivals) ? { rivals: cleanRivals(d.rivals) } : {}),
+      ...(d.office && d.shared !== true ? { office: cleanOffice(d.office) } : {}),
       ...(d.stats ? { stats: cleanStatBook(d.stats, schools.map((s) => historicBook(base.seed, s.id, s.prestige, cleanSetup(d.setup).quarterMinutes))) } : {}),
     };
   } catch {
@@ -1004,6 +1018,41 @@ export * from './awards';
 export * from './gamebook';
 export * from './paper';
 export * from './offseason';
+export * from './office';
+
+/** Support a coach starts over with if the board let him go and he somehow stays. */
+const SUPPORT_RESET = 35;
+/** The coach's office, or a new one for a dynasty saved before there was one. */
+export const officeOf = (d: Pick<Dynasty, 'office'>): Office => d.office ?? newOffice();
+/** The finished season as the boosters and the town see it. */
+export function seasonLine(d: Dynasty): SeasonLine {
+  const h = d.history[d.history.length - 1];
+  if (!h || h.year !== d.year) throw new Error('the season is not over');
+  const inBracket = d.bracket !== false ? h.place <= 4 : h.place <= 2;
+  return { wins: h.record[0], playoffs: inBracket, champion: h.champion === d.user, goals: h.goals ?? goalsMet(d) };
+}
+/** Counts the finished season in the office, once: booster money, support, and the board's patience. */
+export function settleOffice(d: Dynasty): Dynasty {
+  if (d.shared || !seasonOver(d)) return d;
+  const office = settle(officeOf(d), d.year, seasonLine(d));
+  return office === d.office ? d : { ...d, office };
+}
+/** Between seasons: spend booster money on the next level of a facility. */
+export function buyFacility(d: Dynasty, id: FacilityId): Dynasty {
+  if (d.shared || !seasonOver(d)) throw new Error('the boosters meet after the season');
+  const s = settleOffice(d);
+  return { ...s, office: upgradeFacility(s.office!, id) };
+}
+/** The three assistants looking for a job on the coach's staff this off-season. */
+export const staffCandidates = (d: Dynasty, role: RoleId) => candidates(d.league.seed, d.year, d.user, role);
+/** Between seasons: hire one of this off-season's candidates. Whoever had the job goes. */
+export function hireAssistant(d: Dynasty, role: RoleId, grade: number): Dynasty {
+  if (d.shared || !seasonOver(d)) throw new Error('assistants are hired after the season');
+  const c = staffCandidates(d, role).find((x) => x.grade === grade);
+  if (!c) throw new Error('no such candidate');
+  const s = settleOffice(d);
+  return { ...s, office: hire(s.office!, role, c) };
+}
 
 export { seasonGoals, goalsMet, milestones, newMilestones, careerGoals, preseasonRank, type Goal, type Milestone } from './goals';
 export { PRACTICES, isPractice, seededPractice, practised, type PracticeId } from './practice';

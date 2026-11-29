@@ -29,6 +29,9 @@ async function open(tag) {
 const st = (p) => p.evaluate(() => window.__fnd.state());
 const text = (p, sel) => p.$eval(sel, (e) => e.textContent);
 const signIn = async (p, name, pin) => { await p.click('#goOnline').catch(() => {}); await p.type('#oName', name); await p.type('#oPin', pin); await p.click('#oEnter'); await p.waitForSelector('#oSignedIn:not(.hidden)'); };
+// The league page redraws whenever the server has moved the league on, so a button can be replaced between finding it
+// and clicking it. Press by selector, in the page, and try again if it was not there.
+const press = async (p, sel) => { for (let i = 0; i < 50; i++) { if (await p.evaluate((q) => { const e = document.querySelector(q); if (!e) return false; e.click(); return true; }, sel)) return; await sleep(100); } throw new Error(`no ${sel}`); };
 const until = async (f, ms = 30000) => { for (let t = 0; t < ms; t += 100) { if (await f()) return true; await sleep(100); } return false; };
 
 try {
@@ -68,12 +71,12 @@ try {
   check('both coaches see the season start', await until(async () => (await st(a)).league?.state === 'season' && (await st(b)).league?.state === 'season'));
   check('they meet in week 1 and are told both must be there', (await text(a, '#shBody .dy-next')).includes('You both have to be here'));
 
-  await a.click('#shPlay');
+  await press(a, '#shPlay');
   await a.waitForSelector('#lobby:not(.hidden)');
   check('the first coach waits in the game room, with no start button', (await text(a, '#lobbyHelp')).includes('League game') && await a.$eval('#lobbyStart', (e) => e.classList.contains('hidden')));
   check('the friend is told a coach is waiting', await until(async () => (await text(b, '#shBody .dy-next')).includes('already waiting')));
   await b.screenshot({ path: `${out}/league-waiting.png` });
-  await b.click('#shPlay');
+  await press(b, '#shPlay');
   check('the game starts when both are there', await until(async () => (await st(a)).mode !== 'menu' && (await st(b)).mode !== 'menu' && (await a.$eval('#game', (e) => !e.classList.contains('hidden')))));
   const names = await text(a, '#bug');
   check('the game is between the two league schools, under the new name', !names.includes('MCW') && !names.includes('DRS') && names.includes('TMP'));
@@ -106,11 +109,11 @@ try {
   check('standings count the game', /1-0|0-1|0-0-1/.test(await text(a, '#shBody table')));
   // Week 2: they do not meet; the commissioner lets the AI finish it.
   await a.waitForSelector('#shForce');
-  await a.click('#shForce');
-  await a.click('#shForce').catch(() => {});
+  await press(a, '#shForce'); await sleep(150);
+  await press(a, '#shForce').catch(() => {});
   check('the commissioner can let the AI finish a week', await until(async () => (await st(a)).league?.week === 2, 60000));
   // The league book: the league read as a dynasty, with nothing to press that would change it.
-  await a.click('#shBook');
+  await press(a, '#shBook');
   await a.waitForSelector('#dynasty:not(.hidden) #dyStats', { timeout: 15000 });
   await sleep(200);
   const hidden = async (sel) => a.$eval(sel, (e) => getComputedStyle(e).display === 'none').catch(() => true);

@@ -2,6 +2,37 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.46.0",
+      "date": "2026-11-28",
+      "title": "Run the program",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The boosters. After every solo dynasty season they give money for your wins, a playoff season, a title and each goal met. A new off-season stop, The boosters, is where you spend it."
+        },
+        {
+          "tag": "new",
+          "text": "Facilities, three levels each. Weight room: every player gets power and stamina. Film room: your weekly practice counts for more. Stadium: your players are a little sharper at home. What you build opens next season."
+        },
+        {
+          "tag": "new",
+          "text": "Assistant coaches. Each off-season three candidates are looking for each job: offensive coordinator, defensive coordinator and recruiting coordinator. Better ones cost more."
+        },
+        {
+          "tag": "new",
+          "text": "Community support. A meter on the season page: each goal met raises it by 8, each goal missed lowers it by 4, and a title adds 10. End two seasons in a row at 20 or below and the board lets you go. You then choose from the schools that will have you and start there with an empty office."
+        },
+        {
+          "tag": "tune",
+          "text": "Everything at its best lifted the win rate from about 47% to about 52% over 120 simulated seasons: about half a win a year."
+        },
+        {
+          "tag": "improved",
+          "text": "Space snaps the ball. S used to be both Snap and Sideline, so pressing it at the line opened the sideline."
+        }
+      ]
+    },
+    {
       "version": "0.45.0",
       "date": "2026-11-28",
       "title": "Friday night broadcast",
@@ -1688,9 +1719,9 @@
       "text": "Graduation, incoming classes, recruiting for team needs, spring ball and summer camp, college signings and academic eligibility. Playable now in dynasty."
     },
     {
-      "status": "planned",
+      "status": "testing",
       "title": "Run the program",
-      "text": "Coaching staff, facilities, fundraising, player morale and community expectations."
+      "text": "Booster money after each season, three facilities, three assistant coaches, and a community support meter that can cost you your job. Playable now in solo dynasty."
     },
     {
       "status": "next",
