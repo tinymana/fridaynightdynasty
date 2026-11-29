@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.51.2 — 2026-11-29
+
+### Changed
+- Goal post sprite replaced with `art/source/goalpost-side.png` (supplied 29 November), cut by `tools/cut-goalpost.py` with a redrawn one-pixel outline. `tools/post-shot.mjs`.
+
 ## 0.51.1 — 2026-11-29
 
 ### Changed
