@@ -43,7 +43,7 @@ const other = (t: 0 | 1): 0 | 1 => (t === 0 ? 1 : 0);
 const css = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 const ord = (n: number): string => ['', '1st', '2nd', '3rd', '4th'][n] ?? `${n}th`;
 
-type Mode = 'menu' | 'choose' | 'wait' | 'presnap' | 'live' | 'return' | 'replay' | 'kick' | 'post' | 'final';
+type Mode = 'menu' | 'choose' | 'wait' | 'presnap' | 'flag' | 'live' | 'return' | 'replay' | 'kick' | 'post' | 'final';
 
 /** An online game in progress. The server owns the result; this browser replays the shared log to draw it. */
 interface Net {
@@ -103,6 +103,9 @@ let user: 0 | 1 = 0;
 let mode: Mode = 'menu';
 let speed = 1; // 1 normal, 4 fast, 0 skip
 let timer = 0;
+/** A flag thrown before the snap, waiting for the teams to be shown at the line. */
+let flagged: PlayEvent | null = null;
+let holdLine = false;
 let acc = 0;
 let frame = 0;
 let viewSim: PlaySim | null = null;
@@ -223,6 +226,7 @@ let myPick: TeamPick | null = cleanPick(store.get<unknown>('fnd.pick.v1', null))
 let clockLeft = 0;
 let clockOn = false;
 let sidelineOpen = false;
+let pauseOpen = false;
 let sidelineTab: 'depth' | 'plan' | 'scout' = 'depth';
 let sidelineGroup: Group = 'RB';
 let net: Net | null = null;
@@ -510,6 +514,8 @@ function buildView(): FieldView {
 // ---------------------------------------------------------------- game loop
 
 function step(dt: number): FieldView | null {
+  // The game menu stops the clock and the play, except in a game against a friend, which cannot wait.
+  if (pauseOpen && !net) dt = 0;
   if (practiceRun) return stepPractice(Math.min(dt, 100));
   if (mode === 'menu' || !game) return null;
   dt = Math.min(dt, 100);
@@ -519,10 +525,22 @@ function step(dt: number): FieldView | null {
         // Online, the server's clock is the one that counts; this is only its display.
         clockLeft = Math.max(0, clockLeft - dt);
         showPlayClock();
-      } else if (clockOn && !sidelineOpen && !tipOpen) {
+      } else if (clockOn && !sidelineOpen && !tipOpen && !pauseOpen) {
         clockLeft -= dt;
         showPlayClock();
         if (clockLeft <= 0) playClockExpired();
+      }
+      break;
+    case 'flag':
+      // The teams are at the line; then somebody moves.
+      timer -= dt;
+      if (timer <= 0) {
+        const e = flagged;
+        flagged = null;
+        mode = 'post';
+        holdLine = true;
+        showResult(e);
+        holdLine = false;
       }
       break;
     case 'presnap':
@@ -792,6 +810,20 @@ function commit(off: OffDecision, def: DefDecision): void {
   }
   game.tick();
   const e = game.lastEvent;
+  if (e && e.type === 'penalty' && speed !== 0 && s.phase !== 'final') {
+    // A flag before the snap: show the teams lined up where the ball was, and only then the flag.
+    viewSim = null;
+    viewReturn = null;
+    lineup = scrimmageLineup(offTeam, los, true);
+    const a = abs(offTeam, los, CY_YD)[0];
+    marks = { los: a, toGain: marks?.toGain ?? a };
+    spot = { x: a, y: CY_YD };
+    setPanelWaiting('At the line');
+    flagged = e;
+    mode = 'flag';
+    timer = speed === 1 ? 1100 : 450;
+    return;
+  }
   if (!e || e.type === 'kneel' || e.type === 'penalty' || e.flags.spike) return showResult(e);
   setPanelWaiting(e.type === 'punt' ? 'Punt' : e.type === 'fieldGoal' ? 'Field goal attempt' : 'Extra point');
   lineup = scrimmageLineup(offTeam, los, true);
@@ -1029,22 +1061,20 @@ function flagDrop(e: PlayEvent): void {
   const w = stage.clientWidth;
   const h = stage.clientHeight;
   const fromLeft = e.seq % 2 === 0;
-  for (let i = 0; i < 3; i++) {
-    const el = document.createElement('div');
-    el.className = 'flagdrop';
-    el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = FLAG_SVG;
-    const size = i === 0 ? 0.075 : 0.04;
-    const land = 0.3 + ((e.seq * 17 + i * 23) % 40) / 100;
-    el.style.setProperty('--fw', `${Math.round(w * size)}px`);
-    el.style.setProperty('--x0', `${Math.round(fromLeft ? -w * 0.1 : w * 1.02)}px`);
-    el.style.setProperty('--x1', `${Math.round(w * (fromLeft ? land : 1 - land - size))}px`);
-    el.style.setProperty('--y1', `${Math.round(h * (0.42 + ((e.seq * 7 + i * 11) % 20) / 100))}px`);
-    el.style.setProperty('--ft', `${1.5 + i * 0.25}s`);
-    el.style.animationDelay = `${i * 140}ms`;
-    stage.appendChild(el);
-    window.setTimeout(() => el.remove(), 2400 + i * 400);
-  }
+  // One flag, big enough to read from the top row.
+  const el = document.createElement('div');
+  el.className = 'flagdrop';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = FLAG_SVG;
+  const size = 0.13;
+  const land = 0.3 + ((e.seq * 17) % 30) / 100;
+  el.style.setProperty('--fw', `${Math.round(w * size)}px`);
+  el.style.setProperty('--x0', `${Math.round(fromLeft ? -w * 0.14 : w * 1.02)}px`);
+  el.style.setProperty('--x1', `${Math.round(w * (fromLeft ? land : 1 - land - size))}px`);
+  el.style.setProperty('--y1', `${Math.round(h * (0.4 + ((e.seq * 7) % 16) / 100))}px`);
+  el.style.setProperty('--ft', '1.5s');
+  stage.appendChild(el);
+  window.setTimeout(() => el.remove(), 2400);
 }
 
 const CROWD_UP = ['🎉', '🙌', '👏', '📣', '🥳', '😆'];
@@ -1172,11 +1202,12 @@ function showResult(e: PlayEvent | null): void {
   official = !e ? null : e.type === 'penalty' ? 'flag' : cheerTeam !== null ? 'td' : e.flags.firstDown ? 'point' : null;
   // A call sheet left up by a play that never ran (the clock ran out first) comes down.
   if ($('panel').querySelector('[data-act]')) setPanelWaiting('');
-  setStaticIfIdle();
+  if (!holdLine) setStaticIfIdle();
   const s = game.state;
   const banner = $('banner');
   let period = '';
   if (s.phase === 'final') period = 'End of game. ';
+  else if (game.warning && s.quarter === lastQuarter) period = 'Two-minute warning: the clock is stopped. ';
   else if (s.quarter !== lastQuarter) period = lastQuarter === 2 ? 'Halftime. ' : lastQuarter === 4 ? 'End of regulation: overtime! Each team gets the ball at the ten. ' : lastQuarter > 4 ? 'Still level: another overtime. ' : `End of quarter ${lastQuarter}. `;
   const cut = showCutins && speed !== 0 ? cutinFor(e, s.phase === 'final' ? 'final' : s.quarter === lastQuarter ? null : lastQuarter === 2 ? 'half' : lastQuarter === 3 ? 'fourth' : lastQuarter >= 4 ? 'overtime' : null, s.score[0] + s.score[1] + s.quarter, { won: s.score[user] > s.score[other(user)], title: occasion === 'championship', homecoming: occasion === 'homecoming', rivalry: !!dynastyGame?.rivalry }) : null;
   const cutEl = $('cutin') as HTMLImageElement;
@@ -1199,6 +1230,8 @@ function showResult(e: PlayEvent | null): void {
   const show = half && speed !== 0 ? halftimeShow(game.seed, occasion, teams[0], teams[1]) : null;
   banner.innerHTML = `${e ? e.text : 'Time runs out.'}<small>${period}${situationText()}</small>`
     + (show ? `<div class="show"><b>${show.title}</b>${show.lines.map((l) => `<span>${l}</span>`).join('')}</div>` : '');
+  $('lastPlay').textContent = e ? `Last play: ${e.text}` : '';
+  $('lastPlay').classList.toggle('hidden', !e);
   atmosphereAfterPlay(e, half);
   if (e && !quiet()) feelings(e);
   if (e && e.type === 'penalty' && speed !== 0) flagDrop(e);
@@ -1524,7 +1557,7 @@ function showLinePanel(playId: string, frontName: string, frontDesc: string, fro
 
 function bind(acts: Record<string, () => void>, keys: (k: string) => string | null): void {
   const run = (a: string | null): void => {
-    if (!a || !acts[a] || mode !== 'choose' || sidelineOpen) return;
+    if (!a || !acts[a] || mode !== 'choose' || sidelineOpen || pauseOpen) return;
     if ($('panel').querySelector(`[data-act="${a}"]`) === null) return;
     sfx.select();
     acts[a]();
@@ -1619,6 +1652,40 @@ function openSideline(): void {
   sidelineOpen = true;
   $('sideline').classList.remove('hidden');
   renderSideline();
+}
+
+/** The game menu. Against the computer the game waits while it is open; a game against a friend carries on. */
+function openPause(): void {
+  if (!game || mode === 'menu' || practiceRun) return;
+  closeSideline();
+  pauseOpen = true;
+  $('pause').classList.remove('hidden');
+  $('pause').querySelector('.sl-head strong')!.textContent = net ? 'Game menu' : 'Game paused';
+  $('pmClose').focus();
+}
+
+function closePause(): void {
+  if (!pauseOpen) return;
+  pauseOpen = false;
+  $('pause').classList.add('hidden');
+}
+
+/** Where the call sheet goes: over the field (no scrolling) or below it (the field stays in view). */
+let sheetOver = store.get<boolean>('fnd.sheet.v1', true);
+let peeking = false;
+function syncSheet(): void {
+  const g = $('game');
+  const p = $('panel');
+  const calling = !!p.querySelector('[data-act]') && !p.querySelector('.line') && !practiceRun && mode !== 'menu' && mode !== 'final';
+  if (!calling) peeking = false;
+  const stage = $('stage');
+  if (!g.classList.contains('sheet') && stage.offsetHeight > 0) g.style.setProperty('--stage-h', `${stage.offsetHeight}px`);
+  g.classList.toggle('sheet', calling && sheetOver && !peeking);
+  const peek = $('peekBtn');
+  peek.classList.toggle('hidden', !(calling && sheetOver));
+  peek.textContent = peeking ? 'Show plays' : 'Show field';
+  peek.setAttribute('aria-pressed', String(peeking));
+  $('sheetBtn').textContent = sheetOver ? 'Over the field' : 'Below the field';
 }
 
 function closeSideline(): void {
@@ -1993,6 +2060,7 @@ function startGame(team: 0 | 1, conditions: GameSetup = setup): void {
   showWeather();
   startAtmosphere();
   lastQuarter = 1;
+  $('lastPlay').classList.add('hidden');
   kick = null;
   viewSim = null;
   frontId = DEFENSE_FRONTS[0].id;
@@ -2960,6 +3028,13 @@ for (const id of ['voiceBtn', 'lobbyVoice']) $(id).addEventListener('click', tog
 for (const id of ['micBtn', 'lobbyMic']) $(id).addEventListener('click', () => voice.toggleMic());
 $('sidelineBtn').addEventListener('click', openSideline);
 $('slClose').addEventListener('click', closeSideline);
+$('menuBtn').addEventListener('click', openPause);
+$('pmClose').addEventListener('click', closePause);
+$('pause').addEventListener('click', (ev) => { if (ev.target === ev.currentTarget) closePause(); });
+$('peekBtn').addEventListener('click', () => { peeking = !peeking; syncSheet(); });
+$('sheetBtn').addEventListener('click', () => { sheetOver = !sheetOver; store.set('fnd.sheet.v1', sheetOver); peeking = false; syncSheet(); });
+new MutationObserver(syncSheet).observe($('panel'), { childList: true });
+window.addEventListener('resize', () => { if (!$('game').classList.contains('sheet')) syncSheet(); });
 document.querySelectorAll<HTMLElement>('[data-speed]').forEach((el) => el.addEventListener('click', () => {
   speed = Number(el.dataset.speed);
   document.querySelectorAll('[data-speed]').forEach((x) => x.classList.toggle('on', x === el));
@@ -2980,7 +3055,7 @@ $('mute').addEventListener('click', () => setSound(muted));
 let closeView = store.get<boolean | null>('fnd.close.v1', null) ?? (typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches);
 function showCloseView(): void {
   scene.setClose(closeView);
-  $('zoomBtn').innerHTML = closeView ? 'Close<span class="lg"> view</span>' : 'Wide<span class="lg"> view</span>';
+  $('zoomBtn').textContent = closeView ? 'Close view' : 'Wide view';
   $('zoomBtn').setAttribute('aria-pressed', String(closeView));
 }
 function setCloseView(on: boolean): void {
@@ -2996,7 +3071,7 @@ let paOn = true;
 try { paOn = localStorage.getItem('fnd.pa') !== 'off'; } catch { /* private mode */ }
 const showPa = (): void => {
   setPa(paOn);
-  $('pa').innerHTML = `<span class="lg">Announcer</span><span class="sm">PA</span> ${paOn ? 'on' : 'off'}`;
+  $('pa').textContent = `Announcer ${paOn ? 'on' : 'off'}`;
   $('pa').classList.toggle('on', paOn);
 };
 showPa();
@@ -3096,6 +3171,8 @@ window.addEventListener('keydown', (ev) => {
   }
   if ($('game').classList.contains('hidden')) return;
   if (k === 'escape' && sidelineOpen) return closeSideline();
+  if (k === 'escape' && game && mode !== 'menu') return pauseOpen ? closePause() : openPause();
+  if (pauseOpen) return;
   if (k === 's') return sidelineOpen ? closeSideline() : openSideline();
   if (mode === 'choose' && keyHandler && !sidelineOpen) keyHandler(k);
 });

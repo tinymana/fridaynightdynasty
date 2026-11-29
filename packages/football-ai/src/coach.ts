@@ -7,6 +7,7 @@ export const DEFAULT_PLAN: GamePlan = { passBias: 0, aggression: 1 };
 /** Seconds run off between snaps while the clock runs, and the length of a kneel-down. Mirrors the rules constants. */
 const RUNOFF = RULES.runoffSeconds;
 const KNEEL_SECONDS = 3;
+const WARNING = RULES.warningSeconds;
 
 export const fieldGoalDistance = (yardLine: number): number => 100 - yardLine + 17;
 /** High school kickers: a good one is reliable to about 40 yards. */
@@ -31,15 +32,43 @@ export function canKneelOut(s: Situation): boolean {
   if (s.quarter > 4) return false;
   const kneels = 4 - s.down;
   if (kneels <= 0) return false;
-  const burn = kneels * KNEEL_SECONDS + Math.max(0, kneels - s.oppTimeouts) * RUNOFF;
+  // The two-minute warning stops the clock once, like a timeout the offense did not ask for.
+  const stops = s.oppTimeouts + (s.clock > WARNING ? 1 : 0);
+  const burn = kneels * KNEEL_SECONDS + Math.max(0, kneels - stops) * RUNOFF;
   return s.clock <= burn;
 }
 
-function wantsTimeout(s: Situation, onOffense: boolean): boolean {
-  if (!s.clockRunning || s.timeouts <= 0) return false;
-  if (s.quarter === 4 && s.scoreDiff < 0 && s.clock < 180) return true;
-  if (onOffense && s.quarter === 2 && s.clock < 60 && s.yardLine > 45) return true;
-  return false;
+/**
+ * Clock management. Timeouts are kept for when they are worth the most: the offense hurries first and stops the clock
+ * late, the defense stops it to get the ball back, and nobody burns one just before the two-minute warning.
+ */
+export function wantsTimeout(s: Situation, onOffense: boolean): boolean {
+  if (!s.clockRunning || s.timeouts <= 0 || s.quarter > 4 || s.phase !== 'scrimmage') return false;
+  const half = s.quarter === 2;
+  const late = s.quarter === 4;
+  if (!half && !late) return false;
+  // The warning is about to stop the clock for free.
+  if (s.clock > WARNING && s.clock - WARNING <= 15) return false;
+  if (onOffense) {
+    if (late && s.scoreDiff < 0) return s.clock <= 100;
+    if (late && s.scoreDiff === 0) return s.clock <= 45 && s.yardLine > 40;
+    return half && s.clock <= 60 && s.yardLine > 45;
+  }
+  // On defense: every stop is a chance to get the ball back with time to use it.
+  if (late && s.scoreDiff < 0) return s.scoreDiff >= -16 && s.clock <= 200;
+  if (late && s.scoreDiff === 0) return s.clock <= 100 && s.down >= 3 && s.yardLine < 50;
+  return half && s.clock <= 75 && s.down >= 3 && s.distance >= 4 && s.yardLine < 40;
+}
+
+/** The last kick of a half: in range, and the clock about to run out on a chance at points that matter. */
+function lastKick(s: Situation, inRange: boolean): OffDecision | null {
+  if (!inRange || s.phase !== 'scrimmage' || s.down === 4) return null;
+  const matters = s.quarter === 2 || (s.quarter === 4 && s.scoreDiff <= 0 && s.scoreDiff >= -3);
+  if (!matters) return null;
+  // Clock stopped, or a timeout to stop it: run plays until there is only time for the kick.
+  if (!s.clockRunning || s.timeouts > 0) return s.clock <= 8 ? { kind: 'fieldGoal', timeout: s.clockRunning } : null;
+  // No way to stop it: the kicking team has to run on while there is still time to line up.
+  return s.clock <= RUNOFF + 25 ? { kind: 'fieldGoal' } : null;
 }
 
 function weightedPick<T>(items: readonly T[], weight: (t: T) => number, rng: Rng): T {
@@ -115,6 +144,8 @@ function offenseCall(s: Situation, book: readonly OffPlay[], rng: Rng, plan: Gam
   const inRange = fgDist <= fieldGoalRange(s.kicking);
   if (s.quarter === 2 && s.clock <= 15 && !inRange && s.yardLine < 50 && s.down < 4) return { kind: 'kneel' };
 
+  const kick = lastKick(s, inRange);
+  if (kick) return kick;
   const timeout = wantsTimeout(s, true);
   // Overtime from the ten: on fourth down take the field goal unless only a touchdown keeps the game alive. Never punt.
   if (s.quarter > 4 && s.down === 4) return s.scoreDiff < -3 ? { kind: 'play', playId: play.id } : { kind: 'fieldGoal' };

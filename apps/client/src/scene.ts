@@ -78,6 +78,9 @@ const shade = (n: number, f: number): number => {
 export class FieldScene extends Phaser.Scene {
   onFrame: (deltaMs: number) => FieldView | null = () => null;
   private sprites: Phaser.GameObjects.Image[] = [];
+  /** Players turned round to chase the ball, and the team that last held it. */
+  private chasing: boolean[] = [];
+  private ballTeam: 0 | 1 | null = null;
   private ball!: Phaser.GameObjects.Image;
   private fx!: Phaser.GameObjects.Graphics;
   private field!: Phaser.GameObjects.Graphics;
@@ -346,6 +349,10 @@ export class FieldScene extends Phaser.Scene {
     if (view.toGain !== null && view.toGain < 100) g.fillStyle(0xf2c14e, 0.95).fillRect(wx(view.toGain), FIELD_TOP + 2, 1, 236);
 
     const step = Math.floor(view.frame / 6) % RUN.length;
+    // The team with the ball faces the way it is going. Everyone else faces the ball: a defender the runner has
+    // passed turns and chases instead of back-pedalling the length of the field.
+    const holder = view.players.find((p) => p.hasBall);
+    if (holder) this.ballTeam = holder.team;
     this.sprites.forEach((s, i) => {
       const p = view.players[i];
       // The teams are in the locker room while the band is on the field.
@@ -358,7 +365,15 @@ export class FieldScene extends Phaser.Scene {
       g.fillStyle(0x000000, 0.28).fillEllipse(x, y + 1, 13, 4);
       // Every man runs on his own beat, so a line of players is not a chorus line.
       const frame: FrameName = p.down ? 'down' : p.pose ?? (p.moving ? RUN[(step + i) % RUN.length] : 'stance0');
-      const turned = p.spin ? Math.floor(view.frame / 4) % 2 === 1 : false;
+      const lined = frame === 'line' || frame === 'drive';
+      if (!p.moving && !p.down) this.chasing[i] = false;
+      else if (p.moving && !lined && this.ballTeam !== null && p.team !== this.ballTeam) {
+        // Positive when the ball is in front of the way his team normally faces.
+        const ahead = (view.ball.x - p.x) * (p.team === 1 ? -1 : 1);
+        if (ahead < -1.5) this.chasing[i] = true;
+        else if (ahead > 0.5) this.chasing[i] = false;
+      } else if (p.moving && p.team === this.ballTeam) this.chasing[i] = false;
+      const turned = (p.spin ? Math.floor(view.frame / 4) % 2 === 1 : false) !== (this.chasing[i] === true && !lined);
       // A lineman's sprite is long: he is drawn back from his spot so his hands, not his middle, are at the line.
       const back = frame === 'line' || frame === 'drive' ? (p.team === 1 ? 4 : -4) : 0;
       s.setVisible(true).setTexture(`p${p.team}_${frame}`).setFlipX(((p.team === 1) !== turned) !== !!p.back).setDepth(y).setPosition(x + back, y + 2);

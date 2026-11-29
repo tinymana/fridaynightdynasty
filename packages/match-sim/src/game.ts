@@ -92,6 +92,9 @@ export class Game {
   lastEvent: PlayEvent | null = null;
   /** Set when a timeout was used on the most recent `begin`. */
   lastTimeoutBy: 0 | 1 | null = null;
+  /** Set when the two-minute warning stopped the clock on the most recent `begin` (before the snap or on the play). */
+  warning = false;
+  private clockAtSnap = 0;
   /** Substitutions for fatigue on the most recent snap. */
   lastSubs: SubNotice[] = [];
 
@@ -254,6 +257,8 @@ export class Game {
     this.live = null;
     this.lastEvent = null;
     this.lastTimeoutBy = null;
+    this.warning = false;
+    this.clockAtSnap = this.state.clock;
     this.lastSubs = [];
     this.instant = false;
     this.twoPoint = false;
@@ -300,7 +305,12 @@ export class Game {
         s.timeouts[other(offTeam)]--;
         this.lastTimeoutBy = other(offTeam);
       } else {
-        s.clock -= off.kind === 'spike' ? RULES.spikeSeconds : hurry ? RULES.hurrySeconds : RULES.runoffSeconds;
+        const run = off.kind === 'spike' ? RULES.spikeSeconds : hurry ? RULES.hurrySeconds : RULES.runoffSeconds;
+        // The two-minute warning: the clock stops at 2:00 of each half and the snap comes from there.
+        if (this.warningQuarter() && s.clock > RULES.warningSeconds && s.clock - run <= RULES.warningSeconds) {
+          s.clock = RULES.warningSeconds;
+          this.warning = true;
+        } else s.clock -= run;
         if (s.clock <= 0) {
           this.endQuarter();
           // The quarter ended before the snap. If that started overtime, the call just made belongs to no one.
@@ -312,6 +322,7 @@ export class Game {
       }
       s.clockRunning = false;
     }
+    this.clockAtSnap = s.clock;
 
     if (s.phase === 'conversion') {
       if (off.kind === 'patKick') {
@@ -443,6 +454,10 @@ export class Game {
   private snapshot() {
     const s = this.state;
     return { down: s.down, distance: s.distance, yardLine: s.yardLine, quarter: s.quarter, clock: s.clock };
+  }
+
+  private warningQuarter(): boolean {
+    return !this.ot && (this.state.quarter === 2 || this.state.quarter === RULES.quarters);
   }
 
   private runClock(seconds: number): void {
@@ -624,6 +639,12 @@ export class Game {
     const s = this.state;
     if (this.ot) return this.overtimeAfterPlay();
     if (s.clock <= 0 && s.phase !== 'conversion' && s.phase !== 'final') this.endQuarter();
+    else if (this.warningQuarter() && this.clockAtSnap > RULES.warningSeconds && s.clock <= RULES.warningSeconds && s.clock > 0) {
+      // The play ran through 2:00: the clock stops when it ends.
+      if (s.clockRunning) this.warning = true;
+      s.clockRunning = false;
+      this.clockAtSnap = s.clock;
+    }
   }
 
   /** The receivers expect an onside kick when the kicking team is behind late in the game. */

@@ -2,6 +2,41 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.42.0",
+      "date": "2026-11-28",
+      "title": "Playtest fixes: the clock, the flag and the call sheet",
+      "items": [
+        {
+          "tag": "improved",
+          "text": "Your plays now come up where the field is. Between plays the call sheet takes the field's place, so you no longer scroll down to pick a play and back up to watch it. Tap Show field to look at the field first, and the last play is written above the sheet. At the line, the field is back so you can read the defense."
+        },
+        {
+          "tag": "improved",
+          "text": "A game menu. Speed, sound, the announcer and the field view have moved out of the bar into a Menu button, which also pauses the game against the computer. The bar is now just Menu and Sideline."
+        },
+        {
+          "tag": "new",
+          "text": "The two-minute warning. The clock stops once at 2:00 of the second and fourth quarters, whether it gets there during a play or between plays."
+        },
+        {
+          "tag": "improved",
+          "text": "The other coach manages the clock. Behind late, he hurries first and saves his timeouts for the last minute and a half. On defense he stops the clock to get the ball back, and before the half when you are pinned deep on third down. He does not waste a timeout just before the two-minute warning, and with seconds left and a field goal in reach he stops the clock and kicks."
+        },
+        {
+          "tag": "fixed",
+          "text": "Defenders face the way they are running. A defender the ball carrier has passed now turns and chases instead of running backwards."
+        },
+        {
+          "tag": "fixed",
+          "text": "A false start or offside is called with the teams at the line. The flag used to fly while the players were still in the huddle."
+        },
+        {
+          "tag": "improved",
+          "text": "One penalty flag, bigger, instead of three small ones."
+        }
+      ]
+    },
+    {
       "version": "0.41.1",
       "date": "2026-11-28",
       "title": "The announcer has every line",
