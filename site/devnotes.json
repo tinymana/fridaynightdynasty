@@ -2,6 +2,21 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.48.3",
+      "date": "2026-11-28",
+      "title": "Announcer check",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Menu, Announcer, Test him. It says the welcome on the spot and writes underneath exactly what the announcer has to work with: how many recorded lines it found, whether sound and the announcer are on, the volume, and what happened to the last clip."
+        },
+        {
+          "tag": "fixed",
+          "text": "The list of recorded lines is always fetched fresh, and looked for again if it was not found the first time."
+        }
+      ]
+    },
+    {
       "version": "0.48.2",
       "date": "2026-11-28",
       "title": "The announcer, made to play everywhere",

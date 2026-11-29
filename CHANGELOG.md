@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.48.3 — 2026-11-28
+
+### Added
+- Announcer check in the game menu (`paStatus`, `testAnnouncer`, `#paTest`, `#paInfo`), with the build version (`__FND_VERSION__`).
+
+### Fixed
+- `pa/index.json` is fetched with `cache: 'no-cache'`; a failed fetch is reported and retried by the test.
+
 ## 0.48.2 — 2026-11-28
 
 ### Fixed
