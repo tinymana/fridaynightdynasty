@@ -24,6 +24,7 @@ Supplied 27 November 2026. Cut by `tools/cut-sprites.py`.
 
 - **In the game:** `01_tecmo_players_spritesheet.png` (the red-and-silver row, repainted per school), the bleachers
   and press box from `05_high_school_crowd_spritesheet.png`, and the wall ads from `09_sponsor_banners.jpg`.
-- **Not yet used:** referees, cheerleaders, sideline and field props, menu assets, stadium signs.
+- **In the game since 0.51.1:** the angled goal post from `03_field_assets_spritesheet.png` (`tools/cut-goalpost.py`).
+- **Not yet used:** referees, cheerleaders, the other sideline and field props, menu assets, stadium signs.
 - **Left out on purpose:** the "Welcome to Friday Night Lights" sign (the title of a book, film and series), the
   mascot-specific signs (schools are generated), and the cooler with a single-letter logo.

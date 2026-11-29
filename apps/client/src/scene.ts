@@ -9,6 +9,7 @@ import stadiumUrl from './assets/stadium.png';
 import sidelineBaseUrl from './assets/sideline-base.png';
 import sidelineMaskUrl from './assets/sideline-mask.png';
 import turfUrl from './assets/turf.png';
+import goalpostUrl from './assets/goalpost.png';
 import { PLAYER_CELL, PLAYER_FRAMES, SIDELINE, STADIUM, TURF } from './art-atlas';
 
 /** The scene is laid out in world units and drawn at two screen pixels to the unit, so sprites carry twice the detail. */
@@ -81,6 +82,7 @@ const shade = (n: number, f: number): number => {
 export class FieldScene extends Phaser.Scene {
   onFrame: (deltaMs: number) => FieldView | null = () => null;
   private sprites: Phaser.GameObjects.Image[] = [];
+  private posts: Phaser.GameObjects.Image[] = [];
   /** Players turned round to chase the ball, and the team that last held it. */
   private chasing: boolean[] = [];
   private ballTeam: 0 | 1 | null = null;
@@ -125,6 +127,7 @@ export class FieldScene extends Phaser.Scene {
     this.load.image('sideline-base', sidelineBaseUrl);
     this.load.image('sideline-mask', sidelineMaskUrl);
     this.load.image('turf', turfUrl);
+    this.load.image('goalpost', goalpostUrl);
   }
 
   create(): void {
@@ -350,9 +353,16 @@ export class FieldScene extends Phaser.Scene {
         });
       }
     }
-    // Goal posts.
-    g.fillStyle(0xf2c14e);
-    for (const x of [3, WORLD_W - 5]) g.fillRect(x, FIELD_TOP + 104, 2, 32).fillRect(x - 2, FIELD_TOP + 104, 6, 2).fillRect(x - 2, FIELD_TOP + 134, 6, 2);
+    // Goal posts, from the supplied field sheet: one at the back of each end zone, standing on its pad at midfield
+    // height with the crossbar reaching in over the end line. They sort with the players, so a runner passes in front.
+    if (!this.posts.length) {
+      const base = FIELD_TOP + 124;
+      for (const left of [true, false]) {
+        const post = this.add.image(left ? 10 : WORLD_W - 10, base, 'goalpost').setOrigin(0.69, 1).setFlipX(left).setScale((1 / ZOOM) * 1.6).setDepth(base);
+        if (left) post.setOrigin(0.31, 1);
+        this.posts.push(post);
+      }
+    }
   }
 
   update(_time: number, delta: number): void {
