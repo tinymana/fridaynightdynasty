@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.48.1",
+      "date": "2026-11-28",
+      "title": "Announcer clips put back",
+      "items": [
+        {
+          "tag": "fixed",
+          "text": "The new announcer recording was cut in the wrong places, so lines started and ended mid-sentence. The previous clips are back while the new recording is cut again properly. The new calls stay silent until then."
+        }
+      ]
+    },
+    {
       "version": "0.48.0",
       "date": "2026-11-28",
       "title": "The full announcer",
