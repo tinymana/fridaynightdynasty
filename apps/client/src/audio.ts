@@ -563,6 +563,9 @@ function say(line: string, urgent: boolean, only?: string): void {
   unlockAudio();
   if (!ctx) { paLastClip = `${take}: the sound system has not started`; return; }
   try { window.speechSynthesis?.cancel(); } catch { /* no speech here */ }
+  // A story stopped in the middle is remembered, so he can say "Where was I?" later.
+  if (paSource && paLong && ctx.currentTime < paEndsAt - 0.6) paCut = true;
+  paLong = false;
   stopSource();
   const turn = ++paTurn;
   paBusy = true;
@@ -589,6 +592,8 @@ function say(line: string, urgent: boolean, only?: string): void {
     paSource = src;
     paStarted++;
     paLastClip = `${take}: playing (${buf.duration.toFixed(1)} seconds)`;
+    paLong = buf.duration > 7;
+    paEndsAt = ctx.currentTime + buf.duration;
     src.start();
   });
 }
@@ -597,6 +602,22 @@ function stopSource(): void {
   const s = paSource;
   paSource = null;
   if (s) { s.onended = null; try { s.stop(); } catch { /* already stopped */ } }
+}
+
+/** Whether the clip playing now is a long one (a story), when it ends, and whether one was cut off since last asked. */
+let paLong = false;
+let paEndsAt = 0;
+let paCut = false;
+/** True once after a story was cut off by another line: for the "Anyway. Where was I?" that follows. */
+export function storyWasCut(): boolean { const c = paCut; paCut = false; return c; }
+/** Whether a particular take has been recorded. */
+export const hasTake = (line: string, take: string): boolean => (paTakes.get(line) ?? []).includes(take);
+/** Says one particular take of a line, if the announcer is free: for stories told in order. */
+export function callTake(line: string, take: string): boolean {
+  if (muted || !paOn || paBusy || !hasTake(line, take)) return false;
+  paQueue = [];
+  say(line, false, take);
+  return true;
 }
 
 /** The takes used in this game, so a joke or an advertisement is not heard twice in one night. */

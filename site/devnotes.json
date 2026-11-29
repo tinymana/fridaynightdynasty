@@ -2,6 +2,33 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.50.0",
+      "date": "2026-11-29",
+      "title": "Play-by-play, colour and stories",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The play is no longer silent. As the ball is snapped he says what is happening: \"Back to pass\", \"Handoff\", \"Here comes the rush\". Now and then he describes the formation first."
+        },
+        {
+          "tag": "new",
+          "text": "Colour. A second sentence after many plays: a good block, a throw that got away, a big hit by the home defense."
+        },
+        {
+          "tag": "new",
+          "text": "Stories. Sixteen about the home team and nights gone by, told when you take your time over a call, alongside the tall tales."
+        },
+        {
+          "tag": "new",
+          "text": "Raquel. The announcer is getting a divorce and cannot help mentioning it. The story is told in order, one or two parts a night, and carries on from game to game. Ten parts are in; six more are to come."
+        },
+        {
+          "tag": "new",
+          "text": "\"Anyway.\" When a play cuts a story off, he picks himself up afterwards: \"Where was I? Never mind.\""
+        }
+      ]
+    },
+    {
       "version": "0.49.1",
       "date": "2026-11-29",
       "title": "Tall tales",

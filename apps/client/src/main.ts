@@ -30,7 +30,7 @@ import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
 import type { Player } from '@fnd/core';
 import { driveOf, driveText, lowerThird, lowerThirdHtml } from './broadcast';
-import { ambience, announce, band, call, callFresh, crowd, follow, paIdleFor, paStatus, resetPaGame, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
+import { ambience, announce, band, call, callFresh, callTake, crowd, follow, hasTake, paIdleFor, storyWasCut, paStatus, resetPaGame, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -561,6 +561,9 @@ function step(dt: number): FieldView | null {
         mode = 'live';
         acc = 0;
         sfx.snap();
+        // The play itself is not silent: he says what is happening as the ball is snapped.
+        if (snapLine && !quiet()) call(snapLine, '', false);
+        snapLine = '';
       }
       break;
     case 'live': {
@@ -820,6 +823,13 @@ function commit(off: OffDecision, def: DefDecision): void {
     viewRun = off.kind === 'play' && game.playOf(offTeam, off.audible ?? off.playId).kind === 'run';
     const checked = off.kind === 'play' && off.audible !== undefined && off.audible !== off.playId;
     const play = off.kind === 'play' ? game.playOf(offTeam, off.audible ?? off.playId) : null;
+    // What he will say at the snap, or how they line up, said now. Not both: the snap would cut the formation off.
+    snapLine = '';
+    if (play && !quiet() && s.phase === 'scrimmage') {
+      const form = { single: 'singleback', iform: 'iform', gun: 'shotgun', spread: 'spread', heavy: 'heavy' }[play.formation as string];
+      if (form && paIdleFor() > 600 && Math.random() < 0.15 * TALK[talk]!) call(`form_${form}`, '', false);
+      else if (Math.random() < 0.6 * TALK[talk]!) snapLine = Math.random() < 0.25 ? 'snap' : play.kind === 'pass' ? 'snap_pass' : 'snap_run';
+    }
     const called = game.defenseOf(other(offTeam), def);
     const defName = def.frontId === CUSTOM_FRONT ? called.scheme.name : `${called.front.name} ${called.scheme.name}`;
     const subs = game.lastSubs.filter((x) => x.team === user).map((x) => `${x.slot}: #${x.out.number} resting, #${x.in.number} in`);
@@ -1330,6 +1340,10 @@ function paAfterPlay(e: PlayEvent): void {
   else if (e.type === 'pass' && f.complete && chance(0.5)) { say(`complete_${side(e.offense)}`); if (e.yards <= 20 && chance(0.7)) follow(`gain_${e.yards}`); }
   else if (e.yards <= 2 && chance(0.4)) say('gain_short');
   else if (e.yards <= 20 && chance(0.6)) say(`gain_${e.yards}`);
+  // A second sentence, some of the time: the block, the throw, the hit.
+  const colour = e.type === 'run' ? (e.yards >= 5 ? 'color_run_good' : e.yards <= 0 ? (home(def) ? 'color_defense' : 'color_run_bad') : home(def) && e.yards <= 2 ? 'color_defense' : '')
+    : f.incomplete ? 'color_pass_bad' : f.complete && e.yards >= 8 ? 'color_pass_good' : '';
+  if (colour && hasRecording(colour) && chance(0.4)) { if (said) follow(colour); else call(colour, '', false); said = true; }
   // Then the down it leaves: fourth down always, third down often, second down now and then.
   const next = s.down === 4 ? (s.distance <= 2 ? 'fourth_short' : s.distance >= 8 ? 'fourth_long' : 'fourth_down')
     : s.down === 3 ? (s.distance <= 2 ? 'third_short' : s.distance >= 8 ? 'third_long' : 'third_down')
@@ -1821,6 +1835,8 @@ let talk = Math.max(0, Math.min(2, store.get<number>('fnd.talk.v1', 1)));
 const TALK = [0.5, 1, 1.5] as const;
 let fillTimer = 0;
 let fillCount = 0;
+let snapLine = '';
+let raquelThisGame = 0;
 let adsThisGame = 0;
 let playsSinceAd = 4;
 let talesThisGame = 0;
@@ -1863,9 +1879,21 @@ function fillAir(): void {
     return;
   }
   // A coach who is taking his time gets a tall tale: a long one, once or twice a night. The play cuts it off.
-  const tale = talesThisGame < [1, 2, 4][talk]! && (fillCount >= 1 || Math.random() < 0.08) && playsSinceTale >= 6;
-  const line = tale ? 'tale' : fillLine();
-  if (callFresh(line) || (line !== 'fill' && callFresh('fill'))) {
+  const tale = talesThisGame < [2, 4, 6][talk]! && (fillCount >= 1 || Math.random() < 0.08) && playsSinceTale >= 6;
+  // A story a play cut off is owed a word before anything else.
+  if (storyWasCut() && callFresh('back')) { fillCount++; return scheduleFill(6000 + Math.random() * 3000); }
+  // The long ones: a tall tale, a story about the home team, or the next part of the divorce, told in order.
+  if (tale) {
+    const part = store.get<number>('fnd.raquel.v1', 1);
+    const next = hasTake('raquel', `raquel_${part}`) ? part : hasTake('raquel', 'raquel_16') ? 1 : 0;
+    if (next && raquelThisGame < (talk === 0 ? 1 : 2) && Math.random() < 0.4 && callTake('raquel', `raquel_${next}`)) {
+      store.set('fnd.raquel.v1', next + 1);
+      raquelThisGame++; talesThisGame++; playsSinceTale = 0; fillCount++;
+      return scheduleFill(7000 + Math.random() * 4000);
+    }
+  }
+  const line = tale ? (Math.random() < 0.5 ? 'tale' : 'story') : fillLine();
+  if (callFresh(line) || (tale && callFresh(line === 'tale' ? 'story' : 'tale')) || (line !== 'fill' && callFresh('fill'))) {
     if (tale) { talesThisGame++; playsSinceTale = 0; }
     fillCount++;
     // Still thinking? He will find something else to say in a while.
@@ -2346,6 +2374,7 @@ function openingToss(opts: GameOptions): void {
       playsSinceAd = 4;
       talesThisGame = 0;
       playsSinceTale = 3;
+      raquelThisGame = 0;
       const night = occasion === 'championship' ? 'welcome_title' : dynastyGame?.rivalry ? 'welcome_rivalry' : occasion === 'homecoming' ? 'welcome_homecoming' : occasion === 'seniorNight' ? 'welcome_senior' : 'welcome';
       call(hasRecording(night) ? night : 'welcome');
       // And a word about the night itself.

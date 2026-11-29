@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.50.0 — 2026-11-29
+
+Client and site only.
+
+### Added
+- 100 clips from the stories script (`snap*`, `form_*`, `color_*`, `back`, `story`, `raquel_1..10`); 651 clips in all.
+- A line at the snap (`snapLine`) or on the formation; colour after a play; stories and the Raquel saga in `fillAir`
+  (`fnd.raquel.v1` keeps the place); `storyWasCut`, `callTake`, `hasTake` in `audio.ts`.
+
 ## 0.49.1 — 2026-11-29
 
 ### Added
