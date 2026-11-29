@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.51.1 — 2026-11-29
+
+### Changed
+- Goal posts are the three-quarter-view sprite from `art/source/sheets2/03_field_assets_spritesheet.png` (`tools/cut-goalpost.py`, `assets/goalpost.png`), one per end zone, depth-sorted with the players.
+
 ## 0.51.0 — 2026-11-29
 
 Client only.
