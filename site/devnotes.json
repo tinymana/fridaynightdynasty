@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.1",
+      "date": "2026-11-29",
+      "title": "The small football is back",
+      "items": [
+        {
+          "tag": "fixed",
+          "text": "The large white-edged football from 0.51.0 was distracting and is gone. The ball is the small one again, seen in the air and loose on the ground, and not drawn over the runner."
+        }
+      ]
+    },
+    {
       "version": "0.52.0",
       "date": "2026-11-29",
       "title": "The booth: Rich and Rachel",

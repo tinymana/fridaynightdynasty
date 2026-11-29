@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.1 — 2026-11-29
+
+### Changed
+- `scene.ts`: the 5×3 ball texture restored; the ball is not drawn while `held`.
+
 ## 0.52.0 — 2026-11-29
 
 Client and site only. 250 new clips (954 in all).
