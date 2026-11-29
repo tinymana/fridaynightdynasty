@@ -19,7 +19,7 @@ export function seededPractice(leagueSeed: number, schoolId: string, season: num
 }
 
 /** The team as it plays after that week of practice. */
-export function practised(team: Team, id: PracticeId): Team {
+export function practised(team: Team, id: PracticeId, extra = 0): Team {
   const p = PRACTICES.find((x) => x.id === id)!;
   const groups = p.groups as readonly Group[];
   return {
@@ -27,7 +27,7 @@ export function practised(team: Team, id: PracticeId): Team {
     roster: team.roster.map((pl) => {
       if (!groups.includes(pl.pos)) return pl;
       const ratings = { ...pl.ratings };
-      for (const k of p.keys as readonly (keyof Ratings)[]) ratings[k] = Math.min(99, ratings[k] + p.bonus);
+      for (const k of p.keys as readonly (keyof Ratings)[]) ratings[k] = Math.min(99, ratings[k] + p.bonus + extra);
       return { ...pl, ratings };
     }),
   };

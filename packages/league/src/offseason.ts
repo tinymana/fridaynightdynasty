@@ -2,6 +2,7 @@ import { Rng, hashString, overall, type Group } from '@fnd/core';
 import { LEAGUE_SIZE, seasonOver, career, programOf, standings, statsOf, type Dynasty } from './index';
 import { voteAwards, type Candidate, type Honoree } from './awards';
 import { programNews, type ProgramNews } from './program';
+import { newOffice } from './office';
 
 /**
  * The off-season: the banquet, signing day, the coaching carousel, spring practice and fall camp.
@@ -120,10 +121,25 @@ export function jobOffersFor(d: Dynasty, school: number, open: (school: number) 
     }));
 }
 
+/**
+ * Where a coach the board has let go can still find work: the two smallest programs in the league that are not his
+ * own. There is always somewhere.
+ */
+export function firedOffers(d: Dynasty): JobOffer[] {
+  if (d.shared || !seasonOver(d) || !d.office?.fired) return [];
+  const s = d.league.schools;
+  return s.map((x, i) => ({ x, i })).filter(({ i }) => i !== d.user)
+    .sort((a, b) => a.x.prestige - b.x.prestige || a.i - b.i).slice(0, 2)
+    .map(({ x, i }) => ({ school: i, pitch: `${x.name} will give you a chance. It is a small program, and a fresh start.` }));
+}
+
 /** Takes another school's job. His record goes with him; his call-ups, his spring plans and his players' histories stay behind. */
 export function takeJob(d: Dynasty, school: number): Dynasty {
-  if (!jobOffers(d).some((o) => o.school === school)) throw new Error('that school has not offered the job');
+  if (![...jobOffers(d), ...firedOffers(d)].some((o) => o.school === school)) throw new Error('that school has not offered the job');
   const out: Dynasty = { ...d, user: school, callUps: [] };
+  // A new town and a new office: the facilities and the staff stay with the old school, and support starts level.
+  // The season just finished is already counted, so it is not paid for twice.
+  if (!d.shared) out.office = { ...newOffice(), settled: d.year };
   delete out.focus;
   delete out.dev;
   // He recruits for his new school from scratch; classes he brought to the old one stay there.

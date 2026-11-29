@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.46.0 — 2026-11-28
+
+League package changed: the Edge Function is redeployed (shared leagues have no office and play as before).
+
+### Added
+- `packages/league/src/office.ts`: `Office` (money, facilities, staff, support, heat, fired, next), `boosterIncome`,
+  `supportAfter`, `settle`, `candidates`, `upgradeFacility`, `hire`, `officeTeam`, `officeHome`, `filmBonus`.
+- `Dynasty.office`; `settleOffice`, `buyFacility`, `hireAssistant`, `staffCandidates`, `seasonLine`, `officeOf`;
+  `firedOffers`; `takeJob` accepts them and starts a new office. Purchases sit in `office.next` until `nextSeason`.
+- `teamFor` and `matchTeams` apply the coach's office to his own school in a solo dynasty.
+- Off-season step The boosters; support meter on the season page and at the banquet; a fired coach must take a job.
+- `tools/office.ts` (win rate with and without a full office), `tests/office.test.ts`.
+
+### Changed
+- Space snaps the ball at the line; S is the sideline only.
+
 ## 0.45.0 — 2026-11-28
 
 Client only: no function redeploy.

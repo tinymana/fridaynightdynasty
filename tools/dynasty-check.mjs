@@ -144,6 +144,23 @@ try {
   await page.click('#offNext'); await sleep(100);
   check('the carousel either has calls or says why not', (await text('#dyTitle')).includes('Coaching carousel') && ((await page.$$('#dyBody [data-job]')).length > 0 || (await text('#dyBody')).includes('No other school called')));
   await page.click('#offNext'); await sleep(100);
+  // The boosters: money for the season, the support meter, three facilities and nine candidates.
+  const boosters = await text('#dyBody');
+  check('the boosters give money for the season and show the town\'s support', (await text('#dyTitle')).includes('The boosters') && /\$\d+k to spend/.test(boosters) && boosters.includes('Community support') && (await page.$('#dyBody .meter i')) !== null);
+  check('three facilities can be built and three candidates want each staff job', (await page.$$('#dyBody [data-build]')).length === 3 && (await page.$$('#dyBody [data-hire]')).length === 9);
+  const moneyOf = async () => Number((await text('#dyBody .of-money .big')).match(/\$(\d+)k/)[1]);
+  const had = await moneyOf();
+  const cheap = await page.$('#dyBody [data-hire$=":1"]:not([disabled])');
+  if (cheap) {
+    await cheap.click(); await sleep(120);
+    check('hiring an assistant spends the money and names him in the job', (await moneyOf()) === had - 3 && (await page.$('#dyBody [data-hire].on')) !== null);
+  } else check('with too little money the hire buttons are off', had < 3);
+  await page.screenshot({ path: `${out}/off-boosters.png`, fullPage: true });
+  await page.setViewport({ width: 390, height: 844 }); await sleep(120);
+  check('the boosters page fits a phone', (await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0);
+  await page.screenshot({ path: `${out}/off-boosters-phone.png`, fullPage: true });
+  await page.setViewport({ width: 1000, height: 1100 }); await sleep(120);
+  await page.click('#offNext'); await sleep(100);
   check('recruiting lists eight team needs, worst first', (await text('#dyTitle')).includes('Recruiting') && (await page.$$('#dyBody [data-recruit]')).length === 8 && (await page.$eval('#dyBody [data-recruit]', (e) => e.classList.contains('need-high'))));
   const groups = await page.$$eval('#dyBody [data-recruit]', (els) => els.map((e) => e.dataset.recruit));
   for (const g of groups.slice(0, 3)) { await page.click(`#dyBody [data-recruit="${g}"]`); await sleep(80); }
