@@ -2,6 +2,21 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.7",
+      "date": "2026-11-30",
+      "title": "Deeper still, and two calls that finally play",
+      "items": [
+        {
+          "tag": "fixed",
+          "text": "The hurry-to-the-line and squib kick lines were recorded back in version 4 and never had anywhere to play from. They are wired in now: a hurried snap gets a call, and a squib kickoff gets its own line instead of a regular return call."
+        },
+        {
+          "tag": "new",
+          "text": "A second take for every dynasty situation line, Rachel's season lines, and the formations. More takes for field goals, weather, and the occasion and crowd calls that were stuck at three."
+        }
+      ]
+    },
+    {
       "version": "0.52.6",
       "date": "2026-11-30",
       "title": "Rachel answers every story",

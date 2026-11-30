@@ -1461,6 +1461,7 @@ function paCalls(e: PlayEvent): void {
     if (f.onside) { call('onside'); follow(f.recovered ? 'onside_got' : 'onside_lost'); }
     else if (ret >= 35) call(`return_big_${side(def)}`, '', false);
     else if (f.touchback) call('touchback', '', false);
+    else if (f.squib && hasRecording('squib')) call('squib', '', false);
     else if (ret > 0 && chance(0.5)) call('return', '', false);
     return;
   }
@@ -1469,6 +1470,8 @@ function paCalls(e: PlayEvent): void {
   if (f.turnoverOnDowns) return call(home(def) && e.yardLine >= 95 && hasRecording('stand_home') ? 'stand_home' : `downs_${side(def)}`, home(def) ? `${teams[0].mascot} ball!` : '');
   if (f.sack) return call(`sack_${side(def)}`, '', false);
   if (e.type !== 'run' && e.type !== 'pass') return;
+  // They rushed the snap rather than taking their time. Said before the down and distance, not over it.
+  if (f.hurry && hasRecording('hurry') && chance(0.4)) call('hurry', '', false);
   const s = game.state;
   const goal = s.phase === 'scrimmage' && s.yardLine + s.distance >= 100;
   if (e.yards >= 20) {

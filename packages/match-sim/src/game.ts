@@ -118,6 +118,7 @@ export class Game {
   private calls: { off?: string; front?: string; def?: string } = {};
   /** The offense changed the play at the line on this snap. */
   private audibled = false;
+  private hurried = false;
   private lastSnap: { offense: 0 | 1; n: number; ctx: Omit<PlayContext, 'rng'> } | null = null;
 
   readonly setup: GameSetup;
@@ -286,6 +287,7 @@ export class Game {
     this.audibled = audible !== null;
     // A flag before the snap: the call is thrown away and the down is replayed.
     const hurry = off.kind === 'play' && off.hurry === true && s.phase === 'scrimmage' && s.clockRunning;
+    this.hurried = hurry;
     if (off.kind === 'spike' && s.phase !== 'scrimmage') throw new Error('a spike is a scrimmage play');
     if (s.phase === 'scrimmage' && off.kind !== 'kneel' && off.kind !== 'spike') {
       const roll = Rng.stream(this.seed, `flag:${n}`).range(0, 1);
@@ -422,7 +424,8 @@ export class Game {
     const e: PlayEvent = {
       seq: this.events.length + 1, quarter: before.quarter, clock: before.clock, offense,
       down: before.down, distance: before.distance, yardLine: before.yardLine, type,
-      offCall: this.calls.off, defFront: this.calls.front, defCall: this.calls.def, yards, flags: this.audibled && (type === 'run' || type === 'pass') ? { ...flags, audible: true } : flags, points,
+      offCall: this.calls.off, defFront: this.calls.front, defCall: this.calls.def, yards,
+      flags: (type === 'run' || type === 'pass') && (this.audibled || this.hurried) ? { ...flags, ...(this.audibled ? { audible: true } : {}), ...(this.hurried ? { hurry: true } : {}) } : flags, points,
       scoreAfter: [this.state.score[0], this.state.score[1]], seconds, text, ...who,
     };
     this.events.push(e);
@@ -693,7 +696,7 @@ export class Game {
         : `${short(kicker)} ${style === 'squib' ? 'squibs it' : 'kicks off'}. ${short(returner)} returns it ${yds(r.returnYards)}.`;
     }
     s.clockRunning = false;
-    this.emit('kickoff', kick, before, r.kickYards, { touchback: r.touchback, touchdown: r.touchdown }, points, r.touchback ? 0 : 6, text,
+    this.emit('kickoff', kick, before, r.kickYards, { touchback: r.touchback, touchdown: r.touchdown, squib: style === 'squib' }, points, r.touchback ? 0 : 6, text,
       { kicker: kicker.id, receiver: returner.id, returnYards: r.touchback ? 0 : r.returnYards });
     this.afterPlayClock();
   }

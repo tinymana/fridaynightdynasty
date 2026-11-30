@@ -189,6 +189,8 @@ export interface PlayFlags {
   spike?: boolean;
   /** Special teams. */
   onside?: boolean;
+  /** A low, short kickoff rather than a deep one. */
+  squib?: boolean;
   recovered?: boolean;
   blocked?: boolean;
   roughing?: boolean;
@@ -196,6 +198,8 @@ export interface PlayFlags {
   defensiveTouchdown?: boolean;
   /** The offense changed the play at the line. */
   audible?: boolean;
+  /** Hurried to the line rather than taking the usual time before the snap. */
+  hurry?: boolean;
   /** Set on a penalty event: which foul it was. */
   foul?: PenaltyKind;
 }

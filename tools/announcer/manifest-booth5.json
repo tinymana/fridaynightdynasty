@@ -1,0 +1,210 @@
+{
+ "rich": [
+  {
+   "clip": "dy_opener_2",
+   "text": "First Friday of the year. The record book is clean and so is everybody's conscience."
+  },
+  {
+   "clip": "dy_unbeaten_2",
+   "text": "Still perfect. I would not want to be the team walking in here tonight."
+  },
+  {
+   "clip": "dy_win_streak_2",
+   "text": "Winners of three straight, and this crowd knows it."
+  },
+  {
+   "clip": "dy_lose_streak_2",
+   "text": "They have had a stretch of it lately. A night like tonight is how you turn a season around."
+  },
+  {
+   "clip": "dy_hot_seat_2",
+   "text": "The boosters have opinions about the coaching staff. Tonight is a good night to quiet them."
+  },
+  {
+   "clip": "dy_playoffs_2",
+   "text": "Single elimination, folks. Win and keep playing. Lose and go fishing."
+  },
+  {
+   "clip": "dy_defending_2",
+   "text": "Everybody circles the defending champion on the schedule. Tonight is somebody's circled date."
+  },
+  {
+   "clip": "dy_showcase_2",
+   "text": "A long way from home for the visitors tonight. Let us make the trip worth remembering, for us."
+  },
+  {
+   "clip": "dy_national_2",
+   "text": "The national championship. I have called a thousand of these games and never one like this."
+  },
+  {
+   "clip": "dy_last_week_2",
+   "text": "Final week of the regular season. Everything that matters gets decided in the next sixty minutes."
+  },
+  {
+   "clip": "dy_record_2",
+   "text": "There is a number in the record book that has stood a long time. Tonight it is on notice."
+  },
+  {
+   "clip": "dy_boosters_2",
+   "text": "The men who write the checks are in the front row tonight. They like a winner."
+  },
+  {
+   "clip": "dy_freshman_2",
+   "text": "A freshman getting real minutes tonight. That almost never happens, and here we are."
+  },
+  {
+   "clip": "form_singleback_4",
+   "text": "One back, standard spacing. Nothing given away there."
+  },
+  {
+   "clip": "form_iform_4",
+   "text": "Fullback leads the way. They are not hiding what they want to do."
+  },
+  {
+   "clip": "form_shotgun_4",
+   "text": "Snapping from depth. The pocket will be set up behind him."
+  },
+  {
+   "clip": "form_spread_4",
+   "text": "Four wide. They are going to make the defense cover the whole field."
+  },
+  {
+   "clip": "form_heavy_4",
+   "text": "Two tight ends, extra blocking. They are coming downhill."
+  },
+  {
+   "clip": "fg_good_home_4",
+   "text": "Right through the uprights!"
+  },
+  {
+   "clip": "fg_good_visitors_4",
+   "text": "Right through the uprights for the visitors."
+  },
+  {
+   "clip": "fg_no_good_4",
+   "text": "Off to the side. No good."
+  },
+  {
+   "clip": "fg_blocked_4",
+   "text": "Got a hand right on it!"
+  },
+  {
+   "clip": "fg_try_4",
+   "text": "They are sending out the kicking unit."
+  },
+  {
+   "clip": "fg_long_4",
+   "text": "That is near the edge of his range."
+  },
+  {
+   "clip": "wx_clear_4",
+   "text": "Not a cloud over this stadium tonight."
+  },
+  {
+   "clip": "wx_rain_4",
+   "text": "Slick ball, slick field. Somebody is going to slip tonight."
+  },
+  {
+   "clip": "wx_wind_4",
+   "text": "That flag on the pole is standing straight out."
+  },
+  {
+   "clip": "wx_snow_4",
+   "text": "The yard lines are getting harder to see by the minute."
+  },
+  {
+   "clip": "wx_heat_4",
+   "text": "Even the water boys are sweating tonight."
+  },
+  {
+   "clip": "injury_4",
+   "text": "Everybody take a knee for a moment, folks."
+  },
+  {
+   "clip": "record_4",
+   "text": "Write it down. That one is going in the books."
+  },
+  {
+   "clip": "get_loud_4",
+   "text": "This place just got a lot louder."
+  },
+  {
+   "clip": "band_4",
+   "text": "They earned that ovation tonight."
+  },
+  {
+   "clip": "rival_win_4",
+   "text": "That trophy is not going anywhere."
+  },
+  {
+   "clip": "rival_loss_4",
+   "text": "We will be thinking about this one until next fall."
+  },
+  {
+   "clip": "stands_1_4",
+   "text": "Concessions are open through the fourth quarter."
+  },
+  {
+   "clip": "kneel_4",
+   "text": "Taking the air out of the ball, and the clock with it."
+  },
+  {
+   "clip": "kneel_win_4",
+   "text": "Last knee of the night. Go home safe, everybody."
+  },
+  {
+   "clip": "spike_4",
+   "text": "Stopping the clock the easy way."
+  },
+  {
+   "clip": "welcome_4",
+   "text": "Good evening, and thank you for being here."
+  },
+  {
+   "clip": "welcome_rivalry_4",
+   "text": "Good evening. Everybody in town is here tonight."
+  },
+  {
+   "clip": "welcome_homecoming_4",
+   "text": "Good evening, and welcome back, everybody."
+  },
+  {
+   "clip": "welcome_senior_4",
+   "text": "Good evening. Tonight belongs to the seniors."
+  },
+  {
+   "clip": "welcome_playoff_4",
+   "text": "Good evening. One of these two keeps playing next week."
+  },
+  {
+   "clip": "welcome_title_4",
+   "text": "Good evening. There will be a trophy on this field tonight."
+  }
+ ],
+ "rachel": [
+  {
+   "clip": "rach_season_blowout_2",
+   "text": "Somebody call it. Please."
+  },
+  {
+   "clip": "rach_season_comeback_2",
+   "text": "I have seen this movie. It ends badly."
+  },
+  {
+   "clip": "rach_season_streak_win_2",
+   "text": "Do not jinx it, Rich."
+  },
+  {
+   "clip": "rach_season_streak_lose_2",
+   "text": "We have been here before."
+  },
+  {
+   "clip": "rach_season_title_2",
+   "text": "Thirty years in this business for one night like this."
+  },
+  {
+   "clip": "rach_season_close_2",
+   "text": "I have not touched my coffee in an hour."
+  }
+ ]
+}
