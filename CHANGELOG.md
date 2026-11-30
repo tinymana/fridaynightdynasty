@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.52.4 — 2026-11-30
+
+### Added
+- 66 more clips: `bantr_19..38`/`bantd_19..38`, `rach_run/pass/stop/bad/td_4..7`, `rach_season_*`. 1,082 clips.
+- `main.ts`: `rachelSeason`; banter pool widened to 38 pairs.
+
 ## 0.52.3 — 2026-11-29
 
 ### Added

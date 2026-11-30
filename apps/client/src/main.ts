@@ -1309,6 +1309,28 @@ function sayScore(): boolean {
   scoreRead = `${h}-${v}`;
   return sequence(['score_is', 'home_team', numTake(h), 'visitors', numTake(v)]);
 }
+/** A dry word from Rachel about where things stand: the margin, a streak, or the occasion. Not every time. */
+function rachelSeason(): string | null {
+  const [h, v] = game.state.score;
+  const margin = Math.abs(h - v);
+  const d = dynasty.active;
+  const g = dynastyGame;
+  const mine = g?.home;
+  let line: string | null = null;
+  if (occasion === 'championship' || g?.extra === 'national') line = 'rach_season_title';
+  else if (margin >= 21) line = 'rach_season_blowout';
+  else if (margin <= 3 && game.state.quarter >= 4) line = 'rach_season_close';
+  else if (d && g && mine !== undefined) {
+    const prior = d.results.filter((r) => r.week < REGULAR_WEEKS && (r.home === mine || r.away === mine)).sort((a, b) => a.week - b.week);
+    const outcome = prior.map((r) => Math.sign((r.home === mine ? 1 : -1) * (r.score[0] - r.score[1])));
+    const last = outcome[outcome.length - 1];
+    let streak = 0;
+    for (let i = outcome.length - 1; i >= 0 && outcome[i] === last; i--) streak++;
+    if (streak >= 3) line = last! > 0 ? 'rach_season_streak_win' : 'rach_season_streak_lose';
+    else if (margin > 0 && (h < v) !== (mine === 0) && Math.abs(h - v) <= 10) line = 'rach_season_comeback';
+  }
+  return line && hasRecording(line) ? line : null;
+}
 const POS_WORD: Record<string, string> = { QB: 'qb', RB: 'rb', WR: 'wr', TE: 'te', OL: 'ol', DL: 'dl', LB: 'lb', CB: 'db', S: 'db', K: 'k', P: 'k' };
 /** "That is number twelve, the quarterback." Every player in every school has a number and a position, so this works for all of them. */
 function sayJersey(n: number, pos: string): boolean {
@@ -2060,10 +2082,15 @@ function fillAir(): void {
   // The score, if it has changed since he last read it out.
   const now = `${game.state.score[0]}-${game.state.score[1]}`;
   if (now !== scoreRead && game.state.phase === 'kickoff' && sayScore()) { fillCount++; return scheduleFill(7000 + Math.random() * 3000); }
+  // A dry word about the margin or the moment, once in a while, well clear of the score itself.
+  if (now === scoreRead && Math.random() < 0.18) {
+    const line = rachelSeason();
+    if (line && follow(line)) { fillCount++; return scheduleFill(7000 + Math.random() * 3000); }
+  }
   // The two of them: he sets it up, she ends it.
   if (!sore && banterThisGame < [3, 5, 8][talk]! && playsSinceBanter >= 4 && Math.random() < 0.6) {
     const seen = store.get<number[]>('fnd.banter.v1', []);
-    const all = Array.from({ length: 18 }, (_, i) => i + 1).filter((n) => hasTake('bantr', `bantr_${n}`) && hasTake('bantd', `bantd_${n}`));
+    const all = Array.from({ length: 38 }, (_, i) => i + 1).filter((n) => hasTake('bantr', `bantr_${n}`) && hasTake('bantd', `bantd_${n}`));
     const left = all.filter((n) => !seen.includes(n));
     const n = (left.length ? left : all)[Math.floor(Math.random() * (left.length ? left : all).length)];
     if (n && sequence([['bantr', `bantr_${n}`], ['bantd', `bantd_${n}`]])) {
