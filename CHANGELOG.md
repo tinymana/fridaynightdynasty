@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.6 — 2026-11-30
+
+### Added
+- 37 more Rachel clips: `re_<take>` answers for every remaining story/joke/ad, 3 more `rach_ad` takes, one more `rach_open`/`rach_half`/`rach_close` take each. No code changes. 1,199 clips.
+
 ## 0.52.5 — 2026-11-30
 
 ### Added
