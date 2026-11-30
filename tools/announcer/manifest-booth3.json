@@ -1,0 +1,322 @@
+[
+ {
+  "clip": "false_start_4",
+  "text": "False start. Back they go."
+ },
+ {
+  "clip": "false_start_5",
+  "text": "Flag down before the snap."
+ },
+ {
+  "clip": "false_start_6",
+  "text": "They jumped early."
+ },
+ {
+  "clip": "offside_4",
+  "text": "They jumped offside."
+ },
+ {
+  "clip": "offside_5",
+  "text": "Flag for being early."
+ },
+ {
+  "clip": "offside_6",
+  "text": "Lined up over the ball."
+ },
+ {
+  "clip": "holding_4",
+  "text": "Flag for holding."
+ },
+ {
+  "clip": "holding_5",
+  "text": "A handful of jersey there."
+ },
+ {
+  "clip": "holding_6",
+  "text": "They grabbed him."
+ },
+ {
+  "clip": "interference_4",
+  "text": "Flag for pass interference."
+ },
+ {
+  "clip": "interference_5",
+  "text": "He never turned around for the ball."
+ },
+ {
+  "clip": "interference_6",
+  "text": "That is a free first down."
+ },
+ {
+  "clip": "sack_home_4",
+  "text": "Buried in the backfield!"
+ },
+ {
+  "clip": "sack_home_5",
+  "text": "He never had a chance to throw!"
+ },
+ {
+  "clip": "sack_home_6",
+  "text": "Taken down behind the line!"
+ },
+ {
+  "clip": "sack_visitors_4",
+  "text": "Dropped behind the line."
+ },
+ {
+  "clip": "sack_visitors_5",
+  "text": "The pocket collapsed on him."
+ },
+ {
+  "clip": "sack_visitors_6",
+  "text": "He is swallowed up back there."
+ },
+ {
+  "clip": "fumble_home_4",
+  "text": "The ball is out, and we pounce on it!"
+ },
+ {
+  "clip": "fumble_home_5",
+  "text": "He coughed it up! Our ball!"
+ },
+ {
+  "clip": "fumble_home_6",
+  "text": "Stripped! We recover!"
+ },
+ {
+  "clip": "fumble_visitors_4",
+  "text": "The ball comes loose. Visitors pounce on it."
+ },
+ {
+  "clip": "fumble_visitors_5",
+  "text": "Stripped. Visitors come up with it."
+ },
+ {
+  "clip": "fumble_visitors_6",
+  "text": "He coughed it up. Visitors' ball."
+ },
+ {
+  "clip": "int_home_4",
+  "text": "He stepped right in front of it!"
+ },
+ {
+  "clip": "int_home_5",
+  "text": "Read it the whole way!"
+ },
+ {
+  "clip": "int_home_6",
+  "text": "Our ball! What a play!"
+ },
+ {
+  "clip": "int_visitors_4",
+  "text": "He stepped in front of the throw."
+ },
+ {
+  "clip": "int_visitors_5",
+  "text": "Read it perfectly. Visitors' ball."
+ },
+ {
+  "clip": "int_visitors_6",
+  "text": "Picked off. Visitors have it."
+ },
+ {
+  "clip": "downs_home_4",
+  "text": "They stood their ground! Our ball!"
+ },
+ {
+  "clip": "downs_home_5",
+  "text": "Fourth down stop! We take over!"
+ },
+ {
+  "clip": "downs_home_6",
+  "text": "Denied! Turnover on downs!"
+ },
+ {
+  "clip": "downs_visitors_4",
+  "text": "They get the stop. Visitors' ball."
+ },
+ {
+  "clip": "downs_visitors_5",
+  "text": "Fourth down, and the defense wins it."
+ },
+ {
+  "clip": "downs_visitors_6",
+  "text": "Denied on fourth down."
+ },
+ {
+  "clip": "second_short_4",
+  "text": "Second down, not much needed."
+ },
+ {
+  "clip": "second_short_5",
+  "text": "Second and a short one."
+ },
+ {
+  "clip": "second_long_4",
+  "text": "Second down, a ways to go yet."
+ },
+ {
+  "clip": "second_long_5",
+  "text": "Second and a mouthful."
+ },
+ {
+  "clip": "third_long_4",
+  "text": "Third down, a long way to the sticks."
+ },
+ {
+  "clip": "third_long_5",
+  "text": "Third and a mile."
+ },
+ {
+  "clip": "fourth_short_4",
+  "text": "Fourth down, just a yard to find."
+ },
+ {
+  "clip": "fourth_short_5",
+  "text": "Fourth and a whisker."
+ },
+ {
+  "clip": "gain_short_4",
+  "text": "Picked up a little there."
+ },
+ {
+  "clip": "gain_short_5",
+  "text": "A yard or two, nothing more."
+ },
+ {
+  "clip": "no_gain_4",
+  "text": "Met right at the line."
+ },
+ {
+  "clip": "no_gain_5",
+  "text": "Nowhere to go on that one."
+ },
+ {
+  "clip": "complete_home_4",
+  "text": "He hauls it in!"
+ },
+ {
+  "clip": "complete_home_5",
+  "text": "Right in his hands!"
+ },
+ {
+  "clip": "complete_visitors_4",
+  "text": "Hauled in by the visitors."
+ },
+ {
+  "clip": "complete_visitors_5",
+  "text": "Right in his hands."
+ },
+ {
+  "clip": "loss_home_4",
+  "text": "Buried behind the line!"
+ },
+ {
+  "clip": "loss_home_5",
+  "text": "Nowhere to run on that one!"
+ },
+ {
+  "clip": "loss_visitors_4",
+  "text": "Buried behind the line."
+ },
+ {
+  "clip": "loss_visitors_5",
+  "text": "Nowhere to go on that one."
+ },
+ {
+  "clip": "big_home_4",
+  "text": "He finds the seam, and he is gone!"
+ },
+ {
+  "clip": "big_home_5",
+  "text": "That one got away from the defense!"
+ },
+ {
+  "clip": "big_visitors_4",
+  "text": "He finds a crease, and he is gone."
+ },
+ {
+  "clip": "big_visitors_5",
+  "text": "That one got away from the defense."
+ },
+ {
+  "clip": "red_zone_4",
+  "text": "Deep in scoring territory now."
+ },
+ {
+  "clip": "red_zone_5",
+  "text": "Getting into the shadow of the goal post."
+ },
+ {
+  "clip": "touchback_4",
+  "text": "Comes out to the twenty."
+ },
+ {
+  "clip": "touchback_5",
+  "text": "Deep enough. Touchback."
+ },
+ {
+  "clip": "timeout_home_4",
+  "text": "The home sideline wants a word."
+ },
+ {
+  "clip": "timeout_home_5",
+  "text": "Timeout called from our bench."
+ },
+ {
+  "clip": "timeout_visitors_4",
+  "text": "The visiting sideline wants a word."
+ },
+ {
+  "clip": "timeout_visitors_5",
+  "text": "Timeout called from the visitors' bench."
+ },
+ {
+  "clip": "two_minutes_game_4",
+  "text": "The clock is the other opponent now."
+ },
+ {
+  "clip": "two_minutes_half_4",
+  "text": "Clock is a factor here."
+ },
+ {
+  "clip": "toss_home_4",
+  "text": "Call it right, and the home team gets the ball."
+ },
+ {
+  "clip": "toss_visitors_4",
+  "text": "Call it right, and the visitors get the ball."
+ },
+ {
+  "clip": "lead_home_4",
+  "text": "The home team goes back in front!"
+ },
+ {
+  "clip": "lead_visitors_4",
+  "text": "The visitors go back in front."
+ },
+ {
+  "clip": "tied_4",
+  "text": "Back to even."
+ },
+ {
+  "clip": "one_score_4",
+  "text": "One score separates these two."
+ },
+ {
+  "clip": "stand_home_4",
+  "text": "Nothing doing at the goal line!"
+ },
+ {
+  "clip": "return_4",
+  "text": "He turns up field with it."
+ },
+ {
+  "clip": "star_4",
+  "text": "That is a special player."
+ },
+ {
+  "clip": "punt_blocked_4",
+  "text": "Got a piece of that one!"
+ }
+]
