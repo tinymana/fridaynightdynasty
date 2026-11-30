@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.9",
+      "date": "2026-11-30",
+      "title": "New material, not just more takes",
+      "items": [
+        {
+          "tag": "new",
+          "text": "12 new tall tales, 8 new stories, 10 new jokes and 9 new advertisements. Rachel answers most of them. This is genuinely new content, not more takes of what was already recorded, so a long dynasty save should feel a lot less repetitive."
+        }
+      ]
+    },
+    {
       "version": "0.52.8",
       "date": "2026-11-30",
       "title": "Deeper dynasty, formations, weather and the booth",
