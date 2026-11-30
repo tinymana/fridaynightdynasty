@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.8 — 2026-11-30
+
+### Added
+- 51 more clips: second takes for dynasty lines, Rachel's season lines, formations, field goals, weather, occasions. No code changes. 1,250 clips.
+
 ## 0.52.7 — 2026-11-30
 
 ### Fixed

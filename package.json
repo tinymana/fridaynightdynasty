@@ -1,7 +1,7 @@
 {
   "name": "friday-night-dynasty",
   "private": true,
-  "version": "0.52.7",
+  "version": "0.52.8",
   "type": "module",
   "scripts": {
     "dev": "vite",

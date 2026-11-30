@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.8",
+      "date": "2026-11-30",
+      "title": "Deeper dynasty, formations, weather and the booth",
+      "items": [
+        {
+          "tag": "new",
+          "text": "51 more takes: a second line for every dynasty situation, Rachel's season reactions, the formations, field goals, weather, and the crowd and occasion calls."
+        }
+      ]
+    },
+    {
       "version": "0.52.7",
       "date": "2026-11-30",
       "title": "Deeper still, and two calls that finally play",
