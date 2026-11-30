@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.5 — 2026-11-30
+
+### Added
+- 80 more clips: extra takes for penalties, turnovers, down-and-distance, completions, timeouts, the toss, lead changes. No code changes; picked up by the existing take rotation. 1,162 clips.
+
 ## 0.52.4 — 2026-11-30
 
 ### Added

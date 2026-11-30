@@ -1,0 +1,183 @@
+{
+ "rachel": [
+  {
+   "clip": "re_story_4",
+   "text": "They were. I have met the cows.",
+   "answers": "story_4"
+  },
+  {
+   "clip": "re_story_6",
+   "text": "I was one of the eleven.",
+   "answers": "story_6"
+  },
+  {
+   "clip": "re_story_8",
+   "text": "I touch it every week, Rich.",
+   "answers": "story_8"
+  },
+  {
+   "clip": "re_story_9",
+   "text": "I did the dishes.",
+   "answers": "story_9"
+  },
+  {
+   "clip": "re_story_10",
+   "text": "You cannot do either math.",
+   "answers": "story_10"
+  },
+  {
+   "clip": "re_story_11",
+   "text": "I saw it too. It was ugly.",
+   "answers": "story_11"
+  },
+  {
+   "clip": "re_story_12",
+   "text": "We do not.",
+   "answers": "story_12"
+  },
+  {
+   "clip": "re_story_16",
+   "text": "You remember the popcorn and not my name for a year.",
+   "answers": "story_16"
+  },
+  {
+   "clip": "re_joke_1",
+   "text": "Rich cannot tell the sides apart either.",
+   "answers": "joke_1"
+  },
+  {
+   "clip": "re_joke_2",
+   "text": "It is your truck, Rich.",
+   "answers": "joke_2"
+  },
+  {
+   "clip": "re_joke_4",
+   "text": "He already told me the number.",
+   "answers": "joke_4"
+  },
+  {
+   "clip": "re_joke_6",
+   "text": "They are not.",
+   "answers": "joke_6"
+  },
+  {
+   "clip": "re_joke_9",
+   "text": "So are you, most nights.",
+   "answers": "joke_9"
+  },
+  {
+   "clip": "re_joke_10",
+   "text": "That is every forecast you give.",
+   "answers": "joke_10"
+  },
+  {
+   "clip": "re_joke_15",
+   "text": "So does Rich. Different reason.",
+   "answers": "joke_15"
+  },
+  {
+   "clip": "re_joke_17",
+   "text": "It was his. He never admits it.",
+   "answers": "joke_17"
+  },
+  {
+   "clip": "re_joke_19",
+   "text": "Nobody looked, Rich.",
+   "answers": "joke_19"
+  },
+  {
+   "clip": "re_joke_20",
+   "text": "They have not practiced.",
+   "answers": "joke_20"
+  },
+  {
+   "clip": "re_joke_22",
+   "text": "He is right. He is exactly where he wants to be.",
+   "answers": "joke_22"
+  },
+  {
+   "clip": "re_joke_23",
+   "text": "He made all of it up.",
+   "answers": "joke_23"
+  },
+  {
+   "clip": "re_joke_25",
+   "text": "I have stood on the bleachers. They complained.",
+   "answers": "joke_25"
+  },
+  {
+   "clip": "re_ad_2",
+   "text": "Tell them Rachel sent you. That might work.",
+   "answers": "ad_2"
+  },
+  {
+   "clip": "re_ad_3",
+   "text": "He is still finding the last one.",
+   "answers": "ad_3"
+  },
+  {
+   "clip": "re_ad_6",
+   "text": "It has not rolled since two thousand nine.",
+   "answers": "ad_6"
+  },
+  {
+   "clip": "re_ad_9",
+   "text": "Two for the price of two is not a deal, Rich.",
+   "answers": "ad_9"
+  },
+  {
+   "clip": "re_ad_11",
+   "text": "Extra cheese is a crime against my blood pressure.",
+   "answers": "ad_11"
+  },
+  {
+   "clip": "re_ad_13",
+   "text": "It is a shortcut, Rich. Everyone knows.",
+   "answers": "ad_13"
+  },
+  {
+   "clip": "re_ad_17",
+   "text": "I have his number. For emergencies.",
+   "answers": "ad_17"
+  },
+  {
+   "clip": "re_ad_22",
+   "text": "It is always meatloaf.",
+   "answers": "ad_22"
+  },
+  {
+   "clip": "re_ad_24",
+   "text": "These boys need the scholarship more than the savings account.",
+   "answers": "ad_24"
+  },
+  {
+   "clip": "re_ad_26",
+   "text": "They will not get it back.",
+   "answers": "ad_26"
+  },
+  {
+   "clip": "rach_ad_4",
+   "text": "That was not an advertisement, Rich. That was a cry for help."
+  },
+  {
+   "clip": "rach_ad_5",
+   "text": "Nobody paid for that one."
+  },
+  {
+   "clip": "rach_ad_6",
+   "text": "Al owes you nothing. Stop plugging him."
+  },
+  {
+   "clip": "rach_open_3",
+   "text": "Here we are again."
+  },
+  {
+   "clip": "rach_half_2",
+   "text": "Halfway there. Barely."
+  },
+  {
+   "clip": "rach_close_2",
+   "text": "Drive safe. Don't."
+  }
+ ]
+}
