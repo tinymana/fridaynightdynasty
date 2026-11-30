@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.10",
+      "date": "2026-11-30",
+      "title": "Sound coming back on its own",
+      "items": [
+        {
+          "tag": "fixed",
+          "text": "Fixed the sound sometimes going quiet after the site had been sitting in the background for a while (phone locked, tab backgrounded) and staying quiet from then on, even after reloading. The booth now notices and starts itself back up the next time you come back to the game."
+        }
+      ]
+    },
+    {
       "version": "0.52.9",
       "date": "2026-11-30",
       "title": "New material, not just more takes",

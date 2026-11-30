@@ -2,13 +2,37 @@
 let ctx: AudioContext | null = null;
 let muted = false;
 
+/**
+ * A phone that backgrounds the tab for a while - the screen locked, another app brought up, or the browser just
+ * trimming an idle page - can close the sound system on its own to save power, not merely suspend it. A closed
+ * context never comes back from `resume()`, so without this it would stay silent for the rest of the visit even
+ * though every tap still calls this function. Anything built on the old context (the crowd and effects buses, the
+ * music gain) is tied to that dead context too and has to be let go so it is rebuilt fresh on the new one.
+ */
+function dropClosedContext(): void {
+  if (ctx && ctx.state === 'closed') {
+    ctx = null;
+    busNode.crowd = undefined;
+    busNode.fx = undefined;
+    paGainNode = null;
+    musicGain = null;
+  }
+}
+
 export function unlockAudio(): void {
   try {
+    dropClosedContext();
     if (!ctx) ctx = new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => undefined);
   } catch {
     ctx = null;
   }
+}
+// A reload sometimes isn't a reload at all: coming back to a tab the browser froze while it was hidden fires this
+// instead, with the game's own JavaScript (and its closed AudioContext) still sitting in memory. Catching that
+// moment means the very next tap can create a fresh one instead of quietly inheriting the dead one.
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dropClosedContext(); });
 }
 export function setMuted(m: boolean): void {
   muted = m;
@@ -502,6 +526,15 @@ export function testAnnouncer(): void {
 /** How many lines have a recording. */
 export const recordedLines = (): number => paTakes.size;
 export const hasRecording = (line: string): boolean => paTakes.has(line);
+
+/**
+ * Closes the sound system the way a phone does on its own after the tab sits hidden for a while, so an automated
+ * check can confirm the next tap brings it back rather than staying silent. For the automated checks.
+ */
+export function debugCloseAudio(): Promise<void> {
+  const c = ctx;
+  return c ? c.close().catch(() => undefined) : Promise.resolve();
+}
 
 /**
  * Says a line over the public address: the recording if there is one, picking a different take from last time,
