@@ -16,7 +16,7 @@
  },
  {
   "clip": "re_tale_4",
-  "text": "I was there. It is true.",
+  "text": "I was at that wedding. It is true.",
   "answers": "tale_4"
  },
  {
@@ -25,13 +25,18 @@
   "answers": "tale_5"
  },
  {
+  "clip": "re_tale_6",
+  "text": "He was a good board member.",
+  "answers": "tale_6"
+ },
+ {
   "clip": "re_tale_7",
   "text": "Those are your shoes, Rich.",
   "answers": "tale_7"
  },
  {
   "clip": "re_tale_8",
-  "text": "You ate two pies.",
+  "text": "You ate two pies. We still lost.",
   "answers": "tale_8"
  },
  {
@@ -51,13 +56,18 @@
  },
  {
   "clip": "re_tale_12",
-  "text": "It was wide left.",
+  "text": "It was wide left. I had a flashlight.",
   "answers": "tale_12"
  },
  {
   "clip": "re_tale_13",
   "text": "I cried. Tell no one.",
   "answers": "tale_13"
+ },
+ {
+  "clip": "re_tale_14",
+  "text": "They never sent a card.",
+  "answers": "tale_14"
  },
  {
   "clip": "re_tale_15",
@@ -75,14 +85,29 @@
   "answers": "tale_17"
  },
  {
+  "clip": "re_tale_18",
+  "text": "There were three of them.",
+  "answers": "tale_18"
+ },
+ {
   "clip": "re_tale_19",
-  "text": "It is the onions.",
+  "text": "I am not crying. It is the onions.",
   "answers": "tale_19"
  },
  {
   "clip": "re_tale_20",
   "text": "Good cake.",
   "answers": "tale_20"
+ },
+ {
+  "clip": "re_tale_21",
+  "text": "The bird was right.",
+  "answers": "tale_21"
+ },
+ {
+  "clip": "re_tale_22",
+  "text": "I saw them at the bus station.",
+  "answers": "tale_22"
  },
  {
   "clip": "re_tale_23",
@@ -130,6 +155,11 @@
   "answers": "raquel_7"
  },
  {
+  "clip": "re_raquel_8",
+  "text": "We noticed.",
+  "answers": "raquel_8"
+ },
+ {
   "clip": "re_raquel_9",
   "text": "It is a tall ladder.",
   "answers": "raquel_9"
@@ -145,13 +175,23 @@
   "answers": "raquel_11"
  },
  {
+  "clip": "re_raquel_12",
+  "text": "I talk back.",
+  "answers": "raquel_12"
+ },
+ {
   "clip": "re_raquel_13",
   "text": "It is a pull chain, Rich.",
   "answers": "raquel_13"
  },
  {
+  "clip": "re_raquel_14",
+  "text": "She bowls a two ten.",
+  "answers": "raquel_14"
+ },
+ {
   "clip": "re_raquel_15",
-  "text": "Do not stop the game.",
+  "text": "Please do not stop the game.",
   "answers": "raquel_15"
  },
  {
@@ -161,17 +201,32 @@
  },
  {
   "clip": "re_story_1",
-  "text": "And one announcer.",
+  "text": "And one announcer, nearly.",
   "answers": "story_1"
  },
  {
   "clip": "re_story_2",
-  "text": "I found it.",
+  "text": "I found it. You are welcome.",
   "answers": "story_2"
  },
  {
+  "clip": "re_story_3",
+  "text": "They lost three.",
+  "answers": "story_3"
+ },
+ {
+  "clip": "re_story_5",
+  "text": "It was a nice bus.",
+  "answers": "story_5"
+ },
+ {
+  "clip": "re_story_7",
+  "text": "It is wrong right now.",
+  "answers": "story_7"
+ },
+ {
   "clip": "re_story_13",
-  "text": "You did it last week.",
+  "text": "You did it again last week.",
   "answers": "story_13"
  },
  {
@@ -181,7 +236,7 @@
  },
  {
   "clip": "re_story_15",
-  "text": "My father built those.",
+  "text": "Careful. My father was class of sixty two.",
   "answers": "story_15"
  },
  {
@@ -206,8 +261,13 @@
  },
  {
   "clip": "re_joke_14",
-  "text": "That is my thermos.",
+  "text": "That is my thermos. Put it down.",
   "answers": "joke_14"
+ },
+ {
+  "clip": "re_joke_16",
+  "text": "It is four hundred and twelve.",
+  "answers": "joke_16"
  },
  {
   "clip": "re_joke_26",
@@ -215,19 +275,34 @@
   "answers": "joke_26"
  },
  {
+  "clip": "re_joke_29",
+  "text": "I would like a new partner.",
+  "answers": "joke_29"
+ },
+ {
   "clip": "re_joke_30",
-  "text": "That is my car.",
+  "text": "That is my car. Leave it alone.",
   "answers": "joke_30"
  },
  {
   "clip": "re_ad_1",
-  "text": "There is no salad bar.",
+  "text": "The salad bar has never been open.",
   "answers": "ad_1"
  },
  {
   "clip": "re_ad_4",
   "text": "It is not fine.",
   "answers": "ad_4"
+ },
+ {
+  "clip": "re_ad_14",
+  "text": "I have tried.",
+  "answers": "ad_14"
+ },
+ {
+  "clip": "re_ad_20",
+  "text": "There is a lake.",
+  "answers": "ad_20"
  },
  {
   "clip": "re_ad_23",

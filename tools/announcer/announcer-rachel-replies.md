@@ -1,9 +1,9 @@
 # Friday Night Dynasty: Rachel answers Rich
 
-47 short lines, 1,010 characters, in Rachel's voice. Each one answers a particular story, joke,
+62 short lines, 1,510 characters, in Rachel's voice. Each one answers a particular story, joke,
 advertisement or Raquel moment that Rich has already recorded, and plays straight after it. One paste; do not reorder.
 
-Cut down to fit the credits that are left: most of the tall tales and the Raquel saga, and the best of the rest.
+Every tall tale and every part of Raquel gets an answer, with the best of the stories, jokes and advertisements.
 
 ```text
 The father was fine.
@@ -12,13 +12,15 @@ It was July, Rich.
 
 They took a taxi.
 
-I was there. It is true.
+I was at that wedding. It is true.
 
 The seven was ours.
 
+He was a good board member.
+
 Those are your shoes, Rich.
 
-You ate two pies.
+You ate two pies. We still lost.
 
 The goat had better hands.
 
@@ -26,9 +28,11 @@ He is my brother in law.
 
 That was my sandwich.
 
-It was wide left.
+It was wide left. I had a flashlight.
 
 I cried. Tell no one.
+
+They never sent a card.
 
 The creek is full, Rich.
 
@@ -36,9 +40,15 @@ We ran out because of you.
 
 It was a false start.
 
-It is the onions.
+There were three of them.
+
+I am not crying. It is the onions.
 
 Good cake.
+
+The bird was right.
+
+I saw them at the bus station.
 
 He sends me postcards.
 
@@ -58,27 +68,39 @@ The dog is thriving.
 
 I have seen the receipts.
 
+We noticed.
+
 It is a tall ladder.
 
 It is under your chair.
 
 She beat me too.
 
+I talk back.
+
 It is a pull chain, Rich.
 
-Do not stop the game.
+She bowls a two ten.
+
+Please do not stop the game.
 
 Finally.
 
-And one announcer.
+And one announcer, nearly.
 
-I found it.
+I found it. You are welcome.
 
-You did it last week.
+They lost three.
+
+It was a nice bus.
+
+It is wrong right now.
+
+You did it again last week.
 
 Good dog.
 
-My father built those.
+Careful. My father was class of sixty two.
 
 That is Raquel's dish.
 
@@ -88,15 +110,23 @@ Ex wife, Rich.
 
 It is behind you.
 
-That is my thermos.
+That is my thermos. Put it down.
+
+It is four hundred and twelve.
 
 It was my wallet.
 
-That is my car.
+I would like a new partner.
 
-There is no salad bar.
+That is my car. Leave it alone.
+
+The salad bar has never been open.
 
 It is not fine.
+
+I have tried.
+
+There is a lake.
 
 It is still broken, Al.
 ```

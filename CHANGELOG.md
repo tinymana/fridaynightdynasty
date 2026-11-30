@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.3 — 2026-11-29
+
+### Added
+- 62 `re_<take>` clips (Rachel's replies), cut and verified; a reply always follows the take it answers. 1,016 clips.
+
 ## 0.52.2 — 2026-11-29
 
 ### Changed

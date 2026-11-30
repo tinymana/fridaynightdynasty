@@ -38,8 +38,11 @@ await sleep(5500);
 await page.click('#goExhibition'); await sleep(150); await page.select('#quarterPick', '4');
 await page.evaluate(() => { window.__fnd.setPlayClock(false); });
 await page.click('[data-team="0"]');
+for (let i = 0; i < 300 && !(await page.evaluate(() => window.__fnd.pa.callTake('joke', 'joke_7'))); i++) await sleep(200);
+await sleep(9000);
+ok('she answers the very joke he told', /joke_7 re_joke_7/.test((await log()).join(' ')));
 const t0 = Date.now(); let read = null; let rachel = null;
-while (Date.now() - t0 < 75000) {
+while (Date.now() - t0 < 60000) {
   let s;
   try { s = await page.evaluate(() => window.__fnd.state()); } catch { break; }
   if (s.mode === 'final') break;

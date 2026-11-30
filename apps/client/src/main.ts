@@ -1368,7 +1368,7 @@ onPaEnd((line, take) => {
   if (!game || mode === 'menu' || quiet() || line.startsWith('rach_') || line.startsWith('re_') || line.startsWith('bant')) return;
   if (!['tale', 'story', 'joke', 'ad', 'raquel', 'feud', 'bet'].includes(line)) return;
   // Her own answer to that story, when it has been recorded.
-  if (hasTake(`re_${line}`, `re_${take}`)) { if (Math.random() < 0.8) callTake(`re_${line}`, `re_${take}`); return; }
+  if (hasTake(`re_${line}`, `re_${take}`)) { callTake(`re_${line}`, `re_${take}`); return; }
   const p = line === 'raquel' ? 0.9 : line === 'ad' ? 0.6 : 0.65;
   if (Math.random() < p) callFresh(line === 'raquel' ? 'rach_raquel' : line === 'ad' ? 'rach_ad' : 'rach_story');
 });
