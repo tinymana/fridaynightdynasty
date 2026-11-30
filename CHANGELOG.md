@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.52.7 — 2026-11-30
+
+### Fixed
+- `squib` and `hurry` flags added to `PlayFlags` (core) and threaded through `game.ts`'s kickoff and snap handling;
+  `main.ts` now calls the recorded `squib`/`hurry` lines, which had no code path to play from before.
+
+### Added
+- 51 more clips: a second take for every `dy_*`/`rach_season_*` line, more formation/field-goal/weather/occasion
+  takes. No other code changes. 1,250 clips.
+
 ## 0.52.6 — 2026-11-30
 
 ### Added
