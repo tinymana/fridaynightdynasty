@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.6",
+      "date": "2026-11-30",
+      "title": "Rachel answers every story",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Rachel now has an answer to every one of Rich's stories, jokes and advertisements, not just the tall tales and the Raquel saga. A few more things to say about his ads in general, and one more take each on her opener, halftime line and sign-off."
+        }
+      ]
+    },
+    {
       "version": "0.52.5",
       "date": "2026-11-30",
       "title": "Deeper takes",
