@@ -23,7 +23,10 @@ export function unlockAudio(): void {
   try {
     dropClosedContext();
     if (!ctx) ctx = new (window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume().catch(() => undefined);
+    // Safari has a state of its own, 'interrupted', for a phone call, Siri, or another app briefly taking the
+    // speaker - not the standard 'suspended', so checking only for that left an interrupted context stuck forever,
+    // never asked to resume. Anything other than already-running gets a resume attempt.
+    if ((ctx.state as string) !== 'running') ctx.resume().catch(() => undefined);
     // An iPhone can answer that resume() worked and still keep the speaker shut until a sound has actually been
     // started inside the tap itself. A silent, one-sample buffer played right here - every single tap, not just
     // the first - is the standard trick that gets it to truly open up, and costs nothing on a device that never
@@ -37,10 +40,15 @@ export function unlockAudio(): void {
   }
 }
 // A reload sometimes isn't a reload at all: coming back to a tab the browser froze while it was hidden fires this
-// instead, with the game's own JavaScript (and its closed AudioContext) still sitting in memory. Catching that
-// moment means the very next tap can create a fresh one instead of quietly inheriting the dead one.
+// instead, with the game's own JavaScript (and its closed, suspended or Safari-interrupted AudioContext) still
+// sitting in memory. Catching that moment means sound is already back by the time the next tap happens, instead of
+// depending on that tap to notice and fix it.
 if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dropClosedContext(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    dropClosedContext();
+    if (ctx && (ctx.state as string) !== 'running') ctx.resume().catch(() => undefined);
+  });
 }
 export function setMuted(m: boolean): void {
   muted = m;
@@ -542,6 +550,16 @@ export const hasRecording = (line: string): boolean => paTakes.has(line);
 export function debugCloseAudio(): Promise<void> {
   const c = ctx;
   return c ? c.close().catch(() => undefined) : Promise.resolve();
+}
+
+/**
+ * Suspends the sound system without closing it, the nearest a Chromium-based check can get to Safari's own
+ * 'interrupted' state (a phone call, Siri, or another app briefly taking the speaker), which only WebKit has and
+ * nothing in this toolkit can trigger directly. For the automated checks.
+ */
+export function debugSuspendAudio(): Promise<void> {
+  const c = ctx;
+  return c ? c.suspend().catch(() => undefined) : Promise.resolve();
 }
 
 /**
