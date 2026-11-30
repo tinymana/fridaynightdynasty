@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.12 — 2026-11-30
+
+### Fixed
+- Safari (and Chrome on iOS, which shares its engine) has a non-standard `AudioContext` state, `'interrupted'`, for a phone call, Siri, or another app briefly taking the speaker. `unlockAudio()` and the visibility recovery only ever checked for `'suspended'`, so an interrupted context was left stuck forever, never asked to resume - matching a report of sound working during a multiplayer session and then going silent. Both now treat anything other than `'running'` as needing a resume attempt, and the visibility handler resumes proactively (not just dropping a fully closed context) the moment the tab is visible again, instead of waiting for the next tap. Extended `tools/reload-audio-check.mjs` to cover a merely-suspended context recovering via the visibility handler alone.
+
 ## 0.52.11 — 2026-11-30
 
 ### Fixed

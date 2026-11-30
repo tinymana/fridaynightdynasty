@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.12",
+      "date": "2026-11-30",
+      "title": "Sound after a phone call or a quick app switch",
+      "items": [
+        {
+          "tag": "fixed",
+          "text": "Safari has its own way of briefly taking the speaker back - for a phone call, Siri, or another app - that the earlier fixes did not recognize, so it could leave the booth silent until the game noticed. It is now treated the same as any other interruption and comes back on its own."
+        }
+      ]
+    },
+    {
       "version": "0.52.11",
       "date": "2026-11-30",
       "title": "A fix for iPhones that stayed silent",

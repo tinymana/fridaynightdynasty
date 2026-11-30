@@ -46,6 +46,16 @@ ok('sound comes back on its own after the close, no reload needed', (await page.
 const afterClose = await page.evaluate(() => window.__fnd.state().paPlayed);
 ok('a line plays again after the close', afterClose > afterFirst);
 
+// A merely suspended context (the nearest a Chromium check can get to Safari's own 'interrupted' state, which a
+// phone call or another app briefly taking the speaker can leave a context in) should be revived by the
+// visibility handler alone, with no tap at all - that used to only fire for the exact string 'suspended'.
+await page.evaluate(() => window.__fnd.suspendAudio());
+await sleep(200);
+ok('a context can be left merely suspended, not closed', (await page.evaluate(() => window.__fnd.audioStatus())) === 'suspended');
+await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+await sleep(300);
+ok('coming back to the tab resumes a suspended context on its own', (await page.evaluate(() => window.__fnd.audioStatus())) === 'running');
+
 ok('no page errors', errors.length === 0);
 if (errors.length) console.log(errors.join('\n'));
 
