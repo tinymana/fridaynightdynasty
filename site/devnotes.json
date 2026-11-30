@@ -2,6 +2,17 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website and the game's title screen both read this file. tag: new | improved | fixed. roadmap status: done | testing | next | planned.",
   "notes": [
     {
+      "version": "0.52.11",
+      "date": "2026-11-30",
+      "title": "A fix for iPhones that stayed silent",
+      "items": [
+        {
+          "tag": "fixed",
+          "text": "On some iPhones the sound system reported itself as ready but the speaker never actually opened up. Every tap now nudges it with a tiny, inaudible sound of its own to force the issue, which is the standard fix for that quirk."
+        }
+      ]
+    },
+    {
       "version": "0.52.10",
       "date": "2026-11-30",
       "title": "Sound coming back on its own",

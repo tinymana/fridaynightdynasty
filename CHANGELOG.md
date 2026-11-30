@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.11 — 2026-11-30
+
+### Fixed
+- Sound could stay completely silent on iPhone (reported with Chrome on iOS) while working fine on desktop, even though `unlockAudio()` reported the `AudioContext` as `running`. WebKit's own autoplay-unlock sometimes claims success without actually opening the audio output until a sound has been started inside the gesture itself. `unlockAudio()` now plays a silent, one-sample buffer on every tap to force that open, and falls back to `webkitAudioContext` if the unprefixed constructor isn't available.
+
 ## 0.52.10 — 2026-11-30
 
 ### Fixed

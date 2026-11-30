@@ -22,8 +22,16 @@ function dropClosedContext(): void {
 export function unlockAudio(): void {
   try {
     dropClosedContext();
-    if (!ctx) ctx = new AudioContext();
+    if (!ctx) ctx = new (window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume().catch(() => undefined);
+    // An iPhone can answer that resume() worked and still keep the speaker shut until a sound has actually been
+    // started inside the tap itself. A silent, one-sample buffer played right here - every single tap, not just
+    // the first - is the standard trick that gets it to truly open up, and costs nothing on a device that never
+    // needed it.
+    const kick = ctx.createBufferSource();
+    kick.buffer = ctx.createBuffer(1, 1, 22050);
+    kick.connect(ctx.destination);
+    kick.start(0);
   } catch {
     ctx = null;
   }
