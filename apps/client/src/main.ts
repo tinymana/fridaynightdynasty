@@ -30,7 +30,7 @@ import { voice } from './net/voice';
 import { FieldScene, createGame, type FieldView, type ViewPlayer } from './scene';
 import type { Player } from '@fnd/core';
 import { driveOf, driveText, lowerThird, lowerThirdHtml } from './broadcast';
-import { ambience, announce, band, call, callFresh, callTake, chant as lettersChant, crowd, follow, onPaEnd, sequence, hasTake, paIdleFor, recordedLog, resumeStory, storyWaiting, storyWasCut, paStatus, resetPaGame, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
+import { ambience, announce, band, call, callFresh, callTake, chant as lettersChant, crowd, debugCloseAudio, follow, onPaEnd, sequence, hasTake, paIdleFor, recordedLog, resumeStory, storyWaiting, storyWasCut, paStatus, resetPaGame, recordedPlays, testAnnouncer, hasRecording, levelOf, loadRecordedPa, MIX_DEFAULT, music, recordedLines, refreshAtmosphere, setLevel as setMixLevel, setMuted, setPa, sfx, unlockAudio, type Bus } from './audio';
 import titleUrl from './assets/title.jpg';
 import logoUrl from './assets/logo.webp';
 import devnotes from '../../../site/devnotes.json';
@@ -3797,4 +3797,8 @@ if (location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
   setSpeed: (n: number) => { speed = n; },
   setTurbo: (on: boolean) => { turbo = on; },
   setPlayClock: (on: boolean) => { useClock = on; clockOn = clockOn && on; },
+  /** Closes the sound system the way a backgrounded phone does on its own. For the automated checks. */
+  closeAudio: () => debugCloseAudio(),
+  /** What the sound system is doing right now: for the automated checks. */
+  audioStatus: () => paStatus().audio,
 };

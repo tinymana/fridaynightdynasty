@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.10 — 2026-11-30
+
+### Fixed
+- The booth could go permanently silent after the tab sat backgrounded or hidden for a while (phone locked, app switched away from), since the browser can close the `AudioContext` outright and `resume()` can never revive a closed one. `unlockAudio()` now notices a closed context, drops it and the audio nodes built on it, and builds a fresh one; a `visibilitychange` listener does the same the moment the tab becomes visible again, so the very next tap works without needing a page reload. Added `tools/reload-audio-check.mjs`, which simulates the close and confirms sound recovers on its own.
+
 ## 0.52.9 — 2026-11-30
 
 ### Added
