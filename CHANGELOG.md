@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.9 — 2026-11-30
+
+### Added
+- 67 new clips: 12 tall tales (25-36), 8 stories (17-24), 10 jokes (31-40), 9 ads (32-40), and 28 Rachel `re_<take>` replies to them. No code changes — new numbers fall into the existing pools and reply convention. 1,317 clips.
+
 ## 0.52.8 — 2026-11-30
 
 ### Added
